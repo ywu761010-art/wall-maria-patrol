@@ -1051,7 +1051,7 @@ body.details #wardStory,body.details #wardStar,.onStory .goal,.onStory #coach,.o
 <dialog id="guide" aria-labelledby="handTitle">
   <div class="handTop">
     <button id="manualClose" aria-label="关闭操作指南">×</button>
-    <div class="eyebrow">FIELD MANUAL  ·  v1.2.0<b></b></div><h2 id="handTitle">操作与设置</h2>
+    <div class="eyebrow">FIELD MANUAL  ·  v1.2.1<b></b></div><h2 id="handTitle">操作与设置</h2>
   </div>
   <div class="feel">
   <label class="sensitivity">鼠标灵敏度<input id="sensitivity" type="range" min="35" max="200" step="5" value="85"><output id="senseValue" for="sensitivity">85%</output></label>
@@ -1976,9 +1976,9 @@ function wallStage(s,stage){
   shock=max(shock,.49*clamp(1-hypot(player.pos[0]-s.x,player.pos[2]-s.z)/83));
   tone(135,.69,.8,0,true);tone(85,.64,.92,.06,false,25)
 }
-function tossChunk(p,v,size,index,type=0){
+function tossChunk(p,v,size,index,type=0,stock=false){
   if(debris.length>=94)debris.shift();
-  debris.push({p,v,size,type,chip:type===5?limeChip(index):null,axis:range(0,TAU),angle:index*2.18,spin:range(-3,3),age:0,hit:0})
+  debris.push({p,v,size,type,chip:stock?brokenStock(type,index):type===5?limeChip(index):null,axis:range(0,TAU),angle:index*2.18,spin:range(-3,3),age:0,hit:0})
 }
 function rockStep(dt){
   for(let i=debris.length-1;i>=0;i--){
@@ -2548,6 +2548,90 @@ function syncDwelling(b,dt){
 }
 
 // The second fracture inherits linear and angular velocity at the cut.
+// Secondary failure happens only on the first contact with something solid.
+// Six small reusable fracture silhouettes per material. The same vertex
+// positions feed Rapier, grapnel tests, ray selection and the resting pile.
+const joineryStock=new Map();
+function brokenStock(kind,id){
+  const no=(id>>>0)%6,key=no+kind*8;
+  if(joineryStock.has(key))return joineryStock.get(key);
+  const hull=[],timber=kind===4,tile=kind===3;
+  const mesh=scratchMesh('Settlement / '+(timber?'splintered oak':tile?'pan tile':'lath & plaster')+no,()=>{
+    seed=(16387+key*4547)>>>0;
+    if(timber){
+      const side=range(.059,.123),thick=range(.066,.113),span=range(.816,1.314);
+      const coat=[0x613325,0x704432,0x563022,0x623824,0x804830,0x532f22][no];
+      const top=[[-.78,1],[-1,.58],[-1,-.91],[-.74,-1],[.94,-1],[1,-.88],[1,.94],[.74,1]];
+      let prev=null;
+      for(let k=0;k<4;k++){
+        const dir=k>=2?1:-1;
+        const row=top.map(([y,z],j)=>{
+          const x=dir*span*((k===1||k===2)?.626:range(.72,1.041)+.074*sin(j*3.313));
+          const p=[x,y*thick*(1-.069*sin(k*4.42+j)),z*side];
+          hull.push(...p);return p
+        });
+        if(prev)for(let j=0;j<row.length;j++){
+          const l=(j+1)%row.length;
+          quad(prev[j],prev[l],row[l],row[j],tint(coat,range(.827,1.19)),4)
+        }
+        if(k===0||k===3){
+          const core=[dir*span*.691,-.013,.005];
+          for(let j=0;j<row.length;j++){
+            const a=row[j],b=row[(j+1)%row.length];
+            poly(dir>0?[a,b,core]:[b,a,core],tint(0xad7549,range(.676,1.137)),4);
+            if(j%3)continue;
+            const q=[dir*span*range(.943,1.218),.91*a[1],.83*b[2]];
+            poly([a,q,core],0x995a35,4);poly([b,core,q],0x7f4527,4);
+            poly([q,b,a],0xc18a5c,4);hull.push(...q)
+          }
+        }
+        prev=row
+      }
+      if(no%2===1){
+        const x=.224*span*(no>2?-1:1);
+        box(x,0,0,.071,thick*2.18,side*2.16,0x4b4035,7);
+        tube([x,thick,0],[x,thick+.019,0],.019,0x9a744f,7,7)
+      }
+    }else{
+      const count=tile?7:7+no%3,theta=range(0,2);
+      const w=tile?range(.454,.658):range(.387,.535);
+      const d=tile?range(.362,.568):range(.308,.473);
+      const height=tile?range(.046,.082):range(.168,.297);
+      const face=tile?[0xab5432,0x813520,0x98472b,0x9e4627,0x904329,0xb05a34][no]:[0xc8b195,0xbea78b,0xbfa484,0xdac0a1,0xcfb494,0xcab492][no];
+      const ground=tile?0x603425:0x776557,body=tile?0xb7744b:0x977c5d;
+      const rim=[[],[],[],[]];
+      for(let j=0;j<count;j++){
+        const t=theta+TAU*(j+range(-.213,.235))/count;
+        const depth=range(.74,1.122);
+        const x=w*depth*sin(t),z=d*depth*cos(t),ridge=tile?.137*cos(3.512*x)*(.83+.17*sin(t*2)):0;
+        const y=height*(.77+.16*sin(t+theta)+.11*cos(t+1.31));
+        const col=[[x*.783,range(-1,-.428)*height+ridge,z*.889],
+          [x*.991,ridge-y*.366,z],[x*.952,ridge+y*.72,z*.979],[x*range(.72,.96),ridge+y,z*.863]];
+        for(let i=0;i<4;i++){
+          rim[i].push(col[i]);if(i!==2)hull.push(...col[i])
+        }
+      }
+      const high=[w*.06,height+.133*tile,d*.068],low=[-w*.045,-height+.084*tile,d*.039];
+      hull.push(...high,...low);
+      for(let k=0;k<count;k++){
+        const j=(k+1)%count;
+        poly([rim[3][k],rim[3][j],high],tint(face,range(.936,1.024)),tile?3:0);
+        poly([rim[0][j],rim[0][k],low],tint(ground,range(.824,1.119)),tile?4:5);
+        for(let i=0;i<3;i++){
+          const a=rim[i][k],b=rim[i][j],c=rim[i+1][j],e=rim[i+1][k],shade=i===0?ground:i===2?tint(face,.897):body;
+          poly([a,b,c],tint(shade,range(.849,1.147)),tile?0:5);
+          poly([a,c,e],tint(shade,range(.734,1.073)),tile?0:5)
+        }
+        if((k+no)%3===0){
+          const a=rim[3][k],b=rim[3][j],l=arcBetween(a,b,.033),c=arcBetween(a,high,.676);
+          poly([add(a,[0,.003,0]),add(l,[0,.003,0]),add(c,[0,.003,0])],ground,0)
+        }
+      }
+    }
+  });
+  mesh.cutStone=weldShell(hull);keepRockSurface(mesh);
+  joineryStock.set(key,mesh);return mesh
+}
 function splitRafter(b,point){
   const q=b.part,a=q.rigid,h=b.h;
   const spin=fromRv(b.rb.angvel()),n=abs(h.x-player.pos[0])+abs(h.z-player.pos[2])>139?2:a.roof?5:a.post?3:4;
@@ -2560,10 +2644,10 @@ function splitRafter(b,point){
     const r=(i===0?.488+.411*random():.093+.577*random()**1.46);
     const type=a.post||b.kind==='timber'?4:a.roof?3:0;
     const large=i===0||i===1&&a.roof&&q.r>2.571;
-    const mesh=type===3?tileSlab:type===4?brokenBeam:spoil;
+    const mesh=large?brokenStock(type,k+b.n*5+i):null;
     if(large&&(i===0||abs(h.x-player.pos[0])+abs(h.z-player.pos[2])<126)&&masonry.bodies.size+masonry.queued<138){
       if(q.cutPaint&&keepPanelPiece(b,i,spin))continue;
-      const sz=type===4?[r*.943,1.24,1.5]:type===3?[r*1.136,1.091,r*1.08]:[r*1.368,r*.591,r*1.065];
+      const sz=type===4?[r*.914,1.128,1.171]:type===3?[r*1.056,1.021,r*.972]:[r*1.291,r*1.032,r*.996];
       const half=sub(mesh.hi,mesh.lo).map((k,i)=>max(.076,.475*k*sz[i]));
       const unscaled=mat(scale(...sz),shift(...mul(mesh.center,-1)));
       p[1]=max(half[1]+.087,p[1]);
@@ -2571,7 +2655,7 @@ function splitRafter(b,point){
       bodyAt(h,mesh,p,unscaled,half,b.kind,vel,turn,null,atan2(q.pose[8],q.pose[10])+.58*sin(b.n+i))
     }else{
       const grain=type===3?[r,.33+r*.37,r]:type===4?[r*.53,.41,.43]:[r,r*.715,r*.88];
-      p[1]=max(.189,p[1]);tossChunk(p,vel,grain,i+b.n,type)
+      p[1]=max(.189,p[1]);tossChunk(p,vel,grain,i+b.n,type,true)
     }
   }
   base[1]=max(.12,base[1]);if(abs(h.x-player.pos[0])+abs(h.z-player.pos[2])<105&&puffs.length<61)particles(base,2,true)
@@ -3296,8 +3380,8 @@ function panelSection(b,k){
   // Split across the grain, then down either side of the crack. A ridge
   // releases two non-overlapping halves. A wall retains one working corner.
   const low=roof?.042:deck?-.173:-.128;
-  const rise=min(.421*span[w],(a.flue?1.17:roof?.849:deck?.917:.771)+.186*cos(seed));
-  const reach=min(span[u]*.715,roof?1.773+.294*cos(seed):1.338+.246*sin(seed));
+  const rise=min(.421*span[w],(a.flue?1.17:roof?.701:deck?.829:.729)+.186*cos(seed));
+  const reach=min(span[u]*.715,roof?1.613+.287*cos(seed):1.18+.221*sin(seed));
   const offset=(.474*span[w]-rise)*sin(seed*7.713);
   const x=[X,Y,Z][u],y=[X,Y,Z][w],j=mul(add(x,mul(y,.222*cos(seed*3.1))),flank);
   const planes=[
@@ -3305,6 +3389,17 @@ function panelSection(b,k){
     [add(y,mul(x,.173*e)),rise+offset],[add(mul(y,-1),mul(x,.092*flank)),rise-offset]
   ];
   if(a.flue)planes.splice(0,2);
+  if(!a.flue){
+    // Chip a corner from the oblique section using intersecting planes.
+    const bevel=(left,right,n)=>{
+      const a=planes[left],b=planes[right];
+      const f=.693+.29*cos(seed*2.768+n+2);
+      planes.push([add(a[0],mul(b[0],f)),a[1]+f*b[1]-n])
+    };
+    bevel(1,2,min(reach,rise)*(.438+.254*cos(seed+1.722)));
+    bevel(0,3,min(reach,rise)*(.495+.27*sin(seed*2.774)));
+    if(sin(seed*2)<.17)bevel(0,2,min(reach,rise)*.319)
+  }
   if(roof){
     const dir=Number(s[1]);
     // Only the strip close to the roofing and its battens survives.
@@ -3344,7 +3439,19 @@ function panelSection(b,k){
         const l=tri[c],r=tri[(c+1)%tri.length];
         if(!planes.some(([n,o])=>abs(dot(l,n)-o)+abs(dot(r,n)-o)<.000015))continue;
         if(hypot(...cross(sub(l,r),back))<.001)continue;
-        quad(l,r,add(r,back),add(l,back),wall?0x9b7252:roof?0x985339:0x795039,wall?5:4)
+      const length=hypot(...sub(r,l));
+      const a=add(l,mul(back,roof?.388:.206)),b=add(r,mul(back,roof?.388:.206));
+      const subsoil=wall?0x8d684f:roof?0x62341e:0x643b24;
+      quad(l,r,b,a,wall?0xe1bd91:roof?0xb86743:0xb1774b,wall?0:4);
+      quad(a,b,add(r,back),add(l,back),subsoil,wall?5:4);
+      if(length>.357){
+        const n=unit(cross(sub(r,l),back));
+        const bias=sin(17.786*l[0]+23.864*l[1]+5.323*seed);
+        const u=.175+.143*bias,v=u+.131+.177*abs(bias);
+        const q=arcBetween(a,b,u),q1=arcBetween(a,b,v);
+        const t=add(add(arcBetween(q,q1,.631),mul(n,.046)),mul(back,.45));
+        poly([q,q1,t],wall?0x634432:0xd69255,4)
+      }
       }
     }
   });
@@ -14126,6 +14233,59 @@ function house(x,z,angle,w,d,levels,fancy){
   if(fancy&&style===0&&z<112)flues.push({house:home,p:pt(mat(shift(x,0,z),rotY(angle)),[chimney,h+r+1.201,-d*.22])});
   for(let b of home.blocks)b.house=home
 }
+// Fit a tree to its street. Do this before the renderer, picking and breakable
+// geometry take their copies. The trunk and its collision box stay in place.
+function trainLindens(){
+  const cells=new Map();
+  const cell=(x,z)=>floor(x/20)+floor(z/20)*8192;
+  for(const h of houses)if(h.building){
+    const id=cell(h.x,h.z);
+    if(!cells.has(id))cells.set(id,[]);
+    cells.get(id).push(h)
+  }
+  for(const t of treesLive){
+    const R=2.21*t.r,id=cell(t.x,t.z);
+    const room=[R,R,R,R];
+    for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){
+      const hs=cells.get(id+i+8192*j);if(!hs)continue;
+      for(const h of hs){
+        const [w,d,a]=h.building;
+        const dx=h.x-t.x,dz=h.z-t.z,cs=abs(cos(a)),sn=abs(sin(a));
+        // Centre streets have orthogonal facades. A diagonal building
+        // farther into the district is covered by its conservative bounds.
+        const x=abs(dx)-.5*(cs*w+sn*d),z=abs(dz)-.5*(cs*d+sn*w);
+        if(x>R+.51||z>R+.51)continue;
+        const k=x>z?(dx>0?1:0):(dz>0?3:2);
+        room[k]=min(room[k],max(t.h*.038,max(x,z)-min(.55,max(x,z)*.293)))
+      }
+    }
+    if(min(...room)>=R)continue;
+    const v=t.owner.data;
+    if(!v)continue;
+    const axis=(d,free)=>{
+      const start=free*.526,x=abs(d)-start;
+      if(x<0)return d;
+      const margin=free-start;
+      return Math.sign(d)*(start+margin*x/(margin+x))
+    };
+    const spread=[0,0,0,0];
+    for(let b=t.start;b<t.end;b+=12){
+      const dx=v[b]-t.x,dz=v[b+2]-t.z;
+      const a=dx>0?1:0,c=dz>0?3:2;
+      spread[a]=max(spread[a],abs(dx));spread[c]=max(spread[c],abs(dz))
+    }
+    for(let b=t.start;b<t.end;b+=12){
+      const dx=v[b]-t.x,dz=v[b+2]-t.z;
+      const a=dx>0?1:0,c=dz>0?3:2;
+      if(spread[a]>room[a])v[b]=t.x+axis(dx,room[a]);
+      if(spread[c]>room[c])v[b+2]=t.z+axis(dz,room[c])
+    }
+    // A separate, instanced fine leaf spray is rendered up close.
+    // Keep that within the same setbacks even as it fades at distance.
+    const leaf=t.r*1.693;
+    if(min(...room)<leaf)t.hedge=scale(min(1,room[0]/leaf,room[1]/leaf),1,min(1,room[2]/leaf,room[3]/leaf))
+  }
+}
 function tree(x,z,h,far=false){
   const start=buf.length;
   const trunk=0x574333,r=h*range(.255,.322),p=[x,h*.695,z];
@@ -14404,9 +14564,9 @@ function buildTown(){
 
   }
   for(let s of [-1,1]){
-    for(let [x,z,h] of [[18,11,11],[14,24,9.4],[14.7,48,10.2],[13.5,77,9.6],[15,87,11.2],[28,10,13],[39,11,9],[48,12,11],[57,11,13],[7,98,10]]){
+    for(let [x,z,h] of [[18,11,11],[12.74,24,9.4],[13.24,48,10.2],[12.55,77,9.6],[11.972,87,11.2],[28,10,13],[39,11,9],[48,12,11],[57,11,13],[7,98,10]]){
       if(s===-1&&x>=28&&x<=39)continue;
-      if(s===-1&&x===14.7)continue;
+      if(s===-1&&x===13.24)continue;
       tree(x===7&&s<0?-12.73:x*s,z,h*range(.78,1.16));finish('Linden tree')
     }
     for(let [x,z] of [[8,13],[11,33],[12.8,56],[9,76],[14,93],[36,5.4]]){
@@ -15454,7 +15614,7 @@ function edgeLeaves(m,eye,visit){
     const d=(t.x-eye[0])**2+(t.z-eye[2])**2+(t.h*.695-eye[1])**2;
     if(d>89*89||!visit(t.x,.61*t.h,t.z,t.h*.693))continue;
     const weight=.711+.289*ease01((89-sqrt(d))*.036);
-    const matrix=mat(shift(t.x,.692*t.h*(1-weight),t.z),rotY(t.z*.177+t.x*.339),scale(t.r*weight,t.h*weight,t.r*weight));
+    const matrix=mat(shift(t.x,.692*t.h*(1-weight),t.z),t.hedge||identity,rotY(t.z*.177+t.x*.339),scale(t.r*weight,t.h*weight,t.r*weight));
     instance(sprays[t.spray],matrix);touched=true
   }
   if(touched)gl.uniformMatrix4fv(surface.model,false,identity)
@@ -21925,7 +22085,7 @@ function giantPoseFromJoints(g,J){
     const grasp=g.attack==='reach'&&s===g.hand?
       .172*ease01(swing/.171)*(1-ease01((swing-.248)/.169))+
       .718*ease01((swing-.586)/.147)*(1-ease01((swing-.761)/.226)):.147*tight;
-    const closed=max(s===g.hand&&g.carry?.t>=0?.773:0,g.guard||0,g.attack==='reach'?grasp:
+    const closed=max(s===g.hand&&g.carry?.t>=0?.773:g.unclasp?.hand===s&&gameTime>=g.unclasp.at?.773*(1-ease01((gameTime-g.unclasp.at)/.217)):0,g.guard||0,g.attack==='reach'?grasp:
       g.attack==='stamp'||g.attack==='sweep'?0:tight*(s===g.hand||g.attack==='slam'||g.attack==='quake'?1:.53));
     const turn=add(add(mul(ax,-s*(.891-.27*closed)),mul(look,.31-.237*closed)),mul(Y,-.517*closed));
     const core=limbFrame(joint('w'),joint('f'),turn,w*r,w*r);
@@ -22288,6 +22448,15 @@ function livingJoints(g){
         }
       }
     }
+    const release=g.unclasp;
+    if(!g.carry&&release?.hand===s&&gameTime>=release.at&&gameTime<release.at+release.span){
+      const a=(gameTime-release.at)/release.span,w=1-ease01(a);
+      const stretch=add(joint,release.reach);
+      const slack=sin(PI*a)*r;
+      const residual=add(stretch,add(mul(H,s*.518*slack),mul(F,.39*slack)));
+      target=arcBetween(target,residual,w);
+      handDir=unit(arcBetween(handDir,release.dir,w))
+    }
     if(g.carry&&take){
       const held=g.carry,t=liftCurve(g),v=unit(sub(J.brow,J.head));
       const mouth=add(J.head,add(mul(v,1.061*S.d*r),[s*.205*r,-.574*S.h*r,0]));
@@ -22304,7 +22473,7 @@ function livingJoints(g){
     let elbow=limit<4.96?againstPlane(joint,wrist,guided,F,r*(limit-.459*S.muscle),origin):guided;
     if(fit)elbow=clearJamb(fit,joint,wrist,elbow,r);
     J['e'+n]=elbow;J['w'+n]=wrist;
-    const contact=take&&g.carry?1:take&&(g.spec&&g.target?.normal||claw)?strike:0;
+    const contact=take&&g.carry?1:release?.hand===s&&gameTime>=release.at&&gameTime<release.at+release.span?1-ease01((gameTime-release.at)/release.span):take&&(g.spec&&g.target?.normal||claw)?strike:0;
     J['f'+n]=add(wrist,mul(unit(arcBetween(handDir,unit(sub(wrist,elbow)),.62-.488*contact)),.749*r*S.muscle))
   }
   return J
@@ -22761,8 +22930,8 @@ function dropPursuit(hard=false){
     if(hard)c.life.risk=c.life.fright=null
   }
   if(raids.grip){raids.grip.carry=null;raids.grip=null;flight.ground=false;flight.v=[0,0,0]}
-  raids.limit=0;raids.last=null;
-  for(const g of foes){g.hunt=g.chase=g.swingAt=g.carry=null;g.spotted=null;g.think=0;g.turnPath=null}
+  raids.limit=0;raids.last=raids.lastView=null;
+  for(const g of foes){g.hunt=g.chase=g.swingAt=g.carry=g.unclasp=null;g.spotted=null;g.think=0;g.turnPath=null}
 }
 function interestedIn(g,o){
   const from=[g.x,0,g.z],head=[g.x,(7.387-g.kneel*1.85)*g.s,g.z];
@@ -22899,7 +23068,7 @@ function keepPrisoner(g,c,b){
   }else{
     raids.grip=g;clearMotion();flight.ground=false;firing=zooming=false;
     swingOpen=wait=0;focusWeight=0;
-    toast('被抓住了　·　按住空格挣脱',1.387)
+    toastTime=0
   }
   raids.caught++;tone(83,.187,.375,0,true,49);tone(178,.144,.27,.197,true,84);
   return true
@@ -22907,6 +23076,9 @@ function keepPrisoner(g,c,b){
 function loseGrip(g,finished=false){
   const a=g.carry;if(!a)return;
   const c=a.c,pose=poseGiant(g),b=gripHand(g);
+  const n=a.hand>0?1:0,w=pose.J['w'+n];
+  g.unclasp={hand:a.hand,at:gameTime,span:finished?.686:.537,
+    reach:sub(w,pose.J['s'+n]),dir:unit(sub(pose.J['f'+n],w))};
   g.carry=null;g.hunt=null;g.think=0;g.key='';g.gaze=0;
   g.delay=max(g.delay,finished?1.36:2.389);g.kneel=max(g.kneel,.218);
   g.wind=0;g.attack='';g.swingAt=null;g.swiped=true;
@@ -22918,7 +23090,7 @@ function loseGrip(g,finished=false){
       c.captive=null;c.away=Infinity;c.lost=true;c.hp=0;c.attack=null;
       if(planar(c.p,player.pos)<47)toast(c.life.name+' 被吞食　·　没能及时救下',2.624)
     }else{
-      raids.grip=null;hurt(hp,b.p,'未能挣脱')
+      raids.lastView=a.view||null;raids.grip=null;hurt(hp,b.p,'未能挣脱')
     }
     return
   }
@@ -22945,7 +23117,7 @@ function liftCaptive(g,dt){
   const a0=poseGiant(g),b=gripHand(g),toward=unit(sub(a0.J.brow,a0.J.head));
   const close=ease01((t-total+.928)/.793);
   const mouth=pt(a0.head,[0,-.571,.706]);
-  const near=add(b.p,add(mul(toward,.202*g.s),[.069*g.hand,-.951,0]));
+  const near=add(b.p,add(mul(toward,.303*g.s),[.057*g.hand,-1.127,0]));
   const dest=arcBetween(near,add(mouth,[0,-.925,0]),close);
   const offset=.116*sin(t*7.81)*sin(PI*clamp(t/3.37));
   const proposed=arcBetween(a.from,add(dest,[.054*offset,0,offset]),ease01(t/.309));
@@ -24502,7 +24674,12 @@ function rubbleFootprint(h){
     for(let k=0;k<112;k++){
       const x=range(-e.a,e.a),z=range(-e.b,e.b),u=(.032+.332*random()**1.72);
       at(mat(e.mat,shift(x,.034,z),rotY(k*1.41),rotZ(.278*sin(k*7.744))),()=>{
-        box(0,0,0,u,.04+random()*.04,u*.69,k%3?0xb8a287:0x97513a,k%3?5:3)
+      const mortar=k%3!==0,n=mortar?.028:.023;
+      const col=mortar?0xad957b:0x964b2d;
+      const pts=[[-u*.537,.002,-u*.128],[u*.103,-.006,-u*.421],[u*.46,.002,-u*.081],
+        [u*.312,0,u*.316],[-u*(.114+random()*.236),.008,u*.333]];
+      const peak=[.118*u,n+random()*.028,.117*u];
+      for(let m=0;m<5;m++)poly([pts[(m+1)%5],pts[m],peak],tint(col,.961+.111*sin(m*5.36+k)),mortar?5:3)
       })
     }
   });
@@ -26140,9 +26317,46 @@ function uploadPortraits(){
 'use strict';
 // The aim ray always starts at the character's eye. The boom only controls rendering.
 const follow={active:false,length:0,target:null,range:0};
+// While being carried there is no weapon sight. Hold a clear side view
+// without changing the preferred camera, mouse yaw or aim on release.
+function wristView(g,dt){
+  const a=g.carry,j=poseGiant(g).J;
+  const hand=add(player.pos,[0,1.104,0]),nose=j.brow;
+  const eye=arcBetween(hand,nose,.242);
+  const s=clamp(g.s,.797,2.117);
+  const delta=hypot(...sub(nose,hand));
+  const reach=min(7.35*s,3.424*s+delta*.756);
+  const head=unit(sub(j.brow,j.head));
+  const yaw=atan2(head[0],-head[2]);
+  const side=g.hand<0?-1:1;
+  const path=angle=>{
+    const toward=direction(yaw+angle,.208);
+    const end=surfaceHit(eye,toward,reach+.429);
+    return {angle,toward,dist:end.normal?min(reach,max(.05,end.dist-.397)):reach}
+  };
+  let h=path(a.angle??.673*side);
+  if(a.angle==null||h.dist<.49*reach&&gameTime>a.inspect){
+    let score=h.dist;
+    for(const k of [1.116,-.779,-1.247,.181,1.481,-1.524]){
+      if(score>=.984*reach)break;
+      const p=path(k*side),weight=p.dist-.301;
+      if(weight>score){h=p;score=weight}
+    }
+    a.angle=h.angle;a.inspect=gameTime+.219
+  }
+  const r=a.radius=min(h.dist,a.radius?mix(a.radius,h.dist,1-exp(-dt*5.34)):h.dist);
+  const o=add(eye,mul(h.toward,r));
+  const view=unit(sub(eye,o));
+  follow.active=r>.915;follow.last=follow.mark=null;follow.length=0;follow.guard=follow.brace=0;
+  // Hold this last clear composition when the run is lost.
+  return a.view=[o,view]
+}
 function followCamera(dt){
   const o=getEye(),f=forward(),r=unit(cross(f,Y)),u=cross(r,f);
   follow.active=false;follow.target=null;
+  if(raids.grip?.carry)return wristView(raids.grip,dt);
+  if(!hp&&battle&&raids.lastView){follow.mark=follow.last=null;return raids.lastView}
+  raids.lastView=null;
   if(onDeckCamera()){follow.length=0;follow.last=follow.mark=null;return deckCamera()}
   if(!third&&!mounted&&hud){
     if(!flight.nearScan||gameTime-flight.nearScan>.065||gameTime<flight.nearScan){
@@ -27037,6 +27251,9 @@ function poseScout(draw,portrait,rig){
   const hew=(1-support)*(.896+.104*airMix);
   const brace=hew*attack,backswing=hew*coil;
   const impact=hew*sin(PI*edgeFraction);
+  const wristHold=!portrait&&!model&&raids.grip?.carry;
+  const resist=wristHold?ease01(wristHold.t/.384):0;
+  const wrench=resist?resist*sin(wristHold.t*8.273)*(held.has('Space')?1:.473):0;
   // Pelvis follows the rope, chest anticipates the gaze, knees and coat lag.
   // All of these weights fade out on the way into a braced or grounded pose.
   const aero=portrait?null:flight.motion,free=(1-support)*airMix;
@@ -27059,8 +27276,8 @@ function poseScout(draw,portrait,rig){
   const glide=airMix*(1-support)*(1-attack)*(1-load);
   const dive=glide*ease01((fast-.26)/.612);
   const twist=pilot?pilot.side*(.122+.455*pilot.action):attending?0:portrait?.097+.023*sin(ambient*1.351+index):.103*(1-airMix)+stride*.289+swingSide*(.536*brace-.369*backswing)+.192*drawTo+.237*trim*airMix-.152*load
-    -.23*(gait?.yaw||0)*(gait?.activity||0)*(1-airMix)+.23*clamp(neckTurn,-.94,.94)*(1-airMix)*(1-brace)+.298*yawLag-.237*carve-.119*stream*lead;
-  const torso=mat(root,shift(0,.984+.007*run*cos(step*2+.26)+.0041*pulse-.006*(gait?.tracks?.settle||0),0),rotZ(-bank*.179-.164*carve-.116*slideWing+swingSide*(.097*brace-.092*backswing)+(gait?.roll||0)*.487),rotX(attending?-.015+.005*pulse:-lean+.195*pitch+.012*pulse),rotY(twist),shift(0,-.98,0));
+    -.23*(gait?.yaw||0)*(gait?.activity||0)*(1-airMix)+.23*clamp(neckTurn,-.94,.94)*(1-airMix)*(1-brace)-.198*wrench+.298*yawLag-.237*carve-.119*stream*lead;
+  const torso=mat(root,shift(0,.984+.007*run*cos(step*2+.26)+.0041*pulse-.006*(gait?.tracks?.settle||0),0),rotZ(wrench*.147-bank*.179-.164*carve-.116*slideWing+swingSide*(.097*brace-.092*backswing)+(gait?.roll||0)*.487),rotX(attending?-.015+.005*pulse:-lean+.195*pitch+.012*pulse),rotY(twist),shift(0,-.98,0));
   const clothRig=mm(torso,scale(width,1,.943));
   const tailored=!pilot&&!attending;
   const form=[1,2,4].includes(index)?1:0;
@@ -27137,7 +27354,7 @@ function poseScout(draw,portrait,rig){
     const inAir=pt(mat(poseLeg,shift(0,fitting?-.416:-.394,0),rotX(-flexion)),[0,fitting?-.435:-.392,0]);
     const soleDepth=(flight.footRoom||.58)-.066;
     const braceLeg=pt(root,[s*.186,.532+s*.119,-soleDepth]);
-    const [kneeAt,ankle]=chainTwo(hip,arcBetween(arcBetween(walk,inAir,legMix),braceLeg,plant),(fitting?.416:.398)*who.height,(fitting?.435:.414)*who.height,pt(mat(root,rotY(-waistYaw+yawBoot)),[s*(.093+.793*plant)+.137*roll,.08+.12*plant-.436*extension*(1-inside),-1],0));
+    const [kneeAt,ankle]=chainTwo(hip,arcBetween(arcBetween(arcBetween(walk,inAir,legMix),braceLeg,plant),pt(root,[s*(.181+.048*wrench),.182+.182*(.5+.5*s*wrench),.106+s*wrench*.417]),resist),(fitting?.416:.398)*who.height,(fitting?.435:.414)*who.height,pt(mat(root,rotY(-waistYaw+yawBoot)),[s*(.093+.793*plant)+.137*roll,.08+.12*plant-.436*extension*(1-inside),-1],0));
     const back=pt(frame,Z,0),across=pt(poseLeg,X,0);
     const rolling=(a,b)=>arcBetween(back,unit(cross(across,sub(a,b))),extension);
     const leg=limbFrame(hip,kneeAt,rolling(hip,kneeAt),who.height,width,width);
@@ -27243,6 +27460,7 @@ function poseScout(draw,portrait,rig){
     const wallGuard=!portrait&&!model&&follow.active?(follow.brace||0)*
       (1-airMix)*(1-load)*(1-cut)*(1-brace)*(1-prep)*(1-plant):0;
     if(wallGuard)hold=arcBetween(hold,right?[-0.052,1.238,-0.271]:[-0.411,1.222,-0.082],wallGuard);
+  if(resist)hold=arcBetween(hold,[s*(.416+.071*wrench),1.291+.17*wrench*s,-.296+.162*s*wrench],resist);
     const slash=pilot&&pilot.action&&s===pilot.side?edgeAt(pilot):null;
     let target=pt(root,hold);
     const reach=attending?1:who.height;
@@ -27292,6 +27510,13 @@ function poseScout(draw,portrait,rig){
       const goal=where||add(getEye(),mul(forward(),1.534));
       bevel=mix(bevel,-s*(.345+.293*gripHit()),phase);
       [azimuth,elevation]=aimSteel(s,wrist,goal,bevel,azimuth,elevation,phase)
+    }
+    if(resist){
+      // Splay the edges away from the captor and the other arm.
+      const v=unit([wrist[0]-raids.grip.x,0,wrist[2]-raids.grip.z]);
+      const outside=add(mul(v,.452),mul(side,s*.981));
+      const goal=add(wrist,add(outside,[0,-.714+.271*wrench*s,0]));
+      [azimuth,elevation]=aimSteel(s,wrist,goal,bevel,azimuth,elevation,resist)
     }
     let pose=wristMatrix(wrist,s,azimuth,elevation,bevel);
     if(!portrait&&!model)pose=bladeFrame(s,pose);
@@ -27644,7 +27869,7 @@ function drawActors(eye,f,r,u,time){
   paintDart(eye,f,r,u);
   if(!incursion&&!mounted)drawCutFlash(eye,r,u,f);
   drawPowder(r,u,f);
-  if(!incursion&&!follow.active&&!mounted)drawEquipment(time)
+  if(!incursion&&!follow.active&&!raids.lastView&&!raids.grip&&!mounted)drawEquipment(time)
 }
 function resetOrbit(){setView(exhibit)}
 function setMode(next){
@@ -27671,13 +27896,23 @@ function setMode(next){
 function pause(){
   if(mode==='play'||mode==='tour'||mode==='atlas'){setMode('menu');locked=false}
 }
+function foregroundGame(){
+  return mode==='play'&&!document.hidden&&document.visibilityState==='visible'&&
+    document.hasFocus()&&!navigator.webdriver&&!$('folio').open&&!$('guide').open
+}
+function onPlayerLook(){
+  if(!foregroundGame()||navigator.userActivation?.isActive===false){
+    useFallback();return
+  }
+  try{canvas.requestPointerLock()?.catch(useFallback)}catch{useFallback()}
+}
 function play(k){
   if(!sceneReady)return;
   let first=!entered;
   entered=true;setMode('play');startAudio();if(first||zone!==k)travel(k);
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
   fallback=false;
-  try{const req=canvas.requestPointerLock();if(req&&req.catch)req.catch(useFallback)}catch{useFallback()}
+  onPlayerLook()
 }
 function useFallback(){
   if(mode!=='play'||locked)return;
@@ -27727,13 +27962,17 @@ $('help').onclick=help;$('closeGuide').onclick=$('manualClose').onclick=()=>$('g
 document.addEventListener('pointerlockchange',()=>{
   clearLook()
   if(document.pointerLockElement===canvas){
-    if(mode!=='play'||$('folio').open){document.exitPointerLock();return}
+    if(!foregroundGame()){document.exitPointerLock();return}
     locked=true;fallback=false
   }else if(locked){locked=false;pause()}
 });
 document.addEventListener('pointerlockerror',useFallback);
 window.addEventListener('blur',()=>{if(mode==='play')pause();drag=null});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
+window.addEventListener('pagehide',()=>{
+  if(document.pointerLockElement===canvas)document.exitPointerLock();
+  if(mode==='play')pause()
+});
 addEventListener('keydown',e=>{
   if($('guide').open||!sceneReady||e.ctrlKey||e.altKey||e.metaKey)return;
   let c=e.code;
@@ -27831,7 +28070,7 @@ canvas.addEventListener('mousedown',e=>{
   e.preventDefault();
   if(mode==='tour'){drag=[e.clientX,e.clientY];return}
   if(mode!=='play')return;
-  if(fallback&&e.button===0)try{canvas.requestPointerLock()?.catch(useFallback)}catch{}
+  if(fallback&&e.button===0)onPlayerLook()
   if(e.button===0){firing=!mounted;shoot()}
   if(e.button===2){zooming=true;if(incursion)startBeastAttack('slam')}
 });
@@ -27875,7 +28114,7 @@ function frame(t){
     const talk=course.index<0&&(!battle||!!vigil)&&!incursion&&!mounted&&flight.ground&&/听药师|交信|交谈|问路|委托|询问|重送|盖印|交付|重试屋顶|交接巡防|小猫|纸条|纸船|扶起|铜印|包扎/.test(prompt);
     const browsing=(!battle||!!vigil)&&!incursion&&!mounted&&flight.ground&&/纸燕|包扎|绷带|交信|开门|关门|阁窗|木梯|手稿|金印|沙盘|航图|已领取|抄录最近渡口|使用急救包|进食休整|补满瓦斯|更换刀片/.test(prompt);
     flight.social=mix(flight.social||0,talk?1:browsing?1.046:0,1-exp(-dt*9.2));
-    $('cross').style.opacity=talk?0:1-ads*.353;
+    $('cross').style.opacity=talk||raids.grip||battle&&!hp?0:1-ads*.353;
     $('marker').style.opacity=clamp(marker*9);$('hitText').style.opacity=clamp(notice*4);
     $('toast').style.opacity=clamp((toastTime-gameTime)*3);
     showText('interact',prompt);$('interact').hidden=!prompt;
@@ -27920,6 +28159,7 @@ async function init(){
     buildWall();await openWard(1,'铺设南区城镇');
     buildTown();await openWard(2,'合拢三道城墙');
     await buildCountry();await openWard(6,'集结守备队');
+  trainLindens();
     makeProps();setupMotion();preparePicking();buildActors();makeGrapples();buildFoes();buildScout();initStriders();initFolio();
 
     await initRenderer();
@@ -28576,7 +28816,7 @@ function refreshGear(){
 
   if(gameTime<nextContact)return;nextContact=gameTime+(flight.ground?.085:.036);
   const danger=alive().find(g=>g.wind>.22&&hypot(g.x-p[0],g.z-p[2])<11+g.s*4);
-  showText('alert',relief?.colossus.pending&&relief.colossus.hp?'云炉蓄热　·　远离躯干':raids.grip?'按住空格挣脱':danger?.swingAt?.wall?'巨人撞墙　·　打断手臂':danger?.swingAt?.target?'伸手抓人　·　保护居民':danger?.pounding?'巨人砸门　·　打断手臂':danger?'伸手抓击　·　横移躲开':'');
+  showText('alert',relief?.colossus.pending&&relief.colossus.hp?'云炉蓄热　·　远离躯干':raids.grip?'':danger?.swingAt?.wall?'巨人撞墙　·　打断手臂':danger?.swingAt?.target?'伸手抓人　·　保护居民':danger?.pounding?'巨人砸门　·　打断手臂':danger?'伸手抓击　·　横移躲开':'');
   const f=forward(),r=cross(f,Y),eye=getEye(),closest=alive().map(g=>{
     let delta=sub([g.x,6.7*g.s,g.z],eye),dist=hypot(...delta);
     return {g,dist,dir:dot(f,delta)/dist,side:dot(r,delta)}
