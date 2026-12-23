@@ -1051,7 +1051,7 @@ body.details #wardStory,body.details #wardStar,.onStory .goal,.onStory #coach,.o
 <dialog id="guide" aria-labelledby="handTitle">
   <div class="handTop">
     <button id="manualClose" aria-label="关闭操作指南">×</button>
-    <div class="eyebrow">FIELD MANUAL  ·  v1.2.1<b></b></div><h2 id="handTitle">操作与设置</h2>
+    <div class="eyebrow">FIELD MANUAL  ·  v1.2.2<b></b></div><h2 id="handTitle">操作与设置</h2>
   </div>
   <div class="feel">
   <label class="sensitivity">鼠标灵敏度<input id="sensitivity" type="range" min="35" max="200" step="5" value="85"><output id="senseValue" for="sensitivity">85%</output></label>
@@ -1372,7 +1372,7 @@ const tint=(c,v)=>mul(rgb(c),v);
 let T=identity,buf=[],world=[],solids=[];
 function at(m,fn){let old=T;T=mm(T,m);fn();T=old}
 function finish(name,permanent=true){
-  let data=new Float32Array(buf),lo=[1e6,1e6,1e6],hi=[-1e6,-1e6,-1e6];
+  let data=buf.roomFace?buf.freeze():new Float32Array(buf),lo=[1e6,1e6,1e6],hi=[-1e6,-1e6,-1e6];
   for(let i=0;i<data.length;i+=12)for(let j=0;j<3;j++){lo[j]=min(lo[j],data[i+j]);hi[j]=max(hi[j],data[i+j])}
   let mesh={name,data,lo,hi,center:mul(add(lo,hi),.5),r:hypot(...sub(lo,hi))*.5};
   if(buf.sections){
@@ -1388,6 +1388,7 @@ function poly(points,c,m=0,uv=null,n=null){
   let a=points[0],u=sub(points[1],a),v=sub(points[2],a);
   n=n||unit(cross(u,v));c=rgb(c);
   if(m===11&&a.weave)uv=points.map(p=>p.weave);
+  if(buf.roomFace)return buf.roomFace(points,c,m,uv,n,T);
   if(!uv){
     let axis=abs(n[1])>.9?X:unit(cross(Y,n)),up=cross(n,axis);
     uv=points.map(p=>[dot(p,axis)/sizes[m],-dot(p,up)/sizes[m]]);
@@ -6670,6 +6671,81 @@ const watch={
   notice:'',until:0,duel:null,wins:0,rescues:0,down:0,hits:0,from:null,lastHit:-9,
   first:false,invulnerable:0,heroic:false,focus:null,firstArrival:-1,art:null
 };
+// After bandaging, the courier can see an arm lift or hear a close footfall.
+// He only commits to a run that his own collision capsule can plausibly take.
+// The claw still tests his actual position. No warp, invulnerability or
+// special cases in the giant's grip/attack code.
+function courierExit(c,base,bearing,sweep,scale,side){
+  const start=c.p,origin=planar(start,base),to=player.pos,prior=planar(start,to);
+  const count=sweep?15:19,step=.164;
+  let best=-Infinity,choice=null;
+  const direct=atan2(to[0]-start[0],to[2]-start[2]);
+  for(const offset of [0,.411,-.411,.819,-.819,1.19,-1.19,1.564,-1.564,2.04,-2.04,2.561,-2.561,PI]){
+    const alpha=direct+offset,dx=sin(alpha)*step,dz=cos(alpha)*step,p=start.slice();
+    let drop=0,highest=0,closest=origin;
+    for(let i=1;i<=count;i++){
+      const bx=p[0],bz=p[2];
+      slide(p,0,dx,true,.212,1.682,.252);slide(p,2,dz,true,.212,1.682,.252);
+      if(inWater(p)||p[1]>start[1]+.768||hypot(p[0]-bx,p[2]-bz)<.092)break;
+      if(hypot(p[0]-start[0]-dx*i,p[2]-start[2]-dz*i)>.196)break;
+      let y=groundLevel(p);
+      for(const b of nearby(p,.214))if(onFootprint(p,b,.197)){
+        const h=roofAt(b,p);if(h<p[1]+.271)y=max(y,h)
+      }
+      highest=max(highest,p[1]-start[1]);drop+=.056;p[1]=max(y,p[1]-drop);
+      if(p[1]<start[1]-1.13)break;
+      const sep=planar(base,p);closest=min(closest,sep);
+      if(!sweep&&closest<min(origin-.064,scale*1.229))break;
+      if(p[1]>y+.008)continue;
+      drop=0;
+      if(i<(sweep?9:10))continue;
+      const pass=planar(p,bearing),gain=prior-planar(p,to),safe=sep-min(origin,scale*2.1);
+      const swerve=(p[0]-base[0])*(to[2]-base[2])-(p[2]-base[2])*(to[0]-base[0]);
+      const sign=swerve<0?-1:1;
+      const score=(sweep?1.52*pass+.631*safe+.66*gain:1.571*gain+1.234*safe+(side===sign?.569:0))-
+        1.427*highest-.416*p[1]-.256*abs(offset)+.018*i;
+      if(score>best&&(!sweep||pass>1.26*scale)&&sep>min(origin-.108,1.211*scale)){
+        best=score;choice={p:p.slice(),sign}
+      }
+    }
+  }
+  return choice
+}
+function coverCourier(c,s,risk){
+  const a=c.life,g=risk?.g;
+  const keep=s.evasion;
+  const incoming=g&&g.wind>0&&!g.swiped&&g.swingAt&&!g.swingAt.wall&&
+      (g.swingAt.target===c||planar(g.swingAt.goal,c.p)<1.157*g.s);
+  if(keep&&(!s.held||keep.sweep)&&gameTime<keep.until&&planar(c.p,keep.p)>.288&&(!incoming||keep.sweep)){
+    if(a.op===keep.op&&a.route?.length)return true
+  }
+  s.evasion=null;
+  if(!c.ground||!g||!g.hp||g.withdraw||g.fall||g.stun>.72||g.carry||a.hide)return false;
+  const p=c.p,b=[g.x,0,g.z],dist=planar(p,b);
+  if(dist>6.111*g.s||!risk.seen&&dist>3.177*g.s)return false;
+  if(incoming){
+    if(!risk.seen&&dist>2.151*g.s||gameTime<(s.reflex||0))return false
+  }else{
+    if(s.held||gameTime<(s.skirt||0)||planar(p,player.pos)<2.52)return false;
+    const v=unit([player.pos[0]-p[0],0,player.pos[2]-p[2]]);
+    const ahead=dot(sub(b,p),v);
+    if(ahead<.28||ahead>planar(p,player.pos)+.21||planar(add(p,mul(v,ahead)),b)>g.s*1.449)return false;
+    s.skirt=gameTime+.882
+  }
+  const choice=courierExit(c,b,incoming?g.swingAt.goal:b,incoming,g.s,s.bypass);
+  if(!choice)return false;
+  const op=incoming?'dodge':'skirt',pace=incoming?4.365:3.647;
+  if(incoming){
+    s.reflex=gameTime+4.148;
+    if(!s.sidestep||gameTime>s.sidestep+7){
+      ambientChatter(c,'当心它的手！',1.24,true);s.sidestep=gameTime
+    }
+  }else s.bypass=choice.sign;
+  s.evasion={op,sweep:incoming,p:choice.p,until:gameTime+(incoming?.826:1.036)};
+  pathTask(c,op,choice.p,incoming?'闪开手掌':'绕开脚下',pace);
+  a.route=[choice.p];a.when=structureVersion;a.arrived=0;a.partial=true;a.last=p.slice();a.skipped=0;
+  return true
+}
 // The normal street search rejects anything more than a low step. A
 // survivor may already be ON such a block. Probe with the same capsule,
 // handhold tests and gravity used by the pedestrian. Never warp out.
@@ -7039,7 +7115,7 @@ function useWardItem(action){
   }
   releaseBird(action)
 }
-function chapterActor(c){
+function chapterActor(c,risk){
   const s=vigil;
   if(!s||!c.life.story)return false;
   const a=c.life;
@@ -7056,6 +7132,7 @@ function chapterActor(c){
     return true
   }
   if(a.hide&&outOfShelter(c))return true;
+  if(coverCourier(c,s,risk))return true;
   const d=planar(c.p,player.pos);
   if(d>22.384&&!s.held){
     if(gameTime>s.warn){ambientChatter(c,'我赶不上，等一等！',1.879,true);s.warn=gameTime+4.273}
@@ -7207,7 +7284,7 @@ function decideStreet(c){
   const risk=alarmNear(c);
   if(a.danger&&a.danger<=gameTime)a.danger=0;
   if(c.captive||c.away>gameTime)return;
-  if(chapterActor(c))return;
+  if(chapterActor(c,risk))return;
   if(a.fright&&a.fright.until>gameTime&&!c.guard){retreat(c,a.fright);return}
   if(aidNeighbor(c,risk))return;
   if(risk){
@@ -7326,7 +7403,7 @@ function updateDuties(c,dt){
   a.visiting=mix(a.visiting||0,+respond,1-exp(-dt*6.08));
   a.work=mix(a.work,work,1-exp(-dt*7.671));
   a.arm=mix(a.arm,+(a.pick&&!a.risk||a.story==='follow'),1-exp(-dt*9.025));
-  a.motion=mix(a.motion,+(a.op==='dress'||a.op==='shelter'||a.op==='waiting'),1-exp(-dt*8.03));
+  a.motion=mix(a.motion,+(a.op==='dress'||a.op==='shelter'||a.op==='dodge'||a.op==='waiting'),1-exp(-dt*8.03));
   a.load=mix(a.load,+(!!a.risk&&!c.guard),1-exp(-dt*6.91));
   if(a.load>.633)c.fear=gameTime+.21;
   c.stagger=max(0,c.stagger-dt)
@@ -11984,6 +12061,7 @@ function stampJoinery(id){
     }
     block.sheet=triangles
   }
+  if(buf.roomFace)return castJoinery(block,buf,T);
   for(let q of block.sheet)poly(q[0],q[1],q[2])
 }
 function shopMaster(id){
@@ -12716,7 +12794,7 @@ function loftJoinery(e,r){
   const c=[0x446353,0x6e452e,0x544a3a,0x804033,0x4a5054][e.trim];
   g.panels=[];
   for(let s of [-1,1]){
-    const piece=scratchMesh('Dwelling / loft shutter',()=>{
+    const piece=roomAssembly('Dwelling / loft shutter',()=>{
       const x=-s*w*.5;
       box(x,.071+h/2,0,w-.01,h,.061,tint(c,.576),4);
       for(let j=0;j<5;j++)box(-s*w*(j+.5)/5,.071+h/2,.006,w/5-.011,h-.022,.065,tint(c,.937+.091*sin(j*4.2)),4);
@@ -12939,42 +13017,208 @@ function doorwayCuts(e){
   for(let j=1;j<e.levels;j++)for(let s of [-1,1])apertures.push(...houseEyes(e,s,j));
   return apertures
 }
+// Scratch polygons for the five clipping planes of one door/window. While
+// the façade is clipped, keep all 12 interpolants at their original precision.
+function sillCutter(){
+  const pool=Array.from({length:16},()=>new Float64Array(12));
+  const front=[],inside=[],other=[];
+  function triangle(dst,p,q,r){
+    if(!faceExtent(p,q,r))return;
+    for(let j=0;j<12;j++)dst.push(p[j]);
+    for(let j=0;j<12;j++)dst.push(q[j]);
+    for(let j=0;j<12;j++)dst.push(r[j])
+  }
+  return (src,base,planes,dst)=>{
+    const p=pool[0],q=pool[1],r=pool[2];
+    for(let i=0;i<12;i++){
+      p[i]=src[base+i];q[i]=src[base+12+i];r[i]=src[base+24+i]
+    }
+    for(let i=0;i<5;i++){
+      const f=planes[i];
+      if(f(p)>.0001&&f(q)>.0001&&f(r)>.0001){
+        for(let j=base;j<base+36;j++)dst.push(src[j]);
+        return
+      }
+    }
+    inside[0]=p;inside[1]=q;inside[2]=r;
+    let size=3,used=3,a=inside,b=other;
+    for(let i=0;i<5;i++){
+      const f=planes[i];
+      let n=0,m=0;
+      for(let k=0;k<size;k++){
+        const v=a[k],u=a[k+1===size?0:k+1],dv=f(v),du=f(u);
+        if(dv>0)front[n++]=v;else b[m++]=v;
+        if((dv>0)!==(du>0)){
+          const t=dv/(dv-du),z=pool[used++]||new Float64Array(12);
+          for(let j=0;j<12;j++)z[j]=v[j]+(u[j]-v[j])*t;
+          front[n++]=z;b[m++]=z
+        }
+      }
+      for(let j=1;j+1<n;j++)triangle(dst,front[0],front[j],front[j+1]);
+      if(m<3)break;
+      const tmp=a;a=b;b=tmp;size=m
+    }
+  }
+}
+// Keep triangle generation specific to an occupied house. Local coordinates,
+// normals and UVs stay in double precision up to the final GPU vertex stream.
+class InteriorBuffer{
+  constructor(data){this.data=data;this.w=0}
+  reserve(count){
+    const i=this.w,n=i+count;this.w=n;
+    if(n>this.data.length){
+      let a=new Float32Array(max(n,this.data.length*2));
+      a.set(this.data.subarray(0,i));this.data=a
+    }
+    return i
+  }
+  copy(raw){const i=this.reserve(raw.length);this.data.set(raw,i)}
+  freeze(){return this.data.slice(0,this.w)}
+  roomFace(p,c,m,uv,n,t){
+    // Fan winding, UVs and normal normalisation match poly().
+    const start=this.reserve((p.length-2)*36),a=this.data;
+    const nx=t[0]*n[0]+t[4]*n[1]+t[8]*n[2]+t[12]*0;
+    const ny=t[1]*n[0]+t[5]*n[1]+t[9]*n[2]+t[13]*0;
+    const nz=t[2]*n[0]+t[6]*n[1]+t[10]*n[2]+t[14]*0;
+    const inv=1/(hypot(nx,ny,nz)||1);
+    let axis,up;
+    if(!uv){axis=abs(n[1])>.9?X:unit(cross(Y,n));up=cross(n,axis)}
+    let k=start;
+    for(let i=1;i<p.length-1;i++)for(let f=0;f<3;f++){
+      const j=f===0?0:i+f-1,q=p[j],x=q[0],y=q[1],z=q[2];
+      a[k++]=t[0]*x+t[4]*y+t[8]*z+t[12];a[k++]=t[1]*x+t[5]*y+t[9]*z+t[13];
+      a[k++]=t[2]*x+t[6]*y+t[10]*z+t[14];
+      a[k++]=nx*inv;a[k++]=ny*inv;a[k++]=nz*inv;
+      a[k++]=c[0];a[k++]=c[1];a[k++]=c[2];
+      a[k++]=uv?uv[j][0]:dot(q,axis)/sizes[m];
+      a[k++]=uv?uv[j][1]:-dot(q,up)/sizes[m];a[k++]=m
+    }
+  }
+}
+// Stairs and hinged leaves recur with different transforms. Cache only their
+// untransformed vertex attributes, never a world transform or a hit result.
+function castJoinery(block,dst,t){
+  if(!block.baked){
+    const data=new Float64Array(block.sheet.length*22);
+    let i=0;
+    for(const [p,c,m] of block.sheet){
+      const n=unit(cross(sub(p[1],p[0]),sub(p[2],p[0]))),axis=abs(n[1])>.9?X:unit(cross(Y,n)),up=cross(n,axis);
+      data.set(n,i);data.set(rgb(c),i+3);data[i+6]=m;i+=7;
+      for(const q of p){
+        data[i++]=q[0];data[i++]=q[1];data[i++]=q[2];
+        data[i++]=dot(q,axis)/sizes[m];data[i++]=-dot(q,up)/sizes[m]
+      }
+    }
+    block.baked=data
+  }
+  const a=block.baked;
+  let j=dst.reserve(block.sheet.length*36);
+  const v=dst.data;
+  for(let i=0;i<a.length;i+=22){
+    const nx=t[0]*a[i]+t[4]*a[i+1]+t[8]*a[i+2]+t[12]*0,ny=t[1]*a[i]+t[5]*a[i+1]+t[9]*a[i+2]+t[13]*0;
+    const nz=t[2]*a[i]+t[6]*a[i+1]+t[10]*a[i+2]+t[14]*0,inv=1/(hypot(nx,ny,nz)||1);
+    for(let k=i+7;k<i+22;k+=5){
+      const x=a[k],y=a[k+1],z=a[k+2];
+      v[j++]=t[0]*x+t[4]*y+t[8]*z+t[12];v[j++]=t[1]*x+t[5]*y+t[9]*z+t[13];
+      v[j++]=t[2]*x+t[6]*y+t[10]*z+t[14];v[j++]=nx*inv;v[j++]=ny*inv;v[j++]=nz*inv;
+      v[j++]=a[i+3];v[j++]=a[i+4];v[j++]=a[i+5];v[j++]=a[k+3];v[j++]=a[k+4];v[j++]=a[i+6]
+    }
+  }
+}
+let spareRoom=null;
+function roomAssembly(name,fn){
+  const previous=buf,prevT=T,prevSeed=seed;
+  const stream=new InteriorBuffer(spareRoom||new Float32Array(1048576));
+  spareRoom=null;buf=stream;T=identity;
+  try{fn();return finish(name,false)}
+  finally{
+    // Cap persistent staging at 4 MiB regardless of the number of open doors.
+    spareRoom=stream.data.length<=1048576?stream.data:null;
+    T=prevT;buf=previous;seed=prevSeed
+  }
+}
 function exposeFloor(h,openings){
   const e=h.entry,raw=restorePaint(h.mesh);
   // Cut all storeys in the same local frame. Keep the roof intact.
 
-  const front=([x,y,z])=>(x-h.x)*e.s+(z-h.z)*e.c;
-  const across=([x,y,z])=>(x-h.x)*e.c-(z-h.z)*e.s;
+  const front=v=>(v[0]-h.x)*e.s+(v[2]-h.z)*e.c;
+  const across=v=>(v[0]-h.x)*e.c-(v[2]-h.z)*e.s;
   const groups=openings.map(o=>{
     const f=o.s;
     return [p=>o.a-across(p),p=>across(p)-o.b,p=>o.lo-p[1],p=>p[1]-o.hi,p=>e.b-.424-f*front(p)]
   });
-  const out=[];
-  for(let i=0;i<raw.length;i+=36){
-    if(min(raw[i+1],raw[i+13],raw[i+25])>h.h-.042){
-      for(let j=0;j<36;j++)out.push(raw[i+j]);continue
+  // Reject intact runs against aperture bounds in local space. A cut still
+  // uses the original five planes and double-precision polygon interpolation.
+  // Copy untouched spans in bulk, including their original material and UVs.
+  let data=new Float32Array(raw.length+8192),pos=0,span=0;
+  function flush(rawEnd,extra=0){
+    const n=pos+rawEnd-span+extra;
+    if(n>data.length){
+      const more=new Float32Array(max(n,data.length*2));
+      more.set(data.subarray(0,pos));data=more
     }
-    let tri=[...raw.subarray(i,i+36)];
-    if(abs(tri[4])>.98&&tri[1]>.03&&tri[1]<h.h-.042&&
-      max(tri[0],tri[12],tri[24])-min(tri[0],tri[12],tri[24])>(e.c?e.a:e.b)&&
-      max(tri[2],tri[14],tri[26])-min(tri[2],tri[14],tri[26])>(e.c?e.b:e.a))continue;
-    const f0=front(tri),f1=front(tri.slice(12,15)),f2=front(tri.slice(24,27));
-    if(max(abs(f0),abs(f1),abs(f2))<e.b-.427){out.push(...tri);continue}
-    const lo=min(tri[1],tri[13],tri[25]),hi=max(tri[1],tri[13],tri[25]);
+    if(rawEnd>span){data.set(raw.subarray(span,rawEnd),pos);pos+=rawEnd-span}
+    span=rawEnd+36
+  }
+  const clip=sillCutter(),aRun=[],bRun=[];
+  const ca=i=>(raw[i]-h.x)*e.c-(raw[i+2]-h.z)*e.s;
+  const cf=i=>(raw[i]-h.x)*e.s+(raw[i+2]-h.z)*e.c;
+  for(let i=0;i<raw.length;i+=36){
+    const lo=min(raw[i+1],raw[i+13],raw[i+25]);
+    if(lo>h.h-.042)continue;
+    if(abs(raw[i+4])>.98&&raw[i+1]>.03&&raw[i+1]<h.h-.042&&
+       max(raw[i],raw[i+12],raw[i+24])-min(raw[i],raw[i+12],raw[i+24])>(e.c?e.a:e.b)&&
+       max(raw[i+2],raw[i+14],raw[i+26])-min(raw[i+2],raw[i+14],raw[i+26])>(e.c?e.b:e.a)){
+      flush(i);continue
+    }
+    const z0=cf(i),z1=cf(i+12),z2=cf(i+24);
+    if(max(abs(z0),abs(z1),abs(z2))<e.b-.427)continue;
+    const x0=ca(i),x1=ca(i+12),x2=ca(i+24),u=min(x0,x1,x2),v=max(x0,x1,x2);
+    const hi=max(raw[i+1],raw[i+13],raw[i+25]);
+    let tri=null;
     for(let k=0;k<groups.length;k++){
       const o=openings[k];if(hi<o.lo||lo>o.hi)continue;
-      const planes=groups[k];
-      const next=[];
-      for(let i=0;i<tri.length;i+=36){
-        const face=[tri.slice(i,i+12),tri.slice(i+12,i+24),tri.slice(i+24,i+36)];
-        if(planes.some(f=>face.every(p=>f(p)>.0001)))next.push(...face[0],...face[1],...face[2]);
-        else cutFace(face,planes,next)
+      // Once split, reuse the exact per-piece tests even for a narrow sliver.
+      if(!tri){
+        if(o.a-v>.0001||u-o.b>.0001||e.b-.424-max(o.s*z0,o.s*z1,o.s*z2)>.0001)continue;
+        tri=aRun;tri.length=36;for(let j=0;j<36;j++)tri[j]=raw[i+j]
       }
+      const planes=groups[k],next=tri===aRun?bRun:aRun;next.length=0;
+      for(let a=0;a<tri.length;a+=36)clip(tri,a,planes,next);
       tri=next;if(!tri.length)break
     }
-    out.push(...tri)
+    if(tri){
+      flush(i,tri.length);
+      data.set(tri,pos);pos+=tri.length
+    }
   }
-  return new Float32Array(out)
+  flush(raw.length);
+  return data.slice(0,pos)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 function placeBlock(r,x,y,z,w,h,d,label){
   const e=r.entry,p=parcelPoint(e,x,y,z),half=e.c?[w/2,h/2,d/2]:[d/2,h/2,w/2];
@@ -13218,8 +13462,8 @@ function furnishHome(h){
   const holes=doorwayCuts(e);
   const exterior=exposeFloor(h,holes);
   inletLight(e,r,holes);
-  const skin=scratchMesh('Dwelling / occupied',()=>{
-    for(let i=0;i<exterior.length;i++)buf.push(exterior[i]);
+  const skin=roomAssembly('Dwelling / occupied',()=>{
+    buf.copy(exterior);
     seed=round(31756+h.x*34+h.z*711)>>>0;
     at(e.mat,()=>{joinery(e,r,holes);workshop(e,r)})
   });
@@ -13231,7 +13475,7 @@ function furnishHome(h){
   h.roomSkin=exterior;
   if(h.batch)h.batch.split=true;
   const width=2*e.gap;
-  const leaf=scratchMesh('Dwelling / oak door',()=>{
+  const leaf=roomAssembly('Dwelling / oak door',()=>{
     at(scale(e.side*width/1.48,e.height/2.364,1),()=>stampJoinery('Leaf'+e.join))
   });
   leaf.ephemeral=leaf.door=true;leaf.house=h;leaf.verts=xyzOnly(leaf.data);r.leaf=leaf;
