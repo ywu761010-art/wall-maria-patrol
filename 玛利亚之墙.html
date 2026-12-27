@@ -1246,7 +1246,7 @@ body[data-mode=play]:has(#dragLook:checked) #world{cursor:grab}
 <dialog id="guide" aria-labelledby="handTitle">
   <div class="handTop">
     <button id="manualClose" aria-label="关闭操作指南">×</button>
-    <div class="eyebrow">FIELD MANUAL  ·  v1.4.1　/　公开版 · 云炉<b></b></div><h2 id="handTitle">操作与设置</h2>
+    <div class="eyebrow">FIELD MANUAL  ·  v1.4.2　/　公开版 · 云炉<b></b></div><h2 id="handTitle">操作与设置</h2>
   </div>
   <div class="feel">
   <label class="sensitivity">鼠标灵敏度<input id="sensitivity" type="range" min="35" max="200" step="5" value="85"><output id="senseValue" for="sensitivity">85%</output></label>
@@ -40561,23 +40561,65 @@ function rigFromRecord(g,id,t){
 function measureStudy(){
   const g=exemplar;
   if(!g||g.i!==9||!g.display)return;
-  const v=round((1-fibreShare(g))*100);
-  showText('steamView','肌量 '+v+'%')
+  const frac=fibreShare(g),v=round((1-frac)*100);
+  showText('steamView','肌量 '+v+'%');
+  // A partial burst is not a completed dose. The marks count complete
+  // vent cycles while the readout follows the exact, fractional loss.
+  const n=floor(frac*5+1e-7);
+  const panel=$('steamView');
+  if(panel.dataset.shots!==String(n)){
+    for(let i=0;i<=5;i++)$('steam'+i).setAttribute('aria-pressed',String(i===n));
+    panel.dataset.shots=String(n)
+  }
+  const vent=reelControls[5],word=n===5?'重播':'喷汽';
+  if(vent.textContent!==word)vent.textContent=word;
+  const hint=n===5?'从初始体型重新演示五次喷汽':'连看喷汽消耗，耗尽时定格。切换动作仍保留当前体型。出战后按 Q 使用';
+  if(vent.title!==hint)vent.title=hint
 }
 function markStudy(){
-  const body=exemplar;
-  for(let i=0;i<6;i++)$('steam'+i).setAttribute('aria-pressed',String(i===(body?.spentTakes||0)));
+  if(exemplar)exemplar.key=null;
+  shadowChanged=true;
   measureStudy()
 }
+function roomFurnace(){
+  return rehearsal.scene==='titan'&&exemplar?.i===9&&exemplar.display
+}
+function switchStudy(index){
+  const s=rehearsal,g=exemplar;
+  let cost=5*fibreShare(g);
+  if(Math.abs(cost-round(cost))<1e-7)cost=round(cost);
+  // Other poses retain the exact thickness, even halfway through a vent.
+  // If the user comes back, resume the corresponding part of the motion.
+  if(index!==5){g.spentTakes=cost;return 0}
+  if(cost>=5)cost=0;
+  g.spentTakes=floor(cost);
+  s.span=calderaTakes.tape[5][0]/60;
+  return cost>g.spentTakes ? .5667+(cost-g.spentTakes)*ventSeconds:0
+}
+function advanceStudy(dt,duration){
+  const s=rehearsal,g=exemplar;
+  s.elapsed+=dt;
+  if(s.elapsed<duration)return;
+  if((g.spentTakes||0)>=4){
+    // Keep the last take available to scrub. Only an explicit replay,
+    // a new pose selection or a manual scrub can leave the final frame.
+    s.elapsed=duration;s.live=false;s.paused=true;
+    syncPlayback()
+  }else{
+    g.spentTakes=(g.spentTakes||0)+1;
+    s.elapsed-=duration
+  }
+  markStudy()
+}
 for(let i=0;i<6;i++)$('steam'+i).onclick=()=>{
-  if(!exemplar?.display||exemplar.i!==9||rehearsal.scene!=='titan')return;
-  // Take a neutral sample when leaving the steam animation. All other
-  // poses are still available at this exact frame for the comparison.
+  if(!roomFurnace())return;
   if(rehearsal.id===5){
-    chooseMotion(0);rehearsal.time=1.39
+    const view=orbit.a;
+    chooseMotion(0);rehearsal.time=1.39;
+    orbit.a=view
   }
   if(!rehearsal.paused)togglePlayback();
-  exemplar.spentTakes=i;exemplar.key=null;shadowChanged=true;
+  exemplar.spentTakes=i;
   markStudy()
 }
 function motionShelf(){
@@ -40586,7 +40628,6 @@ function motionShelf(){
   const base=s.scene==='scout'?['待机','疾跑','挥刀','掠空']:['待机','行走','挥拳','重击'];
   const labels=magma?['待机','行走','出拳','重砸','快步','喷汽','双掌','蹬墙']:base.concat('疾跑','护颈','肩撞','跳跃');
   $('steamStudy').hidden=!magma;
-  if(magma)markStudy();
   $('rehearsal').dataset.kiln=copper?'on':'off';
   reelControls.forEach((b,i)=>{
     b.textContent=labels[i];b.hidden=i>=4&&!copper;
@@ -40596,6 +40637,7 @@ function motionShelf(){
       '按住 W 和 Shift 疾跑','按住 Z 护颈','距墙至少 12 米，正对墙面按 Q 再按 E','空格起跳'][i];
     else b.title=''
   })
+  if(magma)markStudy()
 }
 function syncPlayback(){
   const s=rehearsal;
@@ -40620,13 +40662,18 @@ function sceneControls(name,fresh=false){
 function chooseMotion(index){
   const s=rehearsal;
   if(index<0||!reelControls[index]||reelControls[index].hidden)return;
-  if(s.scene==='titan'&&exemplar?.i===9&&index===5&&(exemplar.spentTakes||0)>=5){exemplar.spentTakes=0;markStudy()}
-  s.id=index;s.live=index===0;s.elapsed=0;s.paused=false;s.last=ambient;
+  const hot=roomFurnace(),at=hot?switchStudy(index):0;
+  s.id=index;s.live=index===0;s.elapsed=at;s.paused=false;s.last=ambient;
+  if(hot)markStudy();
   if(exhibit==='gear')orbit.a=index===3?1.218:index===1?.847:.374;
   if(exhibit==='beasts'&&orbit.d>7)orbit.a=exemplar.i===9?[.315,.891,.914,.789,1.164,2.479,1.221,1.045][index]:exemplar.i===5?[.276,.969,.813,.737,1.213,2.569,1.134,.981][index]:index===1?.988:index?.584:.274;
   syncPlayback()
 }
 function togglePlayback(){
+  if(roomFurnace()&&rehearsal.id===5&&rehearsal.paused&&rehearsal.elapsed>=rehearsal.span&&fibreShare(exemplar)>=1){
+    const saved=orbit.a;
+    chooseMotion(5);orbit.a=saved;return
+  }
   rehearsal.live=false;rehearsal.paused=!rehearsal.paused;
   rehearsal.last=ambient;syncPlayback()
 }
@@ -40661,12 +40708,15 @@ function stepReel(){
   if(s.span!==duration)s.elapsed=duration*clamp(s.elapsed/s.span);
   s.span=duration;
   const dt=clamp(ambient-s.last,0,.084)*s.speed;
-  if(!s.paused)s.elapsed=(s.elapsed+dt)%duration;
+  if(!s.paused){
+    if(s.id===5&&roomFurnace())advanceStudy(dt,duration);
+    else s.elapsed=(s.elapsed+dt)%duration
+  }
   s.last=ambient;
   if(s.id)s.time=1.39+s.elapsed;
   else if(s.live)s.time=ambient;
   else if(!s.paused)s.time+=dt;
-  if(giant&&exemplar?.i===9&&s.id===5)measureStudy();
+  if(giant&&s.id===5&&roomFurnace())measureStudy();
   const value=round(1000*clamp(s.elapsed/s.span));
   if(value!==s.cursor){
     const bar=$('reelScrub');
