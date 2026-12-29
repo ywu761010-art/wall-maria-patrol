@@ -149,6 +149,7 @@ dialog button{width:100%;padding:11px}
 .meter i{flex:1;height:7px;background:#1e150db5;border:1px solid #191414a3;box-shadow:0 0 0 1px #efe1b280;transform:skewX(-19deg)}
 .meter b{display:block;height:100%;width:100%;background:linear-gradient(90deg,#93b6a6,#dfedcc)}
 #health{background:#ffc57f}
+body.wounded #hp{color:#ffdfb8}body.down #hp{color:#ffab86}
 .meter strong{min-width:26px;text-align:right;font:19px Bahnschrift}
 
 .blades #temper{display:block;position:absolute;right:0;bottom:-9px;height:3px;width:100%;color:#ffe3a7;background:#262932a8;mask:repeating-linear-gradient(90deg,black 0 calc(16.666% - 3px),transparent calc(16.666% - 3px) 16.666%)}
@@ -175,6 +176,9 @@ dialog button{width:100%;padding:11px}
 #lines span:not(#alt){background:#1019208c;border:1px solid #fff5;padding:2px 7px}
 #lines span.lit:not(#alt){color:#162227;background:var(--gold);text-shadow:none}
 #alt{font:14px Bahnschrift;margin-left:auto}
+#fallCue:empty{display:none}
+#fallCue:not(:empty){margin-top:5px;width:max-content;max-width:34vw;border-left:2px solid #f4b378;padding:4px 9px;background:linear-gradient(100deg,#421f16ef,#341c16a6);color:#fff1d3;line-height:1.45;font-size:clamp(11px,.96vw,14px);font-weight:600}
+#fallCue[data-state=auto],#fallCue[data-state=brake]{border-color:#99d7c1;color:#d9f6e9;background:#132e2ce3}
 #edge{font-size:12px;letter-spacing:.07em;color:#e3e7df}
 #contact{top:5.5%;left:var(--edge);font-size:14px;color:#ffebcc;font-weight:600}
 #contact.warn:not(:empty){border-left:2px solid #ffd8a2;padding:5px 10px;background:linear-gradient(90deg,#38271dd4,#23171361)}
@@ -1364,7 +1368,7 @@ body.archEye #wardStory span{display:none}
 </section>
 <section id="atlas"><canvas id="chart" aria-label="三墙与突出区地图"></canvas><aside><div class="eyebrow">CARTOGRAPHY<b></b></div><div id="layers" aria-label="地图范围"><button id="ringsLayer" aria-pressed="true">三墙全图</button><button id="wardLayer" aria-pressed="false">街区详图</button><button id="riverLayer" aria-pressed="false">沿河</button></div><p id="routeHelp">选择前往地点　·　红色箭头为当前位置</p><div id="routes"></div><p id="scaleHelp">主墙半径约为原设的 1∶200<br>墙高 50 米　·　城区约 804 × 650 米</p><button id="mapExit">返回　G</button></aside></section>
 <section id="hud"><div id="unitBar" hidden><strong id="unitRank"></strong><b id="unitOrder"></b><div id="unitRead"></div><div id="unitKeys"></div></div><div class="partnerPin" id="unitMate0" hidden></div><div class="partnerPin" id="unitMate1" hidden></div>
-<div id="red"></div><output id="cadenceReadout" aria-live="off" hidden></output><div id="rig"><div class="meter"><span>生命</span><i><b id="health"></b></i><strong id="hp"></strong></div><div class="meter"><span>瓦斯</span><i><b id="fuel"></b></i><strong id="gas"></strong></div><div id="supplyReadout"></div><div id="fuelRoute"></div><div id="belay"></div><div id="edge"></div><div id="lines"><span id="leftLine">Q 左钩</span><span id="rightLine">E 右钩</span><span id="alt"></span></div></div><div id="contact"></div><div id="alert"></div>
+<div id="red"></div><output id="cadenceReadout" aria-live="off" hidden></output><div id="rig"><div class="meter"><span>生命</span><i><b id="health"></b></i><strong id="hp"></strong></div><div class="meter"><span>瓦斯</span><i><b id="fuel"></b></i><strong id="gas"></strong></div><div id="fallCue" role="status"></div><div id="supplyReadout"></div><div id="fuelRoute"></div><div id="belay"></div><div id="edge"></div><div id="lines"><span id="leftLine">Q 左钩</span><span id="rightLine">E 右钩</span><span id="alt"></span></div></div><div id="contact"></div><div id="alert"></div>
 <div id="streetLine" hidden><b></b><span></span></div>
   <div class="goal"><div><svg><use href="#target"/></svg><span id="objective"></span><em id="score">00</em> / <span id="total">08</span></div><div id="pips"></div></div>
 <div id="wardStory" hidden><small id="wardNo"></small><b id="wardTitle"></b><span id="wardCue"></span><div id="wardGate" hidden></div><div id="wardPost" hidden></div></div><div id="wardStar" hidden></div>
@@ -1444,7 +1448,7 @@ body.archEye #wardStory span{display:none}
 <dialog id="guide" aria-labelledby="handTitle">
   <div class="handTop">
     <button id="manualClose" aria-label="关闭操作指南">×</button>
-    <div class="eyebrow">FIELD MANUAL  ·  v1.4.6　/　公开版 · 云炉<b></b></div><h2 id="handTitle">操作与设置</h2>
+    <div class="eyebrow">FIELD MANUAL  ·  v1.5.0　/　公开版 · 街巷风声<b></b></div><h2 id="handTitle">操作与设置</h2>
   </div>
   <div class="feel">
   <label class="sensitivity">鼠标灵敏度<input id="sensitivity" type="range" min="35" max="200" step="5" value="85"><output id="senseValue" for="sensitivity">85%</output></label>
@@ -1473,12 +1477,21 @@ body.archEye #wardStory span{display:none}
         </div>
         <small id="jetNote" aria-live="polite">无钩时空格减缓下坠，C 耗气刹车。挂紧高处再喷气爬升。</small>
       </div>
+      <div class="jetChoice" role="group" aria-label="落地方式">
+        <span>落地缓冲</span>
+        <div class="jetModes">
+          <input id="manualLand" type="radio" name="landing" checked><label for="manualLand">自己制动</label>
+          <input id="softLand" type="radio" name="landing"><label for="softLand">耗气辅助</label>
+        </div>
+        <small id="brakeNote" aria-live="polite">自己判断高度。无钩时提早按住 C，水平和下落速度都会减小。</small>
+      </div>
       <dl>
         <dt>行走与奔跑<span><kbd>W A S D</kbd><kbd>Shift</kbd></span></dt><dd>鼠标或方向键转向。Shift 奔跑，地面按住 C 慢行，空格起跳。</dd>
         <dt>左右挂钩<span><kbd>Q</kbd><kbd>E</kbd></span></dt><dd>对准亮点，点按发射，再点解开。7 或 1 左边的反引号双发，有钩时全解。松开 W 会停收。双发钩住巨人上身后按住 W 绕肩，挂稳后按住右键回望。</dd>
 <dt>辅助挂钩<span><kbd>I</kbd></span></dt><dd>默认开启。双钩平视时可就近选高点，靠近肩背会减速。I 随时切换手动。按住 Shift 或侧摆可自行控制高速掠过。</dd>
         <dt>锁索与解开<span><kbd>Z</kbd></span></dt><dd>单钩减摆。双钩挂高处可耗气绞停，贴墙驻停不耗气。再按 Z 全解。</dd>
-        <dt>收放与摆荡<span><kbd>W</kbd><kbd>C</kbd><kbd>A D</kbd></span></dt><dd>W 收索，C 放索，A / D 侧摆。弧底收紧加速，松钩后按 C 耗气刹车。</dd>
+        <dt>收放与摆荡<span><kbd>W</kbd><kbd>C</kbd><kbd>A D</kbd></span></dt><dd>W 收索，C 放索，A / D 侧摆。松钩沿切线飞，按方向微调，按空格喷气。无钩按住 C 耗气刹车。</dd>
+        <dt>落地保护<span><kbd>7</kbd><kbd>C</kbd></span></dt><dd>向下超过 17 m/s 有摔伤风险。挂高点收索，或先用 7 解钩再提早按住 C。入水有缓冲。屋顶课免伤，巡游至少留 1 点生命，战斗可摔倒出局。到绿箱按 X 治疗。可选上方的耗气辅助。</dd>
         <dt>上墙与加速<span><kbd>空格</kbd><kbd>Shift</kbd></span></dt><dd>双钩挂墙，按 W 靠近，驻墙后按住空格登顶。空中按 Shift 冲刺。</dd>
         <dt>双罐供气<span><kbd>2</kbd></span></dt><dd>落地或挂稳后换罐，原罐余气保留。停驻不耗气，休息不会回气。</dd>
         <dt>补给与状态<span><kbd>X</kbd><kbd>Tab</kbd></span></dt><dd>绿箱补满双罐与刀片，驿站可补气。按住 Tab 查看详情。</dd>
@@ -1537,10 +1550,13 @@ body.archEye #wardStory span{display:none}
 <dt>室内与商铺<span><kbd>X</kbd></span></dt><dd>在住宅查看生活物件，在商铺工作台领取物资。沿墙边楼梯上楼，顶层的木窗可以推开。</dd>
 <dt>小队编组<span><kbd>4</kbd></span></dt><dd>主菜单按 4，选兵种、身份及是否带机动装具。出发后 B 迎战，队长 9 切换跟队、前压、固守、救援。靠近空闲队友按 0 接补给。P 回主菜单，4 里可解除编组。</dd>
 <dt>南门合战<span><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd></span></dt><dd>队长在南门发绿烟集合、红烟标记可见巨人、黑烟让队友远离。对方受掩体保护时须绕开射线。步兵保留双刀、跳跃、雷枪与墙炮。训练和专属剧情临时恢复原配装。</dd>
+        <dt>街坊的差事<span><kbd>X</kbd></span></dt><dd>王都和沿河摊位可取食物、补刃或问路，靠近柜台按 X 等候，夜间打烊。玛利亚北埠接内城驿信，到麦市盖印、风车渡开磨、议事厅交单。首趟送达可减轻通缉。</dd>
 <dt>街坊与援手<span><kbd>X</kbd></span></dt><dd>听到呼救后，附近的人会赶来施救。靠近倒地的人按 X 帮忙。士兵能牵制巨人，击中它抓人的手臂能救下同伴。</dd>
+        <dt>通缉与交械<span><kbd>X</kbd></span></dt><dd>目击者会呼救，近处巡卫接报后搜寻。绕过街角，避开知情人，警星会逐渐消退。也可面对拦截你的巡卫交械。救护无辜伤员、护送或协防有助减星。</dd>
         <dt>屋顶训练<span><kbd>X</kbd><kbd>L</kbd></span></dt><dd>主菜单按 9 直接上课，也能从街区详图找机动教官，按 X 开课。训练中站稳按 9 转向目标，0 重试当前段，L 退出。I 切换辅助和精准。辅助仅在朝向目标且畅通时生效，按住 W 收索，松开可摆荡。</dd>
         <dt>探访王都<span><kbd>G</kbd><kbd>X</kbd></span></dt><dd>地图选「中央王都」。议事厅沿红毯觐见国王，座旁可用金印，绿毯通向档案室。走两侧楼梯上高廊，靠近书案按 X 翻阅手稿。</dd>
         <dt>巡防与送信<span><kbd>X</kbd></span></dt><dd>从广场到钟楼，再去北岸报信。想送驿信可到玛利亚北埠找驿员。</dd>
+<dt>两岸急递<span><kbd>G</kbd><kbd>X</kbd></span></dt><dd>地图选沿河的罗塞外港。绿瓦下按 X 委托配药，再按 X 拿药箱。北过麦市，到希娜外港红篷柜台按 X，等医护签收。水陆皆可，地图直达也能交接。L 放弃，J 复原。</dd>
         <dt>登船与停靠<span><kbd>X</kbd><kbd>W S</kbd><kbd>Shift</kbd></span></dt><dd>X 搭船，W 北行、S 南行，Shift 加速。X 预约停靠或上岸。</dd>
         <dt>观景与声音<span><kbd>H</kbd><kbd>M</kbd></span></dt><dd>非战斗时 H 隐藏装备，再按恢复。M 静音或恢复。</dd>
         <dt>暂停与恢复<span><kbd>Esc</kbd><kbd>P</kbd></span></dt><dd>返回菜单后点「继续巡防」。刷新会清空本局记录。</dd>
@@ -5851,7 +5867,15 @@ function startQuarry(){
         if(a.jobs.get(e)===task){
           a.jobs.delete(e);
           if(d.fault){if(!a.stats.planError++)console.warn('室内使用即时生成',d.fault)}
-          else if(d.plan&&e.house.hp>0&&!e.room)savePlan(e,d.plan)
+          else if(d.plan&&e.house.hp>0&&!e.room){
+          savePlan(e,d.plan);
+          // The evacuation decision already requested this exact door.
+          // Wake just those neighbours as soon as the worker has a result.
+          if(task.evacuation&&floorplans.cache.has(e))for(const actor of borough.people){
+            const a=actor.life;
+            if(a?.waitingEntry===e&&a.hide===e.house)a.watch=0
+          }
+        }
         }
         quarryNext();return
       }
@@ -8764,6 +8788,7 @@ function clearReport(hard=false){
   ceasePatrol(!hard);
   a.level=a.points=a.report=a.back=a.check=a.first=a.next=0;a.now=a.tag='';a.where=null;
   a.seen=a.scouted=-200;a.display=-1;a.press=-8;a.evidence=null;
+  a.news=a.prefer=a.observer=null;a.heading=a.track=a.quiet=0;
   if(hard){
     a.earned.clear();a.lost.clear();a.offenders.clear();a.victims.clear();a.log.length=0;
     a.assists=new WeakSet();a.aid=0
@@ -8778,6 +8803,7 @@ function updateReward(points,why,c){
     if(relay.active&&!relay.active.ended)closeHunt(why||'脱离追捕');
     else toast((why||'躲过巡查')+'　·　解除通缉',1.893);
     ceasePatrol();a.now=a.tag='';a.where=null
+    a.news=a.prefer=a.observer=null;
   }
 }
 function lawfulHelp(event,tag,n=22){
@@ -8809,14 +8835,14 @@ function fileComplaint(call,target,defender){
   if(incursion||battle||watch.duel||relief||!call.witness)return false;
   const violence=call.violence,death=!!target?.fatal,king=target?.king,armed=target?.guard;
   if(!violence&&!call.after&&call.type!=='shell')return false;
-  if(violence&&target.down&&target===call.witness){
-    const other=watch.near.find(c=>c!==target&&readyPost(c)&&!c.king&&planar(c.p,target.p)<20&&localSight(watchPoint(c),add(player.pos,[0,1.266,0]),.073)&&
-      (localSight(watchPoint(c),watchPoint(target),.099)||planar(c.p,target.p)<4.19));
-    if(!other&&!defender&&(!a.level||now-a.seen>1.476||!a.where||planar(a.where,player.pos)>9))return false;
-    call.witness=other||defender||call.witness
+  if(violence&&(target.down||target.fatal)&&target===call.witness){
+    const other=call.sources?.find(c=>c!==target&&readyPost(c)&&!c.king);
+    const heard=defender&&readyPost(defender)&&call.sources?.includes(defender);
+    if(!other&&!heard&&(!a.level||now-a.seen>1.476||!a.where||planar(a.where,player.pos)>9))return false;
+    call.witness=other||(heard?defender:a.observer)||target
   }
   const init=!a.level;
-  if(init){a.first=now;a.next=now+.38;a.check=0;a.back=0;a.victims.clear()}
+  if(init){a.news=streetNews();a.prefer=null;a.first=now;a.next=now+.38;a.check=0;a.back=0;a.victims.clear()}
   let addPts=25,goal=0,word='无视劝阻';
   if(violence){
     const first=!a.victims.has(target.i);
@@ -8830,6 +8856,7 @@ function fileComplaint(call,target,defender){
   if(!violence&&now-a.report<1.05&&!init)return false;
   a.report=now;a.evidence=call;a.tag=word;a.now='追捕';a.quiet=0;a.track=0;recognize(call.witness);
   updateReward(max(goal,a.points+addPts),word,target);
+  whoSawIt(call,defender);
   if(!target?.a.court&&defender)a.prefer=defender;
   if(violence&&call.witness!==target&&call.witness?.life&&!call.witness.guard){
     const life=call.witness.life;
@@ -8837,10 +8864,209 @@ function fileComplaint(call,target,defender){
   }
   return true
 }
+// Each case has its own chain of information. A note stores a named report or
+// a sighting in world space; it never holds a live reference to player.pos.
+function streetNews(){
+  return {notes:new Map(),relays:0,tips:0,speaking:0,lastBell:-8,caption:'',until:0,round:0}
+}
+function recollection(c){
+  return !warrant.level||battle||incursion?null:warrant.news?.notes.get(c)
+}
+function rememberFace(c,by,p,stamp,eye=false){
+  const book=warrant.news;
+  if(!book||!readyPost(c)||c.life?.op==='quiet'||c.king||platformLost(c)||c.life?.story)return null;
+  let n=book.notes.get(c),t=gameTime;
+  if(!n){
+    n={by,stamp:-1,p:p.slice(),spotted:-60,first:t,shown:-20,next:t+.34+(c.i%4)*.055,
+      share:eye||c.guard?2:0,guardAt:0,confirm:0,danger:0,sent:-20,probe:-10};
+    book.notes.set(c,n);
+    if(c.life)c.life.watch=0;
+    if(!c.guard&&!c.life&&!c.high&&!c.deck&&!c.a.court){
+      wakeResident(c);n.listen=t+.87
+    }
+  }
+  if(eye){
+    if(n.spotted<t&&t-n.spotted<.56&&planar(n.p,p)>.06)n.course=atan2(p[0]-n.p[0],n.p[2]-p[2]);
+    n.spotted=t;n.confirm=0;n.by=by;
+    if(!c.guard&&(!n.danger||n.danger<t-.72)){
+      n.danger=t+2.57;n.side=null;n.runner=null;n.share=2;
+      if(!c.life&&!c.high&&!c.deck&&!c.a.court){wakeResident(c);c.fear=t+1.93}n.next=min(n.next,t+.216);
+      if(c.life){
+        c.life.watch=c.life.chat=c.life.parley=0;
+        if(c.life.family&&warrant.level>1)c.life.family.welcome=0
+      }
+    }
+  }
+  if(stamp>=n.stamp){n.p=p.slice();n.stamp=stamp}
+  return n
+}
+function whoSawIt(call,defender){
+  const a=warrant,now=gameTime;
+  if(!a.news)a.news=streetNews();
+  for(const c of call.sources||[])rememberFace(c,'目击',call.who||player.pos,now,true);
+  if(call.witness&&!call.witness.down&&!call.witness.fatal){
+    rememberFace(call.witness,'目击',call.who||player.pos,now,true)
+  }
+  if(defender)rememberFace(defender,'当面报案',call.who||player.pos,now);
+  a.heading=player.yaw
+}
+function newsCaption(line){
+  const book=warrant.news;
+  if(!book)return;
+  book.caption=line;book.until=gameTime+2.1;warrant.display=-1
+}
+// A call travels only to listeners in the same acoustic space. Only a
+// witness can refresh a sighting. Repeating the same report never resets heat.
+function canCall(from,to,r){
+  if(!readyPost(to)||from===to||to.king||to.life?.story||platformLost(to)||abs(from.p[1]-to.p[1])>3.14)return false;
+  const d=planar(from.p,to.p);
+  return d<=r&&localSight(watchPoint(from),watchPoint(to),.084)
+}
+function callNeighbour(c,n,t){
+  const a=warrant,book=a.news;
+  if(!book||n.next>t||!n.share||t-n.stamp>5.5||c.stagger>.19||c.tending||c.detail||c.a.court)return;
+  n.next=t+.68;
+  let count=0,delivered=false;
+  // Whistles pass a description between patrols. Quieter calls have a
+  // smaller range, and a bystander who has only heard the news won't relay it.
+  for(const b of watch.near){
+    if(b===c||b.detail||b.a.court||b.tending||b.ward?.home)continue;
+    const old=book.notes.get(b);
+    if(old&&(!b.guard||old.stamp>=n.stamp-.61))continue;
+    const radius=b.guard?(c.guard?16.8+2.72*a.level:11.9):(c.guard?8.75:6.27);
+    if(!canCall(c,b,radius))continue;
+    const fresh=rememberFace(b,c.guard?'巡卫示警':'邻里呼救',n.p,n.stamp);
+    if(!fresh)continue;
+    book.relays++;count++;if(!old)lawLog(b.guard?'巡卫接报':'听见示警',b);
+    if(b.guard){
+      delivered=true;
+      if(!old)a.next=min(a.next,t+.17);
+      if(!c.guard&&n.spotted>=n.stamp-.035&&n.stamp>a.seen+.12){
+        a.where=n.p.slice();a.seen=n.stamp;a.observer=c;a.scouted=t;book.tips++;
+        lawLog('居民指认',c);newsCaption('居民报信　·　巡卫赶往目击处')
+      }
+    }
+  }
+  if(count){
+    n.share--;n.sent=t;
+    if(delivered)n.guardAt=t;
+    if(c.guard&&book.lastBell+4.67<t&&planar(c.p,player.pos)<25){
+      book.lastBell=t;
+      tone(1241,.104,.119,0,false,1324);tone(1267,.091,.178,.164,false,1083);
+      if(c.life)ambientChatter(c,'附近各岗留心，认清了再拦！',1.84,true)
+    }else if(!c.guard&&delivered&&c.life&&t-book.speaking>1.17&&t-a.report>1.64){
+      book.speaking=t;ambientChatter(c,'巡卫！我刚在这边看见那个人。',1.88,true)
+    }
+  }
+}
+function faceAngle(c,p,d){
+  return (sin(c.facing)*(p[0]-c.p[0])-cos(c.facing)*(p[2]-c.p[2]))/max(.001,d)
+}
 function posterSight(c,eye,dist){
-  if(!readyPost(c)||c.tending||c.stagger>.25||dist>19.2+3.877*warrant.level||abs(player.pos[1]-c.p[1])>8.19)return false;
-  if(dist>5.9&&dot(direction(c.facing,0),unit(sub(eye,c.p)))<-.361)return false;
-  return localSight(watchPoint(c),eye,.123)
+  if(!readyPost(c)||c.tending||c.stagger>.25||platformLost(c))return false;
+  const guard=c.guard||!!c.detail,light=1-.444*townsday.blue;
+  const reach=(guard?18.1+3.36*warrant.level:11.4+min(2,warrant.level))*light;
+  if(dist>reach||abs(eye[1]-1.37-c.p[1])>(guard?7.8:3.86))return false;
+  const seen=recollection(c);
+  // Near-field awareness is short. Peripheral movement can turn a head,
+  // but identification beyond it requires both the cone and unobstructed LOS.
+  if(dist>1.86&&faceAngle(c,eye,dist)<(seen&&gameTime-seen.spotted<.427?-.124:dist<4.24?.035:guard?.284:.52))return false;
+  return localSight(watchPoint(c),eye,.076)
+}
+function heardFlight(p,range,word){
+  const book=warrant.news;
+  if(!warrant.level||!book||battle||incursion||watch.duel)return;
+  if(book.cue&&gameTime-book.cue.at<.27&&book.cue.range>range)return;
+  book.cue={p:p.slice(),range,word,at:gameTime}
+}
+function seekNoise(c,n,d,t,book){
+  const cue=book.cue,m=c.ward;
+  if(!cue||t-cue.at>.36||!m||m.home||t-n.spotted<.61||t<(n.hearAgain||0))return;
+  const r=planar(cue.p,c.p);
+  if(r>cue.range||abs(cue.p[1]-c.p[1])>3.22)return;
+  const clear=localSight(watchPoint(c),add(cue.p,[0,1.09,0]),.09);
+  if(!clear&&r>cue.range*.39)return;
+  n.hearAgain=t+1.64;
+  // A noise supplies a direction, not an identification or a fresh heat timer.
+  const fraction=min(.73,4.7/max(.1,r));
+  const p=arcBetween(c.p,cue.p,fraction);
+  p[1]=c.p[1];p[0]+=.49*cos(c.i+cue.at*2);p[2]+=.49*sin(c.i+cue.at*2);
+  m.hark={p,until:t+1.536,canWalk:clear&&dutyLine(c.p,p),kind:cue.word};
+  book.noises=(book.noises||0)+1;lawLog('听见'+cue.word,c);
+  newsCaption('巡卫听到'+cue.word+'　·　尚未认清')
+}
+function watchNews(eye,t,hall){
+  const a=warrant,book=a.news;
+  if(!book)return;
+  book.round++;
+  for(const c of watch.near){
+    const n=book.notes.get(c);
+    if(!n||!readyPost(c)||c.tending||c.detail||c.a.court&&hall||c.ward?.home)continue;
+    const d=planar(c.p,player.pos);
+    if((c.guard||d<14)&&posterSight(c,eye,d)){
+      if(!n.confirm||t-n.probe>.29)n.confirm=t;
+      n.probe=t;
+      const delay=(c.guard?.173:.289)+.118*townsday.blue+.003*d;
+      if(t-n.spotted<.468||d<1.928||t-n.confirm>delay){
+        const gap=t-n.spotted;
+        if(gap>1.04){
+          if(c.guard){lawLog('重新发现',c);newsCaption('已经被巡卫认出')}
+          else if(c.life&&t-book.speaking>1.65){
+            book.speaking=t;ambientChatter(c,'是刚才通报的那个人，快让开！',1.85,true)
+          }
+          n.next=t+.21;n.share=2;n.guardAt=0
+        }
+        rememberFace(c,c.guard?'巡卫确认':'目击',player.pos,t,true);
+        if(c.guard){
+          if(t-n.sent>1.022)n.share=max(1,n.share);
+          a.heading=atan2(flight.v[0],-flight.v[2]);recognize(c)
+        }
+      }
+    }else{
+      n.confirm=0;
+      if(c.guard)seekNoise(c,n,d,t,book)
+    }
+    callNeighbour(c,n,t);
+    if(c.guard&&!c.ward&&c.hostile>t&&t-n.spotted>.39){
+      c.hostile=0;c.attack=null
+    }
+  }
+}
+function respondToNotice(c,risk){
+  const a=c.life,n=recollection(c),t=gameTime;
+  if(!n||c.guard||a.story||a.family||a.hide||risk?.g||c.tending||c.down)return false;
+  if(n.danger<t&&t-n.first>.86)return false;
+  if(n.spotted<0){
+    // Hearing a warning is enough to stop and look, not to give chase.
+    if(!risk){pathTask(c,'listenNotice',null,'停下听示警',0,n.p);return true}
+    return false
+  }
+  const d=planar(c.p,n.p);
+  if(d>15||t-n.spotted>3.07)return false;
+  if(!n.guardAt&&d>3&&a.k%2===0&&t-n.first>.63){
+    if(!readyPost(n.runner)||n.runner.tending){
+      n.runner=watch.near.find(b=>b.guard&&!b.tending&&b.life&&!b.detail&&canCall(c,b,20)&&
+        planar(b.p,n.p)>d&&planar(c.p,b.p)>7.2)
+    }
+    if(n.runner&&planar(n.runner.p,c.p)>3.12){
+      pathTask(c,'alertPost',n.runner.p,'跑向巡卫报信',3.44,n.p);
+      return true
+    }
+  }
+  if(d<5.8||a.k%2===1){
+    if(!n.side||planar(n.side,n.p)<2.21){
+      const v=unit(sub(c.p,n.p));
+      n.side=null;
+      for(const q of [0,.72,-.72,1.43,-1.43]){
+        const j=atan2(v[0],-v[2])+q,k=add(c.p,mul(direction(j,0),3.8+1.3*(a.k%2)));
+        if(onStreet(k,.282)&&dutyLine(c.p,k)){n.side=k;break}
+      }
+    }
+    if(n.side&&planar(n.side,c.p)>.41){
+      pathTask(c,'makeRoom',n.side,'让开追捕路线',d<3?3.82:2.29,n.p);return true
+    }
+  }
+  pathTask(c,'watchNotice',null,n.guardAt?'向巡卫指路':'躲在路旁观察',0,n.p);return true
 }
 function activeForce(){
   let n=0;
@@ -8862,6 +9088,7 @@ function sendWatch(now){
   const last=a.where,q=[];
   for(const c of watch.near){
     if(!c.guard||!readyPost(c)||c.a.court||c.deck||c.detail||c.tending||c.life?.story||c===watch.duel||c.ward&&!c.ward.home||platformLost(c)||c===a.evidence?.witness&&!c.guard)continue;
+    if(!recollection(c))continue;
     const d=planar(c.p,last);
     if(d>33+7*a.level||abs(c.p[1]-last[1])>6.2||c.high&&d>8.232)continue;
     const merit=d+(c===a.prefer?-18:c.life?-3:c.i===16||c.i===yardMaster?17:0)+(c.ward?.home?2:0);
@@ -8890,18 +9117,8 @@ function fugitiveClock(dt){
   if(!a.where||dead())return;
   if(t<a.check)return;a.check=t+.141;
   const eye=add(player.pos,[0,1.368,0]),s=relay.active;
-  let observed=false;
-  if(s&&!s.ended&&s.seen+ .237>t){a.seen=s.seen;a.where=s.last.slice();observed=true}
-  if(!observed)for(const c of watch.near){
-    if(!c.guard||c.detail&&c.detail.job!=='shield'&&c.detail.job!=='pursue'||c.ward?.home)continue;
-    const dist=planar(c.p,player.pos);
-    if(c.a.court&&s&&!s.ended&&!c.detail)continue;
-    if(posterSight(c,eye,dist)){
-      recognize(c);observed=true;
-      if(s&&!s.ended&&c.a.court){s.last=player.pos.slice();s.seen=t}
-      break
-    }
-  }
+  if(s&&!s.ended&&s.seen+.237>t){a.seen=s.seen;a.where=s.last.slice()}
+  watchNews(eye,t,!!s&&!s.ended);
   const hide=max(0,t-a.seen),grace=4.9+1.35*a.level;
   let label=hide<.831?'追捕':hide<grace?'搜索':'消退';
   if(label!==a.now){a.now=label;a.display=-1;lawLog(label)}
@@ -8932,30 +9149,47 @@ function patrolDetail(c,dt){
     return true
   }
   if(!a.level||!a.where){clearPatrol(c,true);return false}
-  const d=planar(c.p,player.pos),known=t-a.seen<.56,target=a.where,far=planar(c.p,target);
+  const report=recollection(c);
+  if(!report){clearPatrol(c,true);return false}
+  const d=planar(c.p,player.pos),known=t-report.stamp<.67,target=report.p,far=planar(c.p,target);
   const k=m.slot,side=k%2?1:-1;
   if(t<m.wait){watchFace(c,target,dt);return true}
-  const age=t-a.seen;
+  const age=t-report.stamp;
   let q=target,stop=1.544;
+  if(!known&&m.hark?.until>t){
+    c.hostile=0;c.attack=null;m.sees=false;m.state='循声查看';
+    walkDetail(c,dt,m.hark.canWalk?m.hark.p:null,2.38,.676,m.hark.p,m);
+    return true
+  }
   if(!known&&far<5.6&&age>1.29){
-    const rad=1.12+min(4.281,(age-1)*.517),ang=side*(k*1.287+.824+Math.floor(age/2.779)*1.69);
-    let p=add(target,[sin(ang)*rad,0,cos(ang)*rad]);
-    const h=dutyFloor(p[0],p[2],p[1]);
-    if(h!=null){q=p;p[1]=h;stop=.342}
+    // Hold a search sector for a couple of seconds. Rebuild the route
+    // after structural change, not on every physics tick.
+    const leg=floor(age/2.43);
+    if(m.leg!==leg||m.revision!==structureVersion||m.note!==report.stamp){
+      m.revision=structureVersion;m.note=report.stamp;m.leg=leg;m.sweep=null;
+      for(let j=0;j<4&&!m.sweep;j++){
+        const rad=(1.88+min(4.41,leg*1.19))*(j===3?.56:1);
+        const ang=(report.course||0)+side*(k*1.1+.376+leg*1.819+j*1.128);
+        const probe=add(target,[sin(ang)*rad,0,-cos(ang)*rad]);
+        const h=dutyFloor(probe[0],probe[2],c.p[1]);
+        if(h!=null){probe[1]=h;m.sweep=probe}
+      }
+    }
+    if(m.sweep){q=m.sweep;stop=.342}
   }else if(k&&far<9){
-    const ang=(k/6*6.283)+(a.heading||0);
+    const ang=(k/6*6.283)+(report.course||0);
     const p=add(target,[cos(ang)*1.93,0,sin(ang)*1.93]);
     if(dutyLine(target,p)){q=p;stop=.246}
   }
   if(t>= (m.sight||0)){
-    m.sight=t+.153;m.sees=known&&d<8.2&&localSight(watchPoint(c),add(player.pos,[0,1.101,0]),.106)
+    m.sight=t+.133;m.sees=known&&d<8.2&&t-report.spotted<.325&&posterSight(c,add(player.pos,[0,1.101,0]),d)
   }
   c.hostile=m.sees&&known&&d<2.966+a.level*.76?t+.341:0;
   if(!known||!m.sees)c.attack=null;
-  m.state=known?(k?'侧翼合围':'迎面拦截'):'排查街巷';
+  m.state=known?(m.sees?k?'侧翼合围':'迎面拦截':'赶往报案处'):'排查街巷';
   const speed=(known?3.421+.637*a.level:2.5+.183*a.level);
   walkDetail(c,dt,q,speed,stop,target,m);
-  if(known&&d<4.931)watchFace(c,target,dt);
+  if(known&&far<4.931)watchFace(c,target,dt);
   if(!known&&far<2.1)c.facing+=dt*sin(t*1.686+k)*2.43;
   return true
 }
@@ -8985,8 +9219,9 @@ function warrantsHUD(){
   node.dataset.phase=a.now;
   showText('starsOn','★'.repeat(a.level));showText('starsOff','☆'.repeat(5-a.level));
   showText('warrantState',name+(n?' · '+n+'人':''));
-  const hint=gameTime<a.good?a.deed:gameTime-a.report<3.49?a.tag:a.now==='追捕'?(n?'避开视线　·　近卫身边 X 交械':'离开目击范围'):a.now==='搜索'?'不要暴露行踪':a.now==='战时暂缓'?'协防可减轻通缉':'保持隐蔽　·　逐星消退';
-  showText('warrantHint',hint);$('warrantMeter').style.width=heat+'%'
+  const hint=gameTime<a.good?a.deed:gameTime-a.report<3.49?a.tag:a.now==='追捕'?(n?'避开视线　·　面对追兵 X 交械':'离开目击范围'):a.now==='搜索'?'避开视线，按 C 慢行':a.now==='战时暂缓'?'协防可减轻通缉':'保持隐蔽　·　逐星消退';
+  const brief=a.now!=='战时暂缓'&&gameTime<(a.news?.until||0)&&!(gameTime<a.good)?a.news.caption:hint;
+  showText('warrantHint',brief);$('warrantMeter').style.width=heat+'%'
 }
 function lawMarks(){
   const marks=[];
@@ -9048,6 +9283,7 @@ function readyPost(c){return !!c&&c.hp>0&&!c.down&&!c.lost&&!c.captive&&c.away<=
 function appoint(s,c,job,index=0){
   if(!readyPost(c)||c.tending)return null;
   wakeResident(c);c.homeward=false;c.warnCase=null;c.alert=1;
+  if(warrant.level)rememberFace(c,'王庭传令',s.last,s.seen);
   if(job!=='shield'&&job!=='pursue'){c.attack=null;c.hostile=0}
   c.detail={job,since:gameTime,state:'待命',index,speed:c.detail?.speed||0,gesture:0,seen:s.seen};
   s.team.add(c);return c
@@ -9152,8 +9388,8 @@ function rollHall(){
   const eye=add(player.pos,[0,1.34,0]);
   for(const c of s.team){
     if(!readyPost(c)||!c.detail||c.detail.job==='medical')continue;
-    if(planar(c.p,player.pos)<29&&abs(c.p[1]-player.pos[1])<5&&localSight(watchPoint(c),eye,.119)){
-      s.seen=now;s.last=player.pos.slice();break
+    if(planar(c.p,player.pos)<29&&abs(c.p[1]-player.pos[1])<5&&posterSight(c,eye,planar(c.p,player.pos))){
+      s.seen=now;s.last=player.pos.slice();rememberFace(c,'王庭目击',s.last,now,true);break
     }
   }
   if(!warrant.level||now-s.seen>14.49)closeHunt('王庭守卫转入巡查')
@@ -9622,6 +9858,44 @@ function prepareAftershock(s,point){
     s.rubble.push(part)
   }
 }
+// Only the strong, still-arriving wave has time to prepare an exposed
+// facade. No RNG sequence, visibility, damage state or supports are changed.
+// Contact and wall material are checked again by pulseHouse on arrival.
+function* waveWork(s){
+  const group=s.rubble.filter(v=>v.power>.432&&v.d>8.318&&!v.h.entry.pantry&&!v.h.entry.room&&!v.h.frame)
+    .sort((a,b)=>b.power-a.power).slice(0,3);
+  const cache=s.breaks=new WeakMap();
+  for(const v of group){
+    const {h,side,A,L,along,sign,power}=v,hit=0,e=h.entry;
+    if(!h.hp||h.frame||v.ended||v.done||e.room||v.at<gameTime+.069)continue;
+  const x=hit?along*L*.328:along*(L-.415);
+  const y=hit?1.978:1.145;
+  const foot=(r,a=x)=>side?parcelPoint(e,sign*(A+r),y,a):parcelPoint(e,a,y,sign*(A+r));
+  const o=foot(1.049),dir=unit(sub(foot(-.5),o)),q=surfaceHit(o,dir,1.62);
+    if(!q.normal||q.mesh?.house!==h||q.mesh?.part)continue;
+    const p=add(o,mul(dir,q.dist));
+    const loadInfo=impactLoad(s.big,'slam',78,'ground',.612*power**2.32);
+    const f=pickStrike({...q,p,d:dir,loadInfo},p,'slam',78);
+    if(!f.site||f.site.entry||f.site.shutter||f.site.roof||f.impulse<3.5)continue;
+    const c=planCut(h,f,{u:f.site.u,p});
+    if(!c)continue;
+    yield;
+    if(h.frame||v.done||v.ended||e.room||!h.hp)continue;
+    const base=exposeFloor(h,[]);
+    yield;
+    if(h.frame||v.done||v.ended||e.room||!h.hp)continue;
+    const rim=cutEdge(c);
+    cache.set(h,{base,c,rim});yield
+  }
+}
+function preparedBreak(h,f,key){
+  if(!tide?.breaks||key||f.cuts.length!==1||f.zones.length!==1)return;
+  const ready=tide.breaks.get(h);if(!ready)return;
+  tide.breaks.delete(h);
+  const c=f.cuts[0];
+  if(c.roof||c.awning||c.rake||!['axis','axisU','axisV','wall','face','out','u','v','d','w','lip','floor','ceil'].every(k=>c[k]===ready.c[k]))return;
+  c.paint=ready.rim;motionBudget.rims=1+(motionBudget.rims||0);return ready.base
+}
 function pulseHouse(s,v){
   const {h,i,side,A,L,sign,along,d,power}=v;
   const e=h.entry,hit=v.done++;
@@ -9644,6 +9918,9 @@ function clearTremor(v){
   v.ended=true;v.pose=null
 }
 function localTremor(s){
+  if(s.priming){
+    if(gameTime>s.land+.93||s.priming.next().done)s.priming=null
+  }
   for(const v of s.rubble){
     if(v.ended)continue;
     const h=v.h,dt=gameTime-v.at;
@@ -9681,6 +9958,7 @@ function groundShock(s,J){
     hurt(round((1-dist/12.3)*41),p)
   }
   prepareAftershock(s,p);
+  s.priming=waveWork(s);
   if(s.hit)s.ready=gameTime+planar(p,s.worker.p)/78.2
 }
 function southInjury(s){
@@ -9836,6 +10114,8 @@ function stepTide(dt){
   if(s.end)return;
   const g=s.big;
   s.clock=gameTime-s.at;
+  if(!s.land&&g.hp)warmGate(s);
+  else if(s.skins){s.skins=s.primer=s.strips=null}
   if(s.land&&g.bell&&gameTime-s.land<=2.36)calderaSettle(g,dt,0);
   if(g.hp&&!s.land)calderaSteam(g,false,!!g.wind&&g.wind/g.duration<.79,true);
   if(!s.land&&g.hp){
@@ -10211,7 +10491,7 @@ function talkAtHome(c){
 // Damage is not attributed just because a residence is occupied.
 // Someone has to see the player, or hear a complaint from the occupant.
 const district={calls:0,warnings:0,seen:0,case:null,last:null,medics:0,aided:0,cover:0};
-function reportHarm(type,p,target=null,home=null){
+function reportHarm(type,p,target=null,home=null,stand=null){
   if(incursion||relief||dead()||watch.duel||battle&&type!=='assault')return;
   const violence=type==='assault',entry=type==='intrude'||type==='trespass',pos=player.pos;
   const loud=type==='shell'?37:violence?20:entry?10.7:17.7;
@@ -10233,12 +10513,13 @@ function reportHarm(type,p,target=null,home=null){
     witness=owner
   }
   let price=target?-.1:Infinity;
-  const candidates=[];
+  const candidates=[],sources=[];
   for(const b of watch.near){
     if(b===target||b.down||b.captive||b.away>now||!b.hp||b.king||platformLost(b)||b.life?.story)continue;
     const d=hypot(...sub(p,b.p)),v=watchPoint(b);
     const heard=target&&d<12.4&&localSight(v,watchPoint(target),.227);
-    const saw=d<loud&&localSight(v,eye,.091)&&(entry||localSight(v,where,.429)||d<13.716&&planar(p,pos)<2.456&&localSight(v,arcBetween(p,eye,.329),.169));
+    const saw=d<loud&&(d<(violence?5.6:4.1)||type==='shell'||faceAngle(b,eye,planar(b.p,pos))>.03)&&localSight(v,eye,.091)&&(entry||localSight(v,where,.429)||d<13.716&&planar(p,pos)<2.456&&localSight(v,arcBetween(p,eye,.329),.169));
+    if(saw)sources.push(b);
     if(saw&&d<price){price=d;witness=b}
     if(saw&&!b.guard&&b.life&&!b.life.family&&!b.life.hide&&!b.life.story){
       b.life.notice=now+2.88;b.life.watch=0;
@@ -10246,19 +10527,38 @@ function reportHarm(type,p,target=null,home=null){
     }
     if(b.guard&&abs(b.p[1]-pos[1])<2.4&&(violence||b.hostile<=gameTime)&&!b.tending)candidates.push({b,v,d,heard,saw})
   }
+  const merchant=stand&&watch.by.get(stand.merchant??stand.id);
+  const incident=merchant?.life?.objection;
+  const staff=type==='damage'&&merchant?.life&&readyPost(merchant)&&!merchant.tending&&planar(merchant.p,p)<7.43&&
+    abs(merchant.p[1]-pos[1])<2&&localSight(watchPoint(merchant),eye,.103);
+  const shopComplaint=staff&&incident&&incident.who===stand&&now-incident.at<10&&now-incident.at>.39;
+  if(staff){
+    // A counter owner who really saw us can object before a guard arrives.
+    // Hearing smashed planks alone never identifies a suspect.
+    if(!sources.includes(merchant))sources.push(merchant);
+    witness=merchant;
+    const a=merchant.life;
+    if(!incident||incident.who!==stand||now-incident.at>10){
+      a.objection={who:stand,at:now};district.warnings++;
+      ambientChatter(merchant,'停手，别砍摊子！再动手我要喊巡卫了。',2.516,true);
+      toast(a.name+'　「别砍了！放下刀！」',1.731)
+    }
+    a.serve=a.chat=a.watch=0;a.refusal=now+14;
+    a.fright={p:pos.slice(),until:now+2.703}
+  }
   if(!witness)return;
   district.seen++;
-  const after=!!(prior&&prior.until>now&&prior.admonished&&now>prior.admonished+.39&&planar(prior.p,p)<14.47);
-  const call={type,at:now,until:now+(entry?10.9:14.9),p:p.slice(),witness,home,who:pos.slice(),violence,entry,after,
+  const after=!!shopComplaint||!!(prior&&prior.until>now&&prior.admonished&&now>prior.admonished+.39&&planar(prior.p,p)<14.47);
+  const call={sources,type,at:now,until:now+(entry?10.9:14.9),p:p.slice(),witness,home,who:pos.slice(),violence,entry,after,
     admonished:prior&&planar(prior.p,p)<13&&prior.until>now?prior.admonished:0};
   district.last=call;
   for(const {b,d,v,heard,saw} of candidates){
     const voice=planar(witness.p,b.p);
-    if(!saw&&!heard&&!(voice<19.7&&localSight(v,watchPoint(witness),.176)))continue;
+    if(!saw&&!heard&&!(readyPost(witness)&&voice<13.8&&localSight(v,watchPoint(witness),.176)))continue;
     const cost=d+(b.life?0:3.7)+(b.deck||b.high?2.1:0);
     if(cost<best){defender=b;best=cost}
   }
-  if(witness.life&&!witness.guard&&witness!==target&&gameTime>townRoll.buzz){
+  if(!staff&&witness.life&&!witness.guard&&witness!==target&&gameTime>townRoll.buzz){
     townRoll.buzz=gameTime+2.41;
     const message=entry?'那不是你家吧？我去叫人。':violence?'有人受伤了！巡卫！':'住手！那是邻居的东西！';
     ambientChatter(witness,message,1.96,true)
@@ -10272,7 +10572,7 @@ function reportHarm(type,p,target=null,home=null){
   if(defender.life)defender.life.watch=0;
   else wakeResident(defender);
   if(violence||after&&type!=='trespass'){
-    defender.hostile=max(defender.hostile,gameTime+7.92);
+    if(sources.includes(defender)||target===defender)defender.hostile=max(defender.hostile,gameTime+7.92);
     defender.next=max(defender.next,gameTime+.923);
     toast(violence?'有人目击了袭击　·　巡卫正在赶来':'继续破坏　·　巡卫准备拦截',1.242)
   }
@@ -10285,7 +10585,11 @@ function orderNotice(c){
   const d=hypot(...sub(c.p,player.pos));
   if(gameTime>=(s.check||0)){
     s.check=gameTime+.182;
-    s.clear=localSight(watchPoint(c),getEye(),.139);
+    const live=recollection(c);
+    // A warning before an arrest still requires attention. A report alone
+    // never tracks a suspect behind the guard's back.
+    s.clear=live?gameTime-live.spotted<.39&&posterSight(c,getEye(),planar(c.p,player.pos)):
+      (d<2.05||faceAngle(c,player.pos,planar(c.p,player.pos))>.01)&&localSight(watchPoint(c),getEye(),.139);
     if(s.clear)s.who=player.pos.slice()
   }
   if(!s.admonished&&s.clear&&d<6.012){
@@ -10402,6 +10706,19 @@ function familyDay(c,risk){
     if(seen||heard||k.intruded){
       askOutside(e,!here);
       if(k.intruded){set('protest',null,heard&&!seen?'听见楼上有脚步':'要求来客离开',0,player.pos);return}
+    }
+  }
+  const report=recollection(c);
+  if(report&&warrant.level>1&&planar(player.pos,e.p)<5.11&&
+    (k.knock>gameTime||gameTime-report.spotted<2.266)){
+    k.welcome=k.knock=k.guard=0;
+    if(here&&!guest){
+      k.locked=true;townDoor(h,false);
+      if((report.refused||0)<gameTime){
+        report.refused=gameTime+6;familySpeak(e,'巡卫刚来问过，我不能开门。',2.16)
+      }
+      if(walk('retire',insideCover(e,false),'躲开门口',1.928))set('shelter',null,'听门外的动静',0,e.p);
+      return
     }
   }
   if(k.knock>gameTime||k.guard>gameTime){
@@ -11577,7 +11894,7 @@ function showResident(eye,f){
 function handCargo(c,side,arm,instance){
   const a=c.life;
   if(!a||c.guard||c.down||c.captive||side>0||a.arm<.092||c.firRole==='cutter')return;
-  const key=a.parcel??parcelType(a);
+  const key=a.jobLight?'lamp':a.parcel??parcelType(a);
   let m=borough.brush.get(key);
   if(!m){
     m=scratchMesh('Borough / dispatch',()=>{
@@ -11586,7 +11903,27 @@ function handCargo(c,side,arm,instance){
         for(const side of [-1,1])beam([0,.041,0],[side*.066,-.116,0],.013,.013,0x322f28,7);
         return
       }
-      if(key===1){
+    if(key===3){
+      for(let j=0;j<4;j++)oval([0,-.148+j*.027,0],.192,.023,.134,j===3?0xdeaf6e:0x8b5a33,4,10,4);
+      for(const sign of [-1,1]){
+        for(let j=0;j<6;j++){
+          const p=j*PI/7,q=p+PI/7;
+          beam([sign*.086,.108*sin(p)-.069,.122*cos(p)],[sign*.086,.108*sin(q)-.069,.122*cos(q)],.013,.013,0x69472c);
+        }
+        oval([sign*.073,-.061,0],.061,.058,.117,sign===1?0xcf863f:0xdf9c4e,4,9,5);
+        for(let j=-1;j<2;j++)beam([sign*.073-.029,-.007,j*.048-.011],[sign*.073+.029,-.007,j*.048+.011],.007,.007,0xf8cb7f,4)
+      }
+      return
+    }
+    if(key===4){
+      for(let j=0;j<3;j++)box(0,-.104+j*.027,.014,.162,.024,.399,0x445160,7);
+      for(const side of [-1,1]){
+        box(0,-.081,side*.134,.172,.091,.034,0xa26b41,4);
+        beam([0,-.037,side*.135],[0,.029,0],.016,.014,0x79583a)
+      }
+      return
+    }
+    if(key===1){
         box(0,-.115,0,.251,.189,.206,0xc5a46e,4);
         for(let i=0;i<5;i++)box(0,-.174+i*.032,0,.26,.014,.215,0x7b5331,4);
         for(let i=-1;i<=1;i++){
@@ -11766,8 +12103,11 @@ function decideStreet(c){
   if(southOrders(c,risk)||chapterActor(c,risk)||aidTask(c))return;
   if(c.guard&&orderNotice(c))return;
   if((c.i===3||c.i===4)&&lineDuty(c,risk))return true;
+  if(a.booth){boothLife(c,risk);return}
+  if(a.quay){quayLife(c,risk);return}
   if(a.family){familyDay(c,risk);return}
-  if(!c.guard&&a.notice>gameTime&&!a.fright&&!risk){pathTask(c,'witness',null,'查看动静',0,player.pos);return}
+  if(!c.guard&&respondToNotice(c,risk))return;
+  if(!c.guard&&a.notice>gameTime&&!a.fright&&!risk){pathTask(c,'witness',null,'查看动静',0,recollection(c)?.p||district.last?.p||c.base);return}
   if(a.fright&&a.fright.until>gameTime&&!c.guard){retreat(c,a.fright);return}
   
   if(risk){
@@ -11776,7 +12116,35 @@ function decideStreet(c){
   }
   if(outOfShelter(c))return;
   a.avoidHouse=null;
+  if(yieldLane(c))return;
   dayErrand(c)
+}
+// A short clearance certificate is valid only on level paving. It is
+// deliberately conservative. All contacts on stairs, thresholds, fragments,
+// steep terrain or in moving machinery use the original narrow-phase solver.
+const motionBudget={surveys:0,open:0,checks:0,reuse:0,cacheHits:0};
+function clearPaving(c,a,p,dt){
+  if(!c.ground||p[1]!==0||c.vel[1]!==0||dt>.014||a.speed>6||
+    abs(c.vel[0])+abs(c.vel[2])>.032||p[2]<canal.start+1||abs(p[0]-canal.x)<12)return false;
+  motionBudget.checks++;
+  const tile=a.patch;
+  if(!tile||tile.until<gameTime||tile.change!==structureVersion||
+     tile.rooms!==occupiedHomes.size||abs(tile.x-p[0])>.41||abs(tile.z-p[2])>.41){
+    const row=nearby(p,.211,1.18,true);
+    let empty=!!row;
+    if(empty)for(const b of row){
+      if(b.detached||b.lo[1]>1.77||b.hi[1]<-.01)continue;
+      if(alongStep(b,p[0],p[2],b.movable?2.73:.92)||
+        b.house?.entry&&planar(p,b.house.entry.p)<3.88){empty=false;break}
+    }
+    a.patch={x:p[0],z:p[2],until:gameTime+(empty?.124:.078),change:structureVersion,rooms:occupiedHomes.size,empty};
+    motionBudget.surveys++
+  }else motionBudget.cacheHits++;
+  if(!a.patch.empty||liftGate.height!==liftGate.target&&p[2]<9||p[2]<8)return false;
+  // Moving objects, training dummies, fallen trees and rubble remain live.
+  if((brokenWood.length||breaches.size||masonry.groups.size||fallingHouses.size||ruins.length||!battle&&p[2]<47.1)&&
+     streetDebris(p,.45,[],.75).length)return false;
+  motionBudget.open++;return true
 }
 function updateDuties(c,dt){
   const a=c.life;
@@ -11823,14 +12191,14 @@ function updateDuties(c,dt){
     // Give way to someone approaching the door, and file past a colleague.
     for(const q of borough.people){
       if(q===c||q.captive||q.away>gameTime||abs(p[1]-q.p[1])>1.32)continue;
-      const d=planar(p,q.p);
-      if(d<.829){
-        const w=unit(sub(p,q.p)),s=clamp((.829-d)*1.589);
+      const sx=p[0]-q.p[0],sz=p[2]-q.p[2],sq=sx*sx+sz*sz;
+      if(sq<.829*.829){
+        const d=sqrt(sq),w=unit(sub(p,q.p)),s=clamp((.829-d)*1.589);
         shove=add(shove,mul(w,.81*s));
         if(dot(w,vec)<-.573)shove=add(shove,mul(cross(Y,vec),1.029*s))
       }
     }
-    if(!incursion&&abs(p[1]-player.pos[1])<1.629&&!['answer','meet','bar','shrink','latch','coming','stepBack','return','cross','going'].includes(a.op)){
+    if(abs(p[0]-player.pos[0])<1.089&&abs(p[2]-player.pos[2])<1.089&&!incursion&&abs(p[1]-player.pos[1])<1.629&&!['answer','meet','bar','shrink','latch','coming','stepBack','return','cross','going'].includes(a.op)){
       const d=planar(p,player.pos);
       if(d<1.089){
         const w=unit(sub(p,player.pos)),n=max(0,1.089-d);
@@ -11849,15 +12217,20 @@ function updateDuties(c,dt){
   a.speed=mix(a.speed,speed,1-exp(-dt*(speed?8.428:13.67)));
   a.vector=speed?vec:a.vector||O;
   const walk=a.speed>.026?a.vector:O;
-  if(a.speed>.026||hypot(...c.vel)>.041){
+  const moving=a.speed>.026||abs(c.vel[0])+abs(c.vel[2])+abs(c.vel[1])>.041&&hypot(...c.vel)>.041;
+  const clear=moving&&clearPaving(c,a,p,dt);
+  if(moving){
+    const loss=exp(-dt*6.113);
     for(let k of [0,2]){
       let dx=(walk[k]*a.speed+c.vel[k])*dt;
-      if(slide(p,k,dx,true,.207,1.682,.252))c.vel[k]=0;
-      c.vel[k]*=exp(-dt*6.113)
+      if(clear)p[k]+=dx;
+      else if(slide(p,k,dx,true,.207,1.682,.252))c.vel[k]=0;
+      c.vel[k]*=loss
     }
     if(inWater(p)){p[0]=prior[0];p[2]=prior[2];a.stuck=.82}
   }
-  if(a.speed>.063||c.p[1]>.01||!c.ground||gameTime>=a.groundTest||!a.groundTest){
+  if(clear)a.groundTest=gameTime+.09;
+  else if(a.speed>.063||c.p[1]>.01||!c.ground||gameTime>=a.groundTest||!a.groundTest){
     let h=groundLevel(p);
     for(const b of nearby(p,.211,.653))if(onFootprint(p,b,.193)){
       const y=roofAt(b,p);if(y<p[1]+.283)h=max(h,y)
@@ -11875,7 +12248,7 @@ function updateDuties(c,dt){
       a.obstacle=a.stuck>.62?add(c.p,mul(vec,1.19)):null;a.stuck=0;
       a.route=null;footTraffic.blocks++;a.watch=0;a.next=gameTime+.117;
       if(++a.skipped>=3&&!a.story){a.duty=null;a.route=null;a.task=null}
-    }else a.when=structureVersion
+    }else if(gameTime>=a.next)a.when=structureVersion
   }
   const work=+(a.op==='work'&&!c.guard);
   const salute=!!(a.say>gameTime||a.chat>gameTime)&&!a.risk&&!a.partner&&a.op!=='dress'&&a.op!=='waiting'&&!a.pick;
@@ -11898,7 +12271,9 @@ function updateDuties(c,dt){
     }
     a.note=beat
   }else a.note=null;
-  a.arm=mix(a.arm,+(c.firRole?c.firRole==='warden'&&!c.captive:((a.pick&&!a.risk)||a.story==='follow')),1-exp(-dt*9.025));
+  a.jobLight=!!(!c.guard&&!c.firRole&&!a.family&&!a.story&&!a.pick&&!a.risk&&!a.hide&&!c.tending&&
+    !battle&&!incursion&&townsday.blue>.68&&a.k>=0&&a.k<cityTrades.length&&a.op!=='work');
+  a.arm=mix(a.arm,+(c.firRole?c.firRole==='warden'&&!c.captive:(a.jobLight||(a.pick&&!a.risk)||a.story==='follow')),1-exp(-dt*9.025));
   a.motion=mix(a.motion,+(a.op==='dress'||a.op==='shelter'||a.op==='dodge'||a.op==='waiting'),1-exp(-dt*8.03));
   a.load=mix(a.load,+(!!a.risk&&!c.guard),1-exp(-dt*6.91));
   if(a.load>.633)c.fear=gameTime+.21;
@@ -11964,7 +12339,166 @@ function pathTask(c,op,p,desc,speed=1.429,look=null){
   a.desc=desc;a.pace=speed;a.look=look;
   return a
 }
+// Work orders are carried with the parcel. A hand-off changes the porter,
+// not the addressee. An intact alternative is needed if the shop goes down.
+const cityTrades=[
+  [6,7,4,'捆好磨过的刀条','给驿卒送刀条','清点刀条'],
+  [0,63,1,'分装退热药','送药去西街驿站','核对药单'],
+  [7,9,2,'给公函压印','往誊印坊交信','等待回执'],
+  [63,64,0,'接收驿站的粮袋','给面包房送麦子','帮忙卸粮'],
+  [64,0,3,'包起新烤的面包','给诊室送早饭','分发干粮'],
+  [65,0,1,'拣去枯叶','给药师送新鲜药草','交清草药']
+];
+function freeShop(h){
+  return !!h?.hp&&!h.frame?.yieldAt&&h.entry&&!h.ruined
+}
+function outsideTrade(h,c){
+  const e=h.entry,s=c.i%2?1:-1;
+  for(const offset of [s*.74,-s*.74,0,s*1.337,-s*1.337]){
+    const p=parcelPoint(e,e.x+offset,0,e.b+(c.guard?1.65:1.18));
+    if(!onStreet(p,.292))continue;
+    if(borough.people.some(o=>o!==c&&o.life?.duty?.h===h&&planar(o.life.duty.p,p)<.84))continue;
+    return p
+  }
+  return parcelPoint(e,e.x,0,e.b+1.79)
+}
+function roundStop(c,stops,night){
+  const a=c.life,t=gameTime;
+  let dest,merit=-Infinity;
+  for(let j=0;j<stops.length;j++){
+    const q=stopsToPoint(stops[j]);
+    if(!onStreet(q,.28))continue;
+    let score=4-min(4,.073*planar(c.p,q))+(j===a.lastPost?-11:0);
+    const gap=a.rounds?.[j];
+    score+=gap==null?5:min(5,(t-gap)*.18);
+    for(const b of borough.people){
+      if(b===c||b.down||b.away>t)continue;
+      if(planar(b.p,q)<2.33)score-=3.6;
+      if(b.life?.task&&planar(b.life.task,q)<1.278)score-=2.13
+    }
+    if(c.guard){
+      const sound=borough.sound;
+      if(sound&&t-sound.time<7&&planar(sound.p,q)<8)score+=5;
+      if(night&&j===1)score+=1.1
+    }else if(a.pick)score-=.12*planar(q,houses[a.order?.to??a.sheet[3]].entry.p);
+    score+=.32*sin(c.i*2.74+j*.73+a.turn*.714);
+    if(score>merit){dest={p:q,j};merit=score}
+  }
+  const post=dest||{p:stopsToPoint(stops[0]),j:0};
+  return {...post,op:'patrol',label:c.guard?(night?'巡视暗巷':'查看路口'):a.pick?(a.order?.label||'送货中'):night?'提灯绕行':'到集市听消息'}
+}
+function workRoute(c){
+  const a=c.life,[job,label,home,shop,stops]=a.sheet,night=townsday.blue>.625;
+  a.turn++;
+  if(c.guard){
+    // Inspect an actual damaged facade when the street is quiet. A guard
+    // who did not see the player cannot infer who caused the damage.
+    let site=null,score=19;
+    for(const j of [0,5,6,7,8,9,10,11,62,63,64,65]){
+      const h=houses[j];if(!freeShop(h)||h.hp>=100&&!h.frame?.cuts?.length)continue;
+      if((a.inspected?.get(h)||0)>gameTime)continue;
+      const d=planar(h.entry.p,c.p);
+      if(d>=score||!localSight(watchPoint(c),add(h.entry.p,[0,1.4,0]),.55))continue;
+      site=h;score=d
+    }
+    if(site)return {p:outsideTrade(site,c),op:'inspectDamage',label:'去查看受损的门面',h:site,repairs:true};
+    if(a.turn%4===0){
+      const id=(floor(a.turn/4)+c.i)%2===0?home:shop,h=houses[id];
+      if(freeShop(h))return {p:outsideTrade(h,c),h,id,op:'trade',label:night?'检查门闩':'沿街查岗'}
+    }
+    return roundStop(c,stops,night)
+  }
+  const spec=cityTrades[a.k];if(!spec)return roundStop(c,stops,night);
+  if(a.coolWork>gameTime||a.skipped>2||!a.pick&&a.restNext){
+    a.restNext=false;return roundStop(c,stops,night)
+  }
+  const order=a.pick&&a.order||{from:spec[0],to:spec[1],parcel:spec[2],label:spec[4],finish:spec[5]};
+  const id=a.pick?order.to:order.from,h=houses[id];
+  if(!freeShop(h)){
+    if(a.pick&&freeShop(houses[7])&&order.to!==7){
+      a.order={...order,to:7,label:'改往南桥驿站避险',finish:'寄存没送到的货物',rerouted:true};
+      return workRoute(c)
+    }
+    a.coolWork=gameTime+6.73;return roundStop(c,stops,night)
+  }
+  return {p:outsideTrade(h,c),op:'trade',h,id,order,label:a.pick?order.label:night?'赶去交夜班':job==='药师'?'回药铺配药':job==='信差'?'去驿站取信':'回工坊备货'}
+}
+function beginService(c,task){
+  const a=c.life,t=gameTime,night=townsday.blue>.625;
+  a.arrivals++;a.arrived=0;a.duty=null;a.skipped=0;
+  a.shop=task.h;a.job=task.h?'work':'look';
+  if(task.h){
+    a.wait=t+(c.guard?2.81:2.94+.35*(a.k%4));
+    if(c.guard){
+      if(task.repairs){
+        (a.inspected||(a.inspected=new WeakMap())).set(task.h,t+41);
+        ambientChatter(c,'门楣松了。别在檐下站，往路中间走。',2.32);
+      }
+      a.activity=task.repairs?'检查裂损':'试门闩'
+    }else{
+      const order=task.order;
+      a.activity=a.pick?order.finish:cityTrades[a.k][3];
+      a.service={order,loading:!a.pick,point:task.p,house:task.h,ready:t+.69,until:t+5.33};
+    }
+  }else{
+    (a.rounds||(a.rounds=[]))[task.j]=t;a.lastPost=task.j;
+    a.wait=t+(night&&!c.guard?3.16:1.42)+.316*((c.i+a.turn)%5);
+    const next=(task.j+1+a.turn%2)%a.sheet[4].length;
+    a.place=stopsToPoint(a.sheet[4][next]);
+    a.activity=c.guard?night?'听巷子里的脚步':'观察来往行人':night?'整理风灯':'等路人通过';
+    if(!c.guard&&!a.pick)a.restNext=false
+  }
+  pathTask(c,task.h?'work':'survey',null,a.activity,0,task.h?.entry.p||a.place)
+}
+function finishService(c){
+  const a=c.life,v=a.service;if(!v)return false;
+  const t=gameTime;
+  if(!freeShop(v.house)||t>v.until||planar(c.p,v.point)>1.09||a.pick===v.loading){
+    a.service=null;a.wait=0;a.duty=null;return false
+  }
+  const f=v.house.entry.p;
+  if(t<v.ready||faceAngle(c,f,planar(c.p,f))<.71){
+    pathTask(c,'work',null,a.activity,0,f);return true
+  }
+  const order=v.order;
+  a.pick=v.loading;a.parcel=a.pick?order.parcel:null;
+  a.order=a.pick?order:null;
+  if(!a.pick){
+    a.restNext=true;a.jobOrders=1+(a.jobOrders||0);
+    if(planar(c.p,player.pos)<9.72&&gameTime>=borough.conversation)
+      ambientChatter(c,order.rerouted?'这条路走不通，先把东西留在驿站。':
+        order.parcel===1?'药到了，给伤者留一份。':order.parcel===3?'面包还热，记得分给夜班的人。':order.parcel===2?'印记齐了，回信就托我带走。':'签收一下，我得回去了。',2.061)
+  }
+  a.service=null;borough.visits++;
+  return false
+}
+// Yield only if our paths would intersect soon. The pedestrian picks an
+// unblocked side and returns to the interrupted errand when the runner passes.
+function yieldLane(c){
+  const a=c.life,t=gameTime;if(a.family||a.story||c.tending||a.partner||a.service||a.hide||incursion||battle||!flight.ground||recollection(c)?.danger>t||a.chat>t)return false;
+  if(t<a.passUntil){
+    pathTask(c,'yield',a.pass,'侧身让路',2.568,a.passLook);return true
+  }
+  if(a.passAgain>t||abs(c.p[1]-player.pos[1])>.64||a.wait>t&&a.job==='work')return false;
+  const dx=c.p[0]-player.pos[0],dz=c.p[2]-player.pos[2];
+  const vx=flight.v[0],vz=flight.v[2],sq=vx*vx+vz*vz;
+  if(sq<20||abs(dx)+abs(dz)>11.8)return false;
+  const lead=(dx*vx+dz*vz)/sq;
+  if(lead<.065||lead>.746||abs(dx*vz-dz*vx)>sqrt(sq)*.825||
+      !localSight(watchPoint(c),add(player.pos,[0,1.17,0]),.182))return false;
+  const normal=unit([-vz,0,vx]),side=dot(normal,[dx,0,dz])>=0?1:-1;
+  for(const sign of [side,-side]){
+    const p=add(c.p,mul(normal,sign*1.141));
+    if(!onStreet(p,.285)||!dutyLine(c.p,p)||borough.people.some(b=>b!==c&&!b.down&&planar(b.p,p)<.742))continue;
+    a.pass=p;a.passLook=player.pos.slice();a.passUntil=t+1.127;a.passAgain=t+4.815;a.seenRush=1+(a.seenRush||0);
+    pathTask(c,'yield',p,'侧身让路',2.568,a.passLook);
+    if(t>borough.conversation&&sq>71)ambientChatter(c,c.guard?'看路！街上还有人。':'借过，慢一点！',1.33);
+    return true
+  }
+  return false
+}
 function dayErrand(c){
+  if(finishService(c))return;
   const a=c.life,[job,label,home,shop,stops]=a.sheet;
   // Work produces a parcel. Trading it has priority over rest. The next
   // destination is chosen from intact work rooms and the available partner.
@@ -11982,8 +12516,10 @@ function dayErrand(c){
       if(!part.give)part.give=gameTime;
       if(gameTime-part.give>.446){
         part.done=true;b.life.pick=false;a.pick=true;a.parcel=b.life.parcel??parcelType(b.life);b.life.parcel=null;
+        a.order=b.life.order||{from:b.life.sheet[2],to:b.life.sheet[3],parcel:a.parcel,label:'替搭档送件',finish:'核对交接单'};
+        b.life.order=null;b.life.restNext=true;a.restNext=false;
         b.life.duty=a.duty=null;borough.handoffs++;
-        const line=a.parcel===1?'送去白桥的药，交给你了。':a.parcel===2?'路上当心，别让信沾水。':'货齐了，替我捎过去吧。';
+        const line=a.parcel===3?'接好了，别把刚烤的面包压扁了。':a.parcel===1?'送去白桥的药，交给你了。':a.parcel===2?'路上当心，别让信沾水。':'货齐了，替我捎过去吧。';
         ambientChatter(b,line,2.446)
       }
     }
@@ -11991,41 +12527,26 @@ function dayErrand(c){
   }
   a.partner=a.passing=null;
   if(a.wait>gameTime){
-    const busy=a.job==='work';
-    const stand=busy?a.shop?.entry.p:a.place;
-    pathTask(c,busy?'work':'survey',null,busy?c.guard?'查看门闩':job==='药师'?'清点药包':job==='信差'?'核对收信人':'整理货物':c.guard?'瞭望街口':'歇脚',0,stand);
-    if(busy&&a.shop&&!a.shop.hp){a.wait=0;a.duty=null}
-    return
-  }
-  if(!a.duty||!a.duty.h?.hp&&a.duty.h||a.skipped>2){
-    a.skipped=0;
-    const j=a.turn++%4;
-    let id=a.pick?shop:home;
-    if(!houses[id]?.hp)id=id===home?shop:home;
-    if((!c.guard&&j%2===0||c.guard&&j===3)&&houses[id]?.hp){
-      const h=houses[id],e=h.entry;
-      let p=parcelPoint(e,e.x,0,e.b+1.291+(c.guard?.4:0));
-      a.duty={p,h,id,op:'trade',label:c.guard?'查岗':a.pick?'送件':'领货'}
-    }else{
-      const v=stops[(a.turn+floor(a.turn/4)+c.i)%stops.length];
-      a.duty={p:[v[0],0,v[1]],op:'patrol',label:c.guard?'巡逻':a.pick?'运送':'去街市'}
+    const busy=a.job==='work',stand=busy?a.shop?.entry.p:a.place;
+    if(busy&&a.shop&&!freeShop(a.shop)){a.wait=0;a.duty=null;a.service=null}
+    else{
+      const face=c.guard&&!busy&&gameTime-a.since>.779?add(c.p,mul(direction(c.facing+.448*sin(gameTime*1.46+c.i),0),2)):stand;
+      pathTask(c,busy?'work':'survey',null,a.activity||(busy?'收拾货物':'在街角休息'),0,face);return
     }
   }
+  if(!a.duty||a.duty.h&&!freeShop(a.duty.h)||a.skipped>2){
+    a.duty=workRoute(c);a.skipped=0;
+  }
   const task=a.duty;
-  pathTask(c,task.op,task.p,task.label,c.guard?1.792:a.pick?1.369:1.563);
+  pathTask(c,task.op,task.p,task.label,c.guard?1.792:a.pick?1.385:a.k===2?1.773:1.565);
   if(a.arrived||planar(c.p,task.p)<.334){
-    a.wait=gameTime+(task.h?3.71+.196*(c.i%5):1.842+.313*(c.i%4));
-    a.job=task.h?'work':'look';a.shop=task.h;
-    a.place=c.guard?stopsToPoint(stops[a.turn%3]):add(c.p,[-Math.sign(c.p[0])*3.72,0,-2.07]);
-    if(task.h&&!c.guard){a.pick=!a.pick;a.parcel=a.pick?parcelType(a):null;borough.visits++}
-    a.duty=null;a.arrived=0;a.arrivals++;
-    pathTask(c,task.h?'work':'survey',null,task.h?'清点':'歇脚',0,task.h?.entry.p||a.place);
-    return
+    if(task.h&&planar(c.p,task.p)>.658){a.duty=null;a.arrived=0;a.coolWork=gameTime+4.61;return}
+    beginService(c,task);return
   }
   if(!c.guard&&gameTime>=a.resume&&!a.partner){
     for(const ally of borough.people){
       const b=ally.life;
-      if(ally===c||ally.life?.family||ally.guard||ally.down||ally.captive||ally.away>gameTime||b.chat>gameTime||b.parley>gameTime||
+      if(b.booth||b.quay||b.service||b.op==='yield'||b.story||recollection(ally)?.danger>gameTime||ally===c||ally.life?.family||ally.guard||ally.down||ally.captive||ally.away>gameTime||b.chat>gameTime||b.parley>gameTime||
         b.op==='shelter'||b.alarm>gameTime||b.resume>gameTime||b.wait>gameTime||b.pick===a.pick||b.story||b.hide||b.aiding||b.op==='dress')continue;
       const d=planar(c.p,ally.p);
       if(d>2.216||d<.617||!localSight(watchPoint(c),watchPoint(ally)))continue;
@@ -12038,7 +12559,7 @@ function dayErrand(c){
   }
 }
 function stopsToPoint(q){return [q[0],0,q[1]]}
-function parcelType(a){return a.k===1||a.k===5?1:a.k===2?2:0}
+function parcelType(a){return cityTrades[a.k]?.[2]??0}
 function noiseAt(p,gain,house=null,who=null){
   if(!p||relief)return;
   rouse(p,gain);
@@ -12108,15 +12629,18 @@ function hideout(c,risk){
 }
 function townDoor(h,open){
   if(!h?.hp||h.frame?.door||h.frame?.yieldAt)return false;
-  const e=h.entry;if(!e.room)furnishHome(h);
+  const e=h.entry;if(!open&&!e.room)return true;if(!e.room)furnishHome(h);
   const r=e.room;
   if(r.open===open)return true;
   if(!open){
     if(insideHome(h,player.pos))return false;
-    for(let p of [player.pos,...borough.people.map(a=>a.p)]){
+    const blocksDoor=p=>{
+      if(p[1]>2.6||abs(p[0]-e.p[0])+abs(p[2]-e.p[2])>5.1)return false;
       const q=parcelLocal(e,p);
-      if(p[1]<2.6&&abs(q[0]-e.x)<e.gap+.406&&q[2]>e.b-e.gap*2-.311&&q[2]<e.b+.393)return false
-    }
+      return abs(q[0]-e.x)<e.gap+.406&&q[2]>e.b-e.gap*2-.311&&q[2]<e.b+.393
+    };
+    if(blocksDoor(player.pos))return false;
+    for(const c of borough.people)if(!c.captive&&c.away<=gameTime&&blocksDoor(c.p))return false
   }
   // Swinging doors and shutters cast in the moving pass every frame.
   // Only a new/removed cut in the static facade invalidates the sun atlas.
@@ -12161,8 +12685,13 @@ function retreat(c,risk){
   if(!r&&quarry.jobs.has(e)&&quarry.worker&&!quarry.stats.planError){
     if(a.waitingEntry!==e){a.waitingEntry=e;a.untilDoor=gameTime+.584}
     const reach=planar(c.p,risk.p),door=planar(e.p,player.pos);
-    const ready=incursion?.i===5&&reach>13.6&&door>16.8&&(quarry.wip?.key===e||quarry.jobs.get(e)?.evacuation);
-    if(a.untilDoor+(ready ? .674 : 0)>gameTime&&reach>3.26&&door>3.46){
+    const pending=quarry.jobs.get(e);
+    // The old unconditional 0.58 s fallback could duplicate an in-flight
+    // 60+ ms interior build. Keep a bounded wait only for distant, safe NPCs.
+    // Player-controlled entry and anyone in reach of an attack never wait.
+    const room=reach>8.1&&door>9.72&&(quarry.wip===pending||pending?.evacuation);
+    const grace=room?(quarry.wip===pending?1.37:1.06):0;
+    if(a.untilDoor+grace>gameTime&&reach>3.26&&door>3.46){
       pathTask(c,'duck',null,'伸手推门',0,e.p);
       return
     }
@@ -12342,7 +12871,9 @@ function wardRound(dt){
 // grid on demand, never a parallel "walk map" of the 5,150 houses. New
 // doors, rubble, stalls and chipped walls are all visible on the next search.
 const footTraffic={jobs:0,succeeded:0,blocks:0,nodes:0,maxNodes:0,rush:0,since:-1,stamp:0,clocks:0};
-const planar=(p,q)=>hypot(p[0]-q[0],p[2]-q[2]);
+// Co-ordinates are bounded by the patrol map. Hot two-axis distance
+// tests need neither a temporary Vector3 nor general n-component scaling.
+const planar=(p,q)=>{const x=p[0]-q[0],z=p[2]-q[2];return sqrt(x*x+z*z)};
 // A* probes a 12 m city cell hundreds of times. This map lives only for
 // this synchronous call. No next-frame versioning or stale door snapshots.
 // All references in this list live for one synchronous A* search. A
@@ -12431,8 +12962,12 @@ function onStreet(p,r=.279,tall=1.679,obstacle=null,cells=null){
   return true
 }
 function laneClear(a,b,r=.279,tall=1.679,avoid=null,cells=null){
-  const n=max(1,Math.ceil(planar(a,b)/min(.372,r*.912)));
-  for(let i=1;i<=n;i++)if(!onStreet(arcBetween(a,b,i/n),r,tall,avoid,cells))return false;
+  const dx=b[0]-a[0],dz=b[2]-a[2],dy=b[1]-a[1],q=[0,0,0];
+  const n=max(1,Math.ceil(sqrt(dx*dx+dz*dz)/min(.372,r*.912)));
+  for(let i=1;i<=n;i++){
+    const t=i/n;q[0]=a[0]+dx*t;q[1]=a[1]+dy*t;q[2]=a[2]+dz*t;
+    if(!onStreet(q,r,tall,avoid,cells))return false
+  }
   return true
 }
 function streetRoute(from,to,r=.279,tall=1.679,avoid=null){
@@ -12458,7 +12993,7 @@ function streetRoute(from,to,r=.279,tall=1.679,avoid=null){
   if(laneClear(from,end,r,tall,avoid,cells))return ok([end]);
   const h=r>.66?.947:.524,ex=end[0],ez=end[2];
   const open=[],map=new Map(),tag=(x,z)=>z*1024+x;
-  const dist=(x,z)=>hypot(ex-x,ez-z);
+  const dist=(x,z)=>sqrt((ex-x)*(ex-x)+(ez-z)*(ez-z));
   const get=(i,j)=>{
     const k=tag(i,j);
     if(map.has(k))return map.get(k);
@@ -12797,6 +13332,25 @@ function musterWatch(){
   const nurse=watch.by.get(248);nurse.physician=true;nurse.guard=false;
   for(const c of watch.all)if(warrant.lost.has(c.i)){c.hp=0;c.lost=c.fatal=true;c.away=Infinity}
   courtPostings(addGroup);watch.by.get(242).guard=false
+  // Missions rebuild the actor pool, including the guards. Preserve only a
+  // matching post's own report. The new scene supplies no extra witnesses.
+  const a=warrant,q=a.news;
+  if(a.level&&q?.notes.size){
+    const person=c=>{
+      if(!c)return null;
+      const r=watch.by.get(c.i);
+      return readyPost(r)&&c.guard===r.guard&&(c.role===r.role||c.a===r.a)&&
+        planar(c.origin,r.origin)<.031&&abs(c.origin[1]-r.origin[1])<.09?r:null
+    };
+    const old=q.notes;q.notes=new Map();
+    for(const [c,v] of old){
+      const r=person(c);if(!r)continue;
+      const n={...v,confirm:0,probe:-30,danger:0,listen:0,side:null,runner:null,share:0,spotted:-10};
+      q.notes.set(r,n)
+    }
+    a.observer=person(a.observer);a.prefer=person(a.prefer);
+    a.evidence=null;q.cue=null;q.until=0
+  }
 }
 function resetWatch(hard=true){
   if(fieldParty.job>=0)resetLineOrders();
@@ -12823,6 +13377,7 @@ function walkingLocal(c){
   const q=trip?walk%(4*trip):0,path=walkingArc(trip,q);
   c.walk=walk;
   let x=c.origin[0],z=c.origin[2]+path;
+  if(trip&&!c.cued)c.facing=q<2*trip?PI:0;
   if(trip&&!incursion&&!c.cued&&abs(z-player.pos[2])<2.2&&abs(x-player.pos[0])<1.2)
     x+=Math.sign(x-player.pos[0]||1)*.716*clamp(1-abs(z-player.pos[2])/2.2);
   return c.base=[x,c.origin[1],z]
@@ -12840,6 +13395,8 @@ function syncWatch(refresh=false){
       if(c.life)c.cued=true;
       if((abs(c.origin[0]-world[0])>r||abs(c.origin[2]-world[2])>r+c.a[3])&&!watch.engaged.has(c)&&!c.life?.story)continue;
       if(!c.cued)c.p=walkingLocal(c);
+      if(c.a.quay&&!c.life)openQuay(c);
+      if(c.a.booth&&!c.life&&planar(c.p,world)<38.4)openBooth(c);
       watch.near.push(c)
     }
   }
@@ -13128,6 +13685,8 @@ function guarding(c,dt,dist){
   }
   if((c.ward&&!cityStrike(c))||(c.detail&&!permitHallStrike(c))){c.attack=null;return}
   if(c.tending||c.homeward||c.down||c.stagger>0||!c.guard||mounted||boat.aboard||g?.hp===0){c.attack=null;return}
+  if(!g&&warrant.level&&!c.detail&&!c.ward&&watch.duel!==c&&c.hostile>gameTime&&
+    gameTime-(recollection(c)?.spotted??-99)>.385){c.attack=null;return}
   const wants=g?c.local||dist<(g.heavy?38:19.983):c.hostile>gameTime;
   const maxGap=g?g.heavy?48.31:c.deck?56.161:22.71:watch.duel===c?9.611:7.71;
   if(!wants||dist>maxGap||!g&&abs(c.p[1]-player.pos[1])>2.014){c.attack=null;return}
@@ -13168,7 +13727,9 @@ function guarding(c,dt,dist){
 function guardStep(c,dt){
   if(c.ward&&patrolDetail(c,dt))return;if(c.detail&&hallWalk(c,dt))return;
   if(c.king){c.cued=true;c.stagger=max(0,c.stagger-dt);if(c.down&&gameTime>c.down){c.hp=c.hp||87;c.aftercare=c.aftercare||gameTime+6.1;c.down=c.hostile=c.fear=0}return}
-  const p=c.p,home=c.base,o=p.slice(),d=unit(sub(player.pos,p));
+  const memory=!c.life&&!c.guard&&recollection(c);
+  const listen=memory&&(memory.listen>gameTime||memory.danger>gameTime);
+  const p=c.p,home=c.base,o=p.slice(),d=unit(sub(listen?memory.p:player.pos,p));
   const away=hypot(o[0]-home[0],o[2]-home[2]),dist=hypot(o[0]-player.pos[0],o[2]-player.pos[2]);
   const facing=atan2(d[0],-d[2]),duel=watch.duel===c;
   let speed=0,vec=d;
@@ -13194,11 +13755,12 @@ function guardStep(c,dt){
       else if(c.warnCase.clear)c.facing+=dt*clamp(8*yawDiff(facing,c.facing),-4.33,4.33)
     }
     else
-    if(!incursion&&c.hostile>gameTime&&c.guard&&dist<9.09&&away<5.6&&abs(p[1]-player.pos[1])<1.713){
+    if(!incursion&&(!warrant.level||duel||gameTime-(recollection(c)?.spotted??-99)<.35)&&c.hostile>gameTime&&c.guard&&dist<9.09&&away<5.6&&abs(p[1]-player.pos[1])<1.713){
       speed=dist>1.839?(duel?2.421:1.754):dist<1.071?-.936:0
     }else if((c.fear>gameTime||incursion&&dist<4.471)&&away<2.136&&!c.guard)speed=-2.28;
     else if(away>.032&&c.hostile<=gameTime){speed=min(1.394,away*11);vec=unit(sub(home,p))}
   }
+  if(listen&&!speed&&!c.down&&memory.listen>gameTime)watchFace(c,memory.p,dt);
   if(!assist&&!retiring&&(c.attack||c.hostile>gameTime||incursion&&dist<42||speed)&&!c.down&&c.stagger<.212){
     const angle=speed&&!duel&&c.hostile<=gameTime?atan2(vec[0]*speed,-vec[2]*speed):facing;
     c.facing+=clamp(atan2(sin(angle-c.facing),cos(angle-c.facing)),-dt*6.924,dt*6.924)
@@ -13224,7 +13786,7 @@ function guardStep(c,dt){
   if(c.down&&gameTime>=c.down){c.hp=c.hp||76;if(c.hp<100&&!c.aftercare)c.aftercare=gameTime+8.9;c.down=0;c.next=gameTime+3.73;c.hostile=0;c.fear=0}
   c.stagger=max(0,c.stagger-dt);
   if(!c.warnCase&&!assist&&!c.homeward&&!c.down&&!c.attack&&!duel&&c.ground&&away<=.053&&c.hostile<=gameTime&&gameTime-c.lastHit>1&&
-    (!incursion||dist>44)&&!c.stagger)freeResident(c)
+    (!incursion||dist>44)&&!c.stagger&&!listen)freeResident(c)
 }
 function tickWatch(dt){
   if(relief||!hud){if(watch.duel||watch.bolts.length)resetWatch(false);return}
@@ -21954,7 +22516,7 @@ function doorUrgency(e){
   const home=e.house,d=planar(player.pos,e.p);
   let rank=d<4?d*.355:d<8?d*1.24:d+19;
   for(const c of borough.people)if(c.life?.hide===home&&!c.lost){
-    rank=min(rank,planar(e.p,c.p))
+    rank=min(rank,planar(e.p,c.p)-(c.life.waitingEntry===e?4.13:.38))
   }
   const owner=e.family?.owner;
   if(owner&&!owner.lost&&owner.life?.itinerary==='home'){
@@ -22337,6 +22899,176 @@ function cancelDispatch(){
   carriage.stage=0;carriage.signed=-311;
   toast('已收起驿信，返回玛利亚北埠可重新接取',2.143)
 }
+// Keep the existing travellers. Give only the two relevant records a trade
+// and start their service route as the dock enters simulation range.
+function openQuay(c){
+  const w=quayTrade.wards.find(q=>q.i===c.a.quay);
+  if(!w||c.life)return;
+  civicLife(c,w.north?1:5,w.north?
+    ['医护','芙兰',0,0,[],'前线送回了伤员。罗塞的药栈有药，空了请带一箱来。']:
+    ['配药师','奥托',0,0,[],'北边急缺绷带。到绿檐柜台按 X，我来备药。']);
+  w.who=c;w.id=c.i;w.stall.merchant=c.i;c.life.quay=w;c.life.mend=c.life.shift=0;c.life.parcel=1;
+}
+function atQuay(w){const c=w?.who;return c&&c===watch.by.get(c.i)?c:null}
+function quayPhase(step){
+  quayTrade.stage=step;
+  for(const w of quayTrade.wards){
+    const c=atQuay(w);if(!c)continue;
+    const a=c.life;
+    a.mend=0;a.call=0;a.pick=false;a.watch=a.shift=0;
+    a.arrived=a.wait=a.chat=0;a.dwell=0
+  }
+}
+function cancelQuay(text='已归还托付　·　可到罗塞药栈重新接取'){
+  quayPhase(0);quayTrade.journey=0;toast(text,2.448)
+}
+function startRemedy(g){
+  const a=quayTrade;
+  a.signed=gameTime;a.done=true;quayPhase(0);
+  const carry=a.journey>526;
+  const deed=lawfulHelp('罗塞外港/绷带','送达救护物资',carry?24:17);
+  if(!battle&&planar(g.p,player.pos)<7.84)hp=100;
+  shadowChanged=true;
+  const line='两岸急递　✓　'+(carry?'全程护送　·　':'')+'救护所已开诊'+(deed?'　·　通缉减轻':'');
+  ambientChatter(g,'绷带都在！这下撑得到换防了。',3,true);
+  toast(line,3.639);tone(458,.167,.34);tone(731,.124,.571,.181);updateHud()
+}
+function quayLife(c,risk){
+  const a=c.life,w=a.quay,k=quayTrade,step=k.stage,z=w.z;
+  const event=w.north?step===4:step===1||step===2;
+  const warning=risk||(a.fright?.until>gameTime?a.fright:null);
+  if(warning||!w.stall.hp){
+    a.mend=a.shift=a.dwell=0;a.pick=false;
+    const sign=(warning?.p?.[2]??z-1)<z?1:-1;
+    const p=[-6.192,0,z+sign*(warning?.g?14.32:6.928)];
+    const arrived=planar(c.p,p)<.61;
+    pathTask(c,arrived?'waiting':'escape',arrived?null:p,arrived?'等候救援':'避开险处',warning?3.56:1.47,warning?.p||w.desk);
+    return
+  }
+  if(respondToNotice(c,risk))return;
+  const work=event&&!incursion&&!battle;
+  const intake=work&&w.north,packed=step===2||a.mend===2;
+  let spot,look,label;
+  if(work){
+    const visit=intake?a.mend===0:packed;
+    spot=visit?w.desk:w.shelf;
+    look=visit?w.front:[w.x+1.41,0,z-.453];
+    a.pick=!!(intake?a.mend===1:packed&&step===1);
+    label=intake?visit?'接过药箱':'清点救护物资':packed?'把药箱送到柜台':'取药包扎'
+  }else{
+    const packing=w.north&&k.done;
+    const round=a.shift||0;
+    const table=[w.x+.195,0,z+(w.north?2.119:1.171)];
+    const outside=[w.x-.216,0,z-(w.north?2.056:1.461)];
+    const route=w.north?[w.desk,table,w.shelf,outside]:[w.desk,outside,w.shelf,table];
+    spot=route[round];
+    look=round?[w.x+(round===2?1.525:.019),0,z+(round===2?-.486:Math.sign(spot[2]-z)*(w.north?3.13:2.23))]:w.front;
+    label=(w.north?['接待来访者','整理行军床',packing?'配制外伤药':'清点空药架','更换床单']:['核对北岸订单','晾晒草药','整理药瓶','挑拣干叶'])[round];
+    a.pick=round===2&&(!w.north||packing)
+  }
+  const near=planar(c.p,spot)<.338;
+  if(!near){a.dwell=0;pathTask(c,'quayWalk',spot,label,work?1.746:1.104,look);return}
+  const f=unit(sub(look,c.p)),ready=dot(f,direction(c.facing,0))>.87&&a.speed<.289;
+  pathTask(c,(work&&packed&&!intake)||(!work&&!a.shift)?'counter':'work',null,label,0,look);
+  if(!ready){a.dwell=0;return}
+  if(!a.dwell)a.dwell=gameTime;
+  if(gameTime-a.dwell<(work?(packed?.219:intake&&!a.mend?.614:1.794):2.279+1.37*abs(sin(c.i+a.shift*3.667))))return;
+  if(work){
+    if(!intake&&packed){
+      if(step===1){quayPhase(2);ambientChatter(c,'拿好。走水路，过了麦市就是希娜外港。',3.016,true);tone(681,.093,.27)}
+    }else if(intake&&a.mend===1){startRemedy(c)}
+    else{a.mend=intake?1:2;a.dwell=0;tone(361,.073,.153,0,true)}
+  }else{a.dwell=0;a.shift=((a.shift||0)+1)%4}
+}
+function quayOffer(offer){
+  const q=quayTrade;
+  for(const w of q.wards){
+    if(!nearPoint(w.front,2.215)||player.pos[0]>w.x-1.606||abs(player.pos[1])>.64)continue;
+    const point=add(w.desk,[0,1.425,0]);
+    const look=sub(point,getEye());
+    if(dot(unit(look),direction(player.yaw,player.pitch))<.307)continue;
+    if(w.stall.hp&&!localSight(getEye(),point,.154))continue;
+    const c=atQuay(w),busy=!c||c.down||!c.hp||c.captive||c.tending||c.away>gameTime||c.life?.risk;
+    const key=!w.stall.hp||c?.fatal||c?.lost?'wreck':busy||c.life?.fright?.until>gameTime?'busy':'quay';
+    const label=key==='wreck'?(!w.stall.hp?'检查残棚':'值守员已不在')+'　·　J 复原':busy?'查看值守情况':w.north?
+      q.stage===3?'交出罗塞药箱':q.stage===4?'等候清点':q.done?'包扎治疗':'询问救护所':
+      q.stage===1?'询问备药进度':q.stage===2?'取走药箱　·　送往希娜外港':q.stage>2?'询问送药路线':q.done?'询问北岸近况':'两岸急递　·　接取药栈委托';
+    return offer(key,label,w,c?.i)
+  }
+  return null
+}
+function quayAct(r){
+  const w=r.n,q=quayTrade,c=atQuay(w);
+  if(r.key==='wreck'){toast((w.stall.hp?'值守员已不在':'木棚已毁')+'　·　按 J 复原街区后再来',2.363);return}
+  if(r.key==='busy'){toast('值守员遇险或正在救人　·　先处理危险',2.13);return}
+  const a=c.life,n=recollection(c);
+  const say=line=>{ambientChatter(c,line,2.626,true);toast('「'+line+'」',2.79)};
+  if(n&&gameTime-n.spotted<3.17){say('我看见了，先把刀放下！');return}
+  if(q.done){
+    if(w.north){hp=100;updateHud();tone(587,.15,.38);say('伤处包扎好了。救护所随时接诊。')}
+    else say('谢天谢地，北边来信说伤员都安顿好了。');
+    return
+  }
+  if(w.north&&q.stage===3){
+    waypoint=null;quayPhase(4);say('先让我拿进来清点，劳烦稍等。');tone(430,.115,.274);return
+  }
+  if(w.north){say(q.stage===4?'还在清点，马上就好。':'缺药呢。去罗塞外港，认准绿檐下的药牌。');return}
+  if(!q.stage){
+    if(carriage.stage){say('先把驿信交好吧。按 L 也可收起驿信。');return}
+    const clerk=watch.by.get(q.wards[1]?.id);
+    if(clerk?.fatal||clerk?.lost){say('救护所已无人值守。按 J 复原后再来。');return}
+    if(!q.wards[1]?.stall.hp){say('救护所已毁。按 J 复原后再来。');return}
+    waypoint=null;q.journey=0;quayPhase(1);say('希娜外港缺药。你帮忙跑一趟？等我装箱。');tone(494,.175,.246);return
+  }
+  if(q.stage===1){say('还在配药，装好再来拿。');return}
+  if(q.stage===2){
+    if(planar(c.p,w.desk)>.588){say('稍等，我这就过来。');return}
+    quayPhase(3);q.lastZ=null;q.furthest=outports[1];waypoint=null;say('到北边红檐的救护所送药，船过麦市再停。');tone(613,.167,.368);return
+  }
+  say('上船按 W 北行。过麦市后按 X 停在希娜外港。')
+}
+function quayGoal(){
+  const k=quayTrade.stage,w=quayTrade.wards[k>=3?1:0];
+  return [k===1?'等药师装箱':k===2?'柜前取药':k===3?'希娜外港 · 红檐救护所':'等候签收',w.front]
+}
+function stepRemedy(dt){
+  const q=quayTrade;
+  if(!q.stage||battle||incursion)return;
+  for(const w of q.wards){
+    if(q.stage>=3&&!w.north)continue;
+    const agent=watch.by.get(w.id);
+    if(agent&&(agent.fatal||agent.lost)){
+      cancelQuay('值守员已不在　·　按 J 复原街区后重接');return
+    }
+  }
+  if(q.wards.some(w=>!w.stall.hp&&(q.stage<3||w.north))){
+    cancelQuay('木棚受损　·　委托中断，按 J 复原街区后重接');return
+  }
+  if(q.stage===3){
+    const z=player.pos[2];
+    // Small forward steps count only on this trip. Map jumps never
+    // provide travel credit, and backtracking can't farm progress.
+    if(q.lastZ&&z>=q.lastZ&&z-q.lastZ<dt*98+.1&&z>q.furthest&&z<outports[3]+8){
+      q.journey+=z-max(q.furthest,q.lastZ);q.furthest=z
+    }
+    q.lastZ=z
+  }else{q.furthest=outports[1];q.lastZ=null}
+}
+function displayRemedy(eye){
+  const q=quayTrade;
+  if(!q.stage&&!q.done)return;
+  for(const w of q.wards){
+    if(!w.stall.hp||abs(w.z-eye[2])>114||abs(w.x-eye[0])>126)continue;
+    const aid=w.north?q.done:q.stage===2;
+    if(!aid)continue;
+    const u=w.north?w.x+1.133:w.x-1.327;
+    const cases=marketPart('Quay / kit',()=>{
+      quayPacket(0,0,.312,true);apothecaryJar(0,.004,-.197,0,.108);apothecaryJar(0,.004,-.458,1,.099)
+    });
+    instance(cases,shift(u,1.009,w.z+(w.north?-.437:.308)));
+    if(w.north)instance(cases,shift(u,.999,w.z+.571))
+  }
+}
 function civilAction(){
   if(battle||incursion||boat.aboard||mounted||!flight.ground)return null;
   const p=player.pos;
@@ -22344,6 +23076,12 @@ function civilAction(){
   if(p[2]<651){
     if(nearPoint(instructor,3.534)||nearBell()||nearPoint(steward,4.27)||talkToWarden()||ferryProximity())return null;
     return findLocal(offer)
+  }
+  const treatment=quayOffer(offer);if(treatment)return treatment;
+  if(!incursion&&!battle)for(const c of watch.near){
+    if(!c.life?.booth||planar(c.p,p)>3.62)continue;
+    const line=boothLabel(c);
+    if(line)return offer('booth',line,null,c.i)
   }
   for(const [i,spot] of country.posts.entries()){
     if(!nearPoint(spot,3.411))continue;
@@ -22364,17 +23102,33 @@ function civilAction(){
   return findLocal(offer)
 }
 function beginLetter(){
+  if(quayTrade.stage){toast('先送完药箱，或按 L 收起送药委托',1.857);return}
   carriage.stage=1;carriage.stamp=gameTime;waypoint=null;courseExit();
   toast('「把这封信带去麦市。认准蓝白牌，找岸上的驿员。」',3.574);
   tone(387,.166,.346);tone(607,.174,.582,.136)
 }
 function converse(a){
+  if(a.key==='booth'){
+    const seller=watch.by.get(a.offset);
+    if(seller?.life?.booth&&counterRange(seller,false))boothAction(seller);
+    return
+  }
+  if(a.n?.stall&&a.n?.front){quayAct(a);return}
   const visitor=watch.by.get(a.offset);
+  const report=visitor&&recollection(visitor);
+  if(report&&!visitor.life&&!visitor.guard&&gameTime-report.spotted<2.467){
+    toast('「请你退后，巡卫正在找人。」',1.64);return
+  }
   if(visitor?.life){
+    const known=recollection(visitor);
+    if(known&&!visitor.guard&&gameTime-known.spotted<2.43){
+      ambientChatter(visitor,known.guardAt?'我已经告诉巡卫了，请后退。':'别靠近！快叫巡卫！',1.94,true);return
+    }
     const q=visitor.life;q.chat=gameTime+3.372;q.watch=0;
     if(a.key==='ward'){
       reply.index=visitor.i;reply.at=gameTime;
-      const line=q.risk?'听到警报了，别靠近受损的墙。':q.sheet[5];
+      const line=q.risk?'听到警报了，别靠近受损的墙。':q.jobLight?'夜深了。我把灯提高些，你看着路。':
+        q.pick&&q.order?'正要'+q.order.label+'，帮我让让道吧。':q.op==='work'&&q.activity?'正在'+q.activity+'，一会儿见。':q.sheet[5];
       ambientChatter(visitor,line,3.26,true);tone(479,.083,.231);return
     }
   }
@@ -22423,6 +23177,7 @@ function converse(a){
   if(a.key==='hall'){
     if(step===3){
       carriage.stage=0;carriage.signed=gameTime;carriage.done=true;waypoint=null;
+      lawfulHelp('内城/粮运单','送达粮运单',25);
       for(let [i,hz] of [392,493,587,784].entries())tone(hz,.238,.91,.183*i);
       renewKit();stockGas();reloading=0;hp=100;updateHud();
       toast('「印记齐了。收下这枚蓝铜扣，辛苦了。」',3.188)
@@ -22432,10 +23187,185 @@ function converse(a){
   const tips=['那边有家制刃铺，屋门能推开，备用刀都在桌上。','看河边的蓝牌。船开走了也能再叫来。','白桥那头有座钟楼。早市收摊，能听见钟声。','听说守门的炮能掉头，进城的巨人也躲不了。','驿员守在码头木箱旁，正等着南边来的信件。','高屋顶之间落脚，不要把两根索都绷得太紧。'];
   toast('「'+tips[i%tips.length]+'」',3.979)
 }
+// Market workers use the actual spaces behind each counter. A player gets
+// supplies only after arriving and waiting for the worker to face them.
+const tradeNames=['弥尔','布鲁','伦娜','瑞希','伊萨','秋梨','维尔','纳森','葵拉','亚瑟','玛塔','辛蒂','夏恩','珀姆','里奥','舒文','埃拉','那恩','海瑟','斯托','宁恩','莱勒','茴拉','笛安','瑟琳','齐可','蓓莉','弓诺','伊莲'];
+function openBooth(c){
+  const b=c.a.booth,o=boothWork[b.type];
+  const name=tradeNames[streetShops.indexOf(b)]||o[1];
+  civicLife(c,o[2],[o[1],name,0,0,[],o[5]]);
+  c.life.booth=b;c.life.readyCounter=false;c.life.parcel=o[3];
+  c.life.round=c.i%3;c.life.lap=0;c.life.dwell=0;
+  b.stops=[-1.075,.018,1.067].map(x=>pt(b.frame,[x,0,-.459]));
+  b.look=[-1.075,.018,1.067].map(x=>pt(b.frame,[x,0,.723]));
+  b.front=pt(b.frame,[0,0,1.934]);
+}
+function counterRange(c,strict=true,walking=false){
+  const b=c.life.booth,p=player.pos;
+  if(abs(p[1])>.588||planar(b.front,p)>1.88||planar(p,c.p)>3.65)return false;
+  const forward=sub(b.front,b.look[1]);
+  if(dot(sub(p,b.look[1]),forward)<.57)return false;
+  if(walking)return true;
+  const eye=getEye(),h=add(c.p,[0,1.528,0]);
+  if(strict&&dot(direction(player.yaw,player.pitch),unit(sub(h,eye)))<.426)return false;
+  return localSight(eye,h,.142)
+}
+function boothLabel(c){
+  const a=c.life,b=a.booth;
+  if(!b.hp||!readyPost(c)||c.tending||a.risk||!counterRange(c,true,a.serve>gameTime))return;
+  if(a.serve>gameTime)return '等候'+a.name+'走到柜前';
+  if(gameTime-(recollection(c)?.spotted??-9)<3.1||a.refusal>gameTime)return '听'+a.name+'怎么说';
+  if(!b.stock||townsday.blue>.717)return '与'+a.name+'交谈';
+  return b.title+'　·　'+['取咸饼恢复生命','补一副备用刃','打听药栈位置','试吃鲜果'][b.type]
+}
+function boothAction(c){
+  const a=c.life,b=a.booth;
+  if(!readyPost(c)||!b.hp||a.risk)return;
+  if(gameTime-(recollection(c)?.spotted??-9)<3.1||a.refusal>gameTime){
+    ambientChatter(c,'退后！我要叫巡卫了。',2,true);return
+  }
+  if(a.serve>gameTime){toast('稍等，摊主正在走过来。',1.088);return}
+  a.watch=0;a.dwell=0;a.serve=gameTime+5.5;a.pick=false;
+  a.chat=0;
+  ambientChatter(c,townsday.blue>.717?'正要收摊呢，稍等一下。':'来啦，稍等。',1.344,true)
+}
+function serveMarket(c){
+  const a=c.life,b=a.booth;
+  let line=a.sheet[5];
+  a.serve=0;a.chat=gameTime+1.712;a.dwell=0;
+  if(townsday.blue>.717)line='今晚打烊了。天亮再来吧。';
+  else if(!b.stock)line='分给巡防队的那份已经送出去了。';
+  else if(b.type===2){
+    const w=quayTrade.wards[0];
+    if(waypoint||quayTrade.stage||carriage.stage)line='别误了差事。药栈就在罗塞外港。';
+    else if(!w.stall.hp)line='药栈已经倒了，先帮那里的人。';
+    else{waypoint=w.front.slice();shopTrail=null;line='给你标了罗塞药栈。按 L 可清除路标。'}
+  }else if(b.type===1){
+    if(kit.spare>=kit.cap-1)line='刀匣已经装满了。需要的时候再来。';
+    else{kit.spare++;b.stock=0;line='留着防身。备用刃 ＋1';tone(912,.096,.18)}
+  }else if(hp>=100)line='看你精神不错，给受伤的人留一份吧。';
+  else{
+    const gain=min(100-hp,b.type===0?19:12);hp+=gain;b.stock=0;
+    line=(b.type===0?'刚出炉的咸饼':'河谷的甜果')+'　·　生命 ＋'+gain;
+    tone(522,.124,.266);tone(696,.096,.326,.113)
+  }
+  ambientChatter(c,line,2.962,true);toast(a.name+'　「'+line+'」',2.672);updateHud()
+}
+function boothLife(c,risk){
+  const a=c.life,b=a.booth,t=gameTime;
+  const fright=a.fright?.until>t?a.fright:null;
+  if(!b.hp||risk||fright){
+    a.serve=a.chat=a.dwell=0;a.pick=false;
+    const where=(fright||risk)?.p||b.front;
+    const far=risk?.g?10.623:4.009;
+    const left=pt(b.frame,[-far,0,-2.44]),right=pt(b.frame,[far,0,-2.44]);
+    let p=planar(left,where)>planar(right,where)?left:right;
+    if(!onStreet(p,.274)||a.skipped>1)p=pt(b.frame,[.267,0,-3.242]);
+    const still=planar(c.p,p)<.48||a.skipped>4;
+    pathTask(c,still?'waiting':'escape',still?null:p,still?'等街道安全':'躲开危险',risk?.g?3.51:2.513,where);
+    return
+  }
+  if(respondToNotice(c,risk)){a.serve=0;a.pick=false;return}
+  const dark=townsday.blue>.717;
+  if(a.serve&&(!(a.serve>t)||!counterRange(c,false,true)||battle||incursion)){
+    a.serve=a.dwell=0;a.pick=false
+  }
+  const answer=a.serve>t,chat=a.chat>t&&planar(c.p,player.pos)<4.243;
+  const pos=answer||chat?1:a.round,point=b.stops[pos];
+  const look=answer||chat?player.pos:b.look[pos];
+  const phrase=answer?'接待来客':chat?'答话':dark?
+    ['叠好盖布','提灯守夜','清点存货'][pos]:boothWork[b.type][4][pos];
+  const face=answer||chat?'visitor':dark&&pos===1?'survey':'work';
+  a.pick=false;
+  if(planar(c.p,point)>.303){
+    if(a.skipped>2&&!answer){a.round=(a.round+1)%3;a.skipped=0}
+    pathTask(c,'stockWalk',point,phrase,answer?1.657:.947,look);return
+  }
+  pathTask(c,face,null,phrase,0,look);
+  if(a.speed>.211||faceAngle(c,look,planar(c.p,look))<.813){a.dwell=0;return}
+  if(chat&&!answer)return;
+  if(!a.dwell)a.dwell=t;
+  const age=t-a.dwell;
+  if(answer){if(age>.35&&counterRange(c,false))serveMarket(c);return}
+  a.pick=!dark&&pos===0&&age>.569&&age<2.124;
+  const delay=dark?(pos===1?6.335:2.183):(2.167+1.384*abs(sin(c.i+a.lap*.97)));
+  if(age>delay){
+    a.dwell=0;a.lap++;a.pick=false;
+    a.round=(pos+((a.lap+c.i)%4===1?2:1))%3
+  }
+}
+
+// Existing market plots retain their IDs, awning, counters and origin.
+// Small displays are part of the same breakable mesh, not floating props.
+const streetShops=[];
+const boothWork=[
+ ['炊饼摊','烤饼人',4,3,['把烤饼装进篮子','掰开一块检查火候','收好长途干粮'],'摊上有给巡防队留的咸饼。受伤了就来拿一块。'],
+ ['铁货摊','磨刃工',0,4,['捆备用刀片','校正夹具','磨去刀背毛刺'],'刀断了找我。我能匀出一副备用刃。'],
+ ['布匹摊','染匠',2,2,['按色号排布卷','量裁衬里','折好防雨的粗布'],'罗塞有间绿瓦药栈。街上受伤的人靠那里的药。'],
+ ['鲜果摊','果农',3,0,['分拣鲜果','过秤装袋','挑出碰伤的果子'],'靠河的那一筐最甜。带在路上吧。']
+];
+function fillTrade(k,x,i){
+  const tinting=[0x4c706e,0x9a5947,0x526274];
+  if(k===0){
+    for(let j=-1;j<=1;j++)for(const s of [-1,1]){
+      const u=x+j*.267,z=.58+s*.206,h=1.178+.031*(i+j&1);
+      oval([u,h,z],.129,.087,.198,j?0xc88748:0xdc9c54,4,8,4);
+      for(const v of [-.065,.037])beam([u-.059,h+.081,z+v-.021],[u+.058,h+.081,z+v+.022],.013,.016,0xf3cc8a)
+    }
+  }else if(k===1){
+    for(let j=0;j<4;j++){
+      const z=.274+.199*j;
+      box(x,1.171,z,.863,.079,.143,0x374647,7);
+      box(x-.057,1.22,z,.696,.018,.116,j%2?0x96a6a8:0xb4b8b0,7);
+      box(x-.057,1.231,z+.049,.697,.012,.012,0xe6ece2,7);
+      box(x+.361,1.202,z,.119,.108,.155,0x92623c,4)
+    }
+    for(const s of [-1,1])box(x+s*.198,1.242,.56,.041,.031,.785,0x74492f,4)
+  }else if(k===2){
+    for(let j=0;j<(i===0?3:5);j++){
+      const g=j<3?0:j<5?1:2,u=x+.272*(j-(g?g===2?5:3.5:1));
+      const y=1.158+g*.232;
+      tube([u,y,.222],[u,y,.908],.137,tinting[(j+1+i)%3],8,8);
+      tube([u,y,.906],[u,y,.924],.089,0xe7d1a8,8,8);
+      tube([u,y,.915],[u,y,.928],.043,0x584732,4,7);
+      tube([u,y,.469],[u,y,.516],.141,0xc39b61,4,8)
+    }
+  }else for(let j=0;j<9;j++){
+    const u=x+cos(j*2.453)*.292,v=.566+sin(j*2.453)*.284;
+    oval([u,1.113+j*.022,v],.137,.134,.144,[0xb34132,0xe5a149,0x7f934e][1+i],0,6,4)
+  }
+}
+function tradeMark(k,col){
+  firLamp(-1.728,1.824,1.227,.451);
+  box(-1.728,2.142,1.227,.028,.355,.028,0x483934,7);
+  const y=1.788,x=1.489,z=1.375;
+  for(const a of [-.275,.275])box(x+a,2.126,z,.036,.544,.034,0x3c3230,7);
+  box(x,y,z,.777,.593,.082,0x523626,4);
+  box(x,y,z+.049,.686,.489,.035,0xe4cea1,4);
+  const stroke=(a,b,u,v,w=.042,c=col)=>beam([x+a,y+b,z+.085],[x+u,y+v,z+.086],w,.033,c);
+  if(k===0){
+    oval([x,y,z+.089],.228,.126,.035,0xb5682e,4,10,4);
+    for(let i=-1;i<=1;i++)beam([x+i*.101-.043,y+.069,z+.127],[x+i*.101+.047,y-.049,z+.127],.026,.025,0xffdc9b)
+  }else if(k===1){
+    for(const a of [-1,1]){
+      stroke(-.184*a,-.157,.189*a,.158,.051,0x454d4d);
+      stroke(-.038*a,-.127,-.158*a,.009,.034,0x915329)
+    }
+  }else if(k===2){
+    for(const t of [-1,0,1])stroke(t*.126-.044,-.144,t*.126+.044,.144,.09,[0x5a7568,0xa14839,0x526274][t+1])
+  }else{
+    for(const t of [-1,1])oval([x+t*.077,y-.044,z+.083],.109,.111,.033,t<0?0xb84431:0xca7d23,0,7,4);
+    stroke(-.073,.068,.073,.151,.045,0x435f37)
+  }
+  for(let j=-1;j<=1;j++)box(j*1.049,.464,1.142,.955,.54,.046,0x905b39,4);
+  box(0,.143,1.177,3.521,.122,.083,0x493226,4)
+}
 function addStall(x,z,yaw,type=0){
   if(abs(z-centerZ+31.541)>.01&&!plotFree(x,z,2.612,2.443))return false;
   markPlot(x,z,2.5,2.41);
   const color=[0x648077,0x924737,0xa87b43,0x3f5b65][type%4];
+  if(buf.length)finish('Country / approach');
+  const firstBlock=solids.length,kind=type%4;
   const m=mat(shift(x,0,z),rotY(yaw));
   at(m,()=>{
     for(let s of [-1,1]){
@@ -22466,16 +23396,20 @@ function addStall(x,z,yaw,type=0){
         box(x+.499*s,1.031,.593,.086,.269,.98,oak,4);
         box(x,1.031,.593+s*.453,1.07,.261,.067,oak,4)
       }
-      for(let k=0;k<8;k++){
-        let a=k*2.86,u=x+cos(a)*.324,v=.563+sin(a)*.329;
-        const c=[0xbe5236,0xc0933a,0x71864c,0x925643][(type+1+i)%4];
-        oval([u,1.134+k*.016,v],.141,.127,.146,c,0,6,4)
-      }
+      fillTrade(kind,x,i)
     }
+    tradeMark(kind,color);
   });
   const s=finish('Country / stall');s.cull=277;
   const vendor=pt(m,[.644,0,-.487]);
-  travellers.push([vendor,type%6,PI-yaw,0]);return true
+  const b={x,z,y:0,w:1,kind:'market',cargo:'canopy',title:boothWork[kind][0],key:'pitch/'+streetShops.length,hp:72,
+    mesh:s,panels:solids.slice(firstBlock),remains:[],yaw,frame:m,type:kind,id:300+travellers.length,stock:1};
+  s.stall=b;s.stock=s.data;
+  for(const p of b.panels)p.stall=b;
+  const lampAt=pt(m,[-1.728,1.824,1.227]);
+  oilPosts.push([lampAt[0],lampAt[2],1.824,b]);streetShops.push(b);
+  const a=[vendor,type%6,PI-yaw,0];a.booth=b;
+  travellers.push(a);return true
 }
 function buildMarkets(){
   const old=seed;
@@ -22490,7 +23424,7 @@ function buildMarkets(){
     }
     for(let z of [-11.34,-28.75,-44.571]){
       lamp(14.761*s,centerZ+z);
-      lamp(38.909*s,centerZ+z);
+      lamp((z===-28.75?42.816:38.909)*s,centerZ+z);
     }
     finish('Royal / forum lights')
   }
@@ -22498,7 +23432,7 @@ function buildMarkets(){
   for(let [i,z] of outports.entries()){
     if(i===7)continue;
     for(let j of [-1,1])addStall(-10.322,z+11.276*j,PI/2,(i+j+6)%4);
-    travellers.push([[-5.844,0,z+.149],i%6,0,12.173])
+    travellers.push([[-5.844,0,z+.149],i%6,0,12.173]);if(i===1||i===3)travellers.at(-1).quay=i
   }
   for(let [x,z] of [[-8.363,966],[-7.912,1287],[-8.927,1907],[-8.793,1894],[-10.007,1314]])addStall(x,z,PI/2,3);
   seed=old
@@ -22879,7 +23813,7 @@ function shopDirections(a){
 }
 function findLocal(offer){
   const p=player.pos;
-  const service=course.index<0&&!waypoint&&!carriage.stage;
+  const service=course.index<0&&!waypoint&&!carriage.stage&&!quayTrade.stage;
   for(const [j,record] of travellers.entries()){
     const [origin,,,len]=record;
     if(!watch.by.get(j+300)?.life&&(abs(p[2]-origin[2])>len+3.21||abs(p[0]-origin[0])>3.17))continue;
@@ -22891,7 +23825,7 @@ function findLocal(offer){
     const eye=getEye(),ray=sub(add(point,[0,1.413,0]),eye);
     if(surfaceHit(eye,unit(ray),hypot(...ray)-.17).normal)continue;
     const who=watch.by.get(j+300);
-    if(who?.life&&(who.life.risk||!service||who.life.chat>gameTime)){
+    if(who?.life&&(who.life.booth||who.life.quay||recollection(who)||who.life.risk||!service||who.life.chat>gameTime)){
       return offer('ward','与'+who.life.name+'交谈',j,j+300)
     }
     if(service&&record.trade!=null)return offer('ask','向市民问路　·　'+houseTrades[record.trade][0],j,j+300);
@@ -25572,13 +26506,202 @@ function firShelter(){
   tube([1.66,.964,.611],[1.418,1.588,.305],.049,aged,4,6);
   box(1.651,1.068,.503,.147,.244,.427,0x566067,7)
 }
+// The two wharves share joinery, but have different plans. Each stand uses
+// the same live meshes, hook surfaces, debris and repair path as the lumber yard.
+const quayTrade={wards:[],stage:0,done:false,signed:-800,journey:0};
+function apothecaryJar(x,y,z,k=0,r=.097){
+  const glass=[0x5f8783,0x94603b,0xcaba91,0x426058][k%4],y1=y+2.13*r,y2=y1+.54*r;
+  tube([x,y,z],[x,y1,z],r,glass,0,8,r*.961);
+  tube([x,y1,z],[x,y2,z],.966*r,glass,0,8,r*.453);
+  tube([x,y2,z],[x,y2+.496*r,z],.471*r,0x5c3d2d,4,7,.52*r);
+  tube([x,y+.55*r,z],[x,y+1.44*r,z],r*1.03,0xf6dfac,0,8,r);
+  box(x-r*1.032,y+r,z,.009,r*.43,r*.696,0x9e462c)
+}
+function quayPacket(x,y,z,k){
+  for(let j=0;j<3;j++){
+    box(x-.012*j,y+.066+j*.114,z,.417,.12,.534,j===1?0x9b7963:0xe2ceb0,8)
+  }
+  box(x-.008,y+.18,z,.451,.382,.083,k?0x7e3227:0x446867,8);
+  box(x-.007,y+.379,z,.067,.019,.548,0x9b7846,4)
+}
+function pierCrest(x,y,z,w,north=false){
+  const dark=north?0x90362b:0x315c46,light=north?0xb05b34:0x779344;
+  const at=(a,b)=>[x,y+w*b,z+w*a];
+  if(north){
+    // A sun above cupped hands.
+    tube([x+.024,y+w*.122,z],[x-.021,y+w*.122,z],w*.223,dark,8,10);
+    for(let k=0;k<5;k++){
+      const a=k*PI/4;
+      poly([at(.27*cos(a-.295),.12+.27*sin(a-.295)),at(.27*cos(a+.295),.12+.27*sin(a+.295)),at(.435*cos(a),.12+.435*sin(a))],dark)
+    }
+    for(let u of [-1,1]){
+      quad(at(0,-.38),at(0,-.224),at(u*.52,.012),at(u*.399,-.235),light,8)
+    }
+  }else{
+    beam(at(0,-.432),at(0,.239),w*.047,w*.069,dark,8);
+    for(let s of [-1,1])for(let j=0;j<2;j++){
+      const m=j*.256-.355;
+      quad(at(0,m+.074),at(.192*s,m+.287),at(.401*s,m+.323),at(.302*s,m+.107),j?dark:light,8)
+    }
+    quad(at(0,.134),at(-.124,.288),at(0,.531),at(.116,.304),dark,8)
+  }
+}
+function herbCord(x,y,z,sz){
+  tube([x,y,z],[x,y-.351*sz,z],.0151,0x937144,4,4);
+  for(let j=0;j<9;j++){
+    const a=j*2.398,p=[x,y-.178*sz,z],q=add(p,mul([.165*sin(a),-.311-.154*cos(7*a),.17*cos(a)],sz));
+    const m=mul(add(p,q),.5),t=mul([cos(a),.17,-sin(a)],sz*.079);
+    const c=[0x506043,0x95a14b,0x7c8139,0x9c9343][j%4];
+    quad(p,add(m,t),q,sub(m,t),c,14);
+    if(j%2===0)oval(q,.033*sz,.079*sz,.038*sz,j%4===0?0xb47c66:0xe1b871,0,5,3)
+  }
+}
+function quayHouse(hospice=false){
+  const post=0x70432e,iron=0x382e29,wood=0x985b36,gold=0xca984b,linen=0xedd7ad;
+  const ink=hospice?0x8d382b:0x395c53,s=hospice?3.749:2.247,roof=s+.411,eave=hospice?2.73:2.968;
+  const service=(x,y,z,w,h,d,c,k=4)=>{box(x,y,z,w,h,d,c,k);solid(x,y,z,w,h,d)};
+  // The riverside is open. The storage side is shaded by shutters or tent canvas.
+  for(const u of [-1,1]){
+    const z=u*s;
+    for(const side of [-1,1]){
+      const x=1.594*side;
+      service(x,eave*.5,z,.214,eave,.219,post);
+      box(x,.173,z,.33,.34,.346,0x987f68,5);
+      for(const v of [.44,eave-.27])box(x,v,z,.241,.096,.254,iron,7);
+      beam([x,eave-.72,z],[x,eave-.058,z-u*.778],.117,.157,wood);
+      beam([x,eave-.72,z],[x-side*.583,eave-.046,z],.109,.141,wood);
+      box(x,.728,z,.234,.164,.253,gold,7);
+    }
+    box(1.59*u,eave,0,.235,.228,2*roof,post,4);
+    box(.002,eave,z,4.371,.194,.208,wood,4);
+    if(!hospice){
+      for(let i=-4;i<=4;i++){
+        const w=.36,b=i*w,h=1.467-abs(b)*.761;
+        box(b,eave+h*.5,z,w+.006,h,.103,i%2?0xcdac7a:0xcca474,4)
+      }
+      beam([-1.948,eave-.056,z+.113*u],[0,eave+1.529,z+.113*u],.172,.169,post);
+      beam([1.948,eave-.057,z+.113*u],[0,eave+1.529,z+.113*u],.172,.169,post);
+      box(0,eave+.773,z+.108*u,.196,1.54,.131,post,4)
+    }
+    box(0,eave+(hospice?0.71:1.714),z,.139,hospice?1.49:.791,.147,wood,4);
+    if(hospice)tube([0,eave+1.362,z],[0,eave+1.779,z],.152,gold,7,6,.021);
+    const height=q=>eave+(hospice?1.28:1.694)-(hospice?1.53:1.908)*q-(hospice?.166*sin(q*PI):0);
+    const width=hospice?2.313:2.319;
+    for(let i=0;i<6;i++){
+      const x0=width*i/6*u,x1=width*(i+1)/6*u,y0=height(i/6),y1=height((i+1)/6);
+      solid((x0+x1)/2,(y0+y1)/2,0,width/6+.004,.244,roof*2);
+      quad([x0,y0-.023,-roof],[x1,y1-.024,-roof],[x1,y1-.024,roof],[x0,y0-.023,roof],hospice?0xc0a581:post,hospice?8:4);
+      const n=hospice?12:15,d=2*roof/n;
+      for(let j=0;j<n;j++){
+        const v=j*d-roof,t=v+d+.007,p=x1+(hospice?0:.039*u),h=y1+(hospice?.021:.056+.016*cos(j*19+i*4));
+        const color=hospice?(j%5===0||j===11?ink:j%2?linen:0xe4c599):[0x45575a,0x516161,0x4f6367,0x627070,0x4b5755][(i*7+j*11+(i*j)%3)%5];
+        quad([x0,y0+.021,v],[x0,y0+.021,t],[p,h,t],[p,h,v],color,hospice?8:4);
+        if(!hospice)quad([p,h,v],[p,h,t],[p,h-.081,t],[p,h-.081,v],0x323b39,4)
+      }
+    }
+    for(let v of [-1,1]){
+      beam([0,height(0)+.03,v*roof],[u*width,height(1)+.03,v*roof],.138,.143,hospice?linen:wood,hospice?8:4)
+    }
+    const x=u*width,y=height(1)+.012;
+    box(x,y,0,.138,.151,roof*2+.14,hospice?0x73452c:post,4);
+    const n=hospice?12:10;
+    for(let j=0;j<n;j++){
+      const v=2*roof*j/n-roof,t=v+2*roof/n,hh=y-(hospice?.24:.37);
+      const col=hospice?(j%5===0||j===11?ink:linen):ink;
+      quad([x,y,v],[x,y,t],[x+.059*u,hh,t-.006],[x+.059*u,hh,v+.007],col,8);
+      quad([x+.059*u,hh,v+.007],[x+.059*u,hh,t-.006],[x+.073*u,hh-.072,(v+t)*.5],[x+.061*u,hh-.027,v+.027],hospice?col:gold,8)
+    }
+  }
+  box(0,eave+(hospice?1.278:1.726),0,.256,.192,roof*2+.322,hospice?ink:post,4);
+  const chart=hospice?2.157:2.396;
+  // Hanging sign, lamp and the bench at the public entrance.
+  for(let side of [-1,1])tube([-2.511,chart+.241,side*.412],[-2.24,eave-.12,side*.412],.021,iron,7,5);
+  box(-2.533,chart,0,.101,.652,1.167,post,4);
+  box(-2.592,chart,0,.04,.561,1.063,linen,8);
+  pierCrest(-2.634,chart,0,.434,hospice);
+  for(let u of [-1,1]){
+    box(-2.628,chart,u*.373,.039,.039,.182,gold,7);
+    box(-2.629,chart+.052,u*.373,.039,.029,.107,gold,7)
+  }
+  firLamp(-1.943,1.986,s-.082,.724);
+  box(-1.815,2.323,s-.082,.674,.063,.06,iron,7);
+  service(-1.274,.447,0,.713,.897,2.766,wood);
+  box(-1.274,.949,0,.821,.116,2.891,0xb37a4d,4);
+  for(let j=-4;j<=4;j++)box(-1.647,.46,j*.304,.029,.79,.279,j%3?0x975531:0x844829,4);
+  for(let u of [-1,1])box(-1.69,.447+.345*u,0,.063,.112,2.896,post,4);
+  box(-1.739,.532,.104,.052,.73,.938,ink,8);
+  box(-1.773,.208,.104,.019,.051,.938,gold,7);
+  box(-1.774,.572,.104,.016,.428,.452,linen,8);pierCrest(-1.803,.572,.104,.356,hospice);
+  service(1.62,1.243,0,.102,2.485,s*2,hospice?0xc7ad86:0xdbbd92,hospice?8:4);
+  for(let j=-2;j<=2;j++)box(1.523,1.338,j*s*.486,.12,2.664,.126,post,4);
+  for(let t of [.282,1.395,2.414])box(1.526,t,0,.123,.113,s*2,wood,4);
+  if(!hospice){
+    for(let j=0;j<3;j++){
+      const y=.813+.548*j;
+      box(1.279,y,0,.634,.092,4.288,wood,4);
+      for(let k=-6;k<=6;k++)if((k+j)%4!==0)apothecaryJar(1.121,y+.048,k*.296,(j+k+7)%4,.081+.023*sin(k*45+j*56))
+    }
+    solid(1.263,1.036,0,.651,2.079,4.289);
+    for(let u of [-1,1]){
+      box(.39,2.58,u*1.798,2.381,.06,.084,iron,7);
+      for(let k=0;k<4;k++)herbCord(-.621+k*.49,2.578,u*1.797,1.135+.259*sin(k*3.1+u))
+    }
+    for(let k=0;k<3;k++)apothecaryJar(-1.319,1.01,-1.167+.255*k,k+1,.1+.028*sin(11*k));
+    quayPacket(-1.279,1.021,.969,false);
+    tube([-1.331,1.002,-.314],[-1.331,1.165,-.314],.109,0x947e57,5,9,.201);
+    tube([-1.334,1.077,-.311],[-1.216,1.372,-.351],.048,0x725642,5,7,.06);
+  }else{
+    for(let side of [-1,1]){
+      const z=3.038*side;
+      for(let t of [-1,1])for(let u of [-1,1])box(.137+t*1.067,.319,z+u*.39,.093,.654,.091,wood,4);
+      box(.137,.613,z,2.45,.137,.951,wood,4);
+      box(.134,.753,z,2.28,.158,.957,0xe0bc91,8);
+      box(.941,.869,z,.526,.141,.796,0xf6e2b6,8);
+      box(-.432,.856,z,.951,.116,.994,0x546f64,8);
+      box(-.421,.921,z,.137,.035,1.011,0xc1ab74,8);
+      solid(.135,.441,z,2.441,.883,.956)
+    }
+    service(1.191,.455,0,.766,.94,2.246,post);
+    for(let t of [-1,1]){
+      box(.8,.476,t*.487,.046,.721,.935,wood,4);
+      box(.751,.618,t*.208,.06,.057,.154,iron,7)
+    }
+    box(1.173,.951,0,.846,.089,2.355,wood,4);
+    for(let u of [-1,1])box(1.242,1.821,u*.863,.409,.047,.194,post,4);
+    box(1.372,1.818,0,.05,1.417,1.158,0xf2dfb7,8);pierCrest(1.313,1.814,0,.923,true);
+    apothecaryJar(-1.378,1.013,1.072,0,.124);
+    for(let i=0;i<3;i++)box(-1.369,1.041+i*.054,-1.014,.356,.061,.482,i===1?ink:linen,8);
+  }
+}
+function buildWharves(){
+  const before=seed;
+  for(const i of [1,3]){
+    const north=i===3,z=outports[i]-(north?4.63:4.42),x=-1.439;
+    const stall=goods(x,z,north?'infirmary':'botanic',1);
+    const ward={i,x,z,north,stall,front:[x-2.632,0,z],desk:[x-.397,0,z],shelf:[x+.512,0,z-.559]};
+    oilPosts.push([x-1.943,z+(north?3.749:2.247)-.082,1.986,stall]);
+    quayTrade.wards.push(ward);
+  }
+  seed=before
+}
 const firTypes={
+  botanic:{model:()=>quayHouse(false),name:'罗塞药栈'},
+  infirmary:{model:()=>quayHouse(true),name:'希娜救护所'},
   blazed:{model:firStandard,name:'灯标'},
   lumber:{model:firStack,name:'原木架'},
   loggia:{model:firShelter,name:'锯木棚'}
 };
 function cutFirProps(s,piece){
   const mast=s.cargo==='blazed',roof=s.cargo==='loggia';
+  if(s.cargo==='botanic'||s.cargo==='infirmary'){
+    const e=s.cargo==='botanic'?2.247:3.749;
+    for(const u of [-1,1]){
+      for(const v of [-1,1])piece('board','aidupright',[u*1.59,1.42,e*v],[.202,2.816,.208]);
+      piece('board','aiddesk',[-1.27,.65,u*.71],[.64,.801,1.379]);
+      for(let k=-2;k<=2;k++)piece('board','aidrafter',[1.03*u,3.422+.141*sin(k),k*.998],[1.869,.123,.925],k*.091*u)
+    }
+    return
+  }
   if(mast){
     for(let j=0;j<3;j++)piece('board','pinepost',[0,.689+j*1.346,0],[.232,1.322,.222]);
     piece('board','pinebeam',[0,3.675,0],[1.809,.123,.158]);return
@@ -25915,6 +27038,17 @@ function splinterStore(s,p,d,power,drop=false,reaction=null){
     }
     piece('hoop','hoop',[0,1.282,0],[1.032,.066,1.032])
   }else{
+    if(s.cargo==='canopy'){
+      const pos=(x,y,z)=>[cos(s.yaw)*x+sin(s.yaw)*z,y,cos(s.yaw)*z-sin(s.yaw)*x];
+      for(const sign of [-1,1]){
+        for(const v of [-1,1]){
+          piece('board','stallLeg',pos(1.93*sign,1.108,1.27*v),[.125,2.211,.139],s.yaw);
+          piece('board','stallCanopy',pos(.944*sign,2.713,.747*v),[1.864,.078,.936],s.yaw+.209*v)
+        }
+        piece('board','stallTop',pos(.881*sign,.978,.661),[1.73,.103,1.082],s.yaw)
+      }
+      return
+    }
     if(woods){cutFirProps(s,piece);return}
     const x=s.w*.49;
     for(const t of [-1,1]){
@@ -25926,7 +27060,8 @@ function splinterStore(s,p,d,power,drop=false,reaction=null){
   }
 }
 function clearStores(){
-  for(const s of [...storesLive,...stalls]){
+  for(const s of [...storesLive,...stalls,...streetShops]){
+    if(s.cargo==='canopy'){s.stock=1;s.warned=null;s.customer=null}
     if(s.cargo&&(s.mesh.detached||!s.hp)){setStand(s,true);s.hp=72;structureVersion++;shadowChanged=true}
     const m=s.mesh;
     if(m.variant){releaseMesh(m.variant);m.variant=m.roomVerts=null}
@@ -25936,7 +27071,7 @@ function clearStores(){
 function cargoHit(s,p,d,power,f){
   const iron=f?.mat==='iron',blade=power==='blade',post=s.cargo==='cart';
   if(iron&&blade){notch(f);tell(s.title+'铁件　·　刀刃弹开',.664);return true}
-  const amount=(blade?27:power==='punch'?77:power==='shell'?172:139)*delivered(f)*(iron?.594:1)*(post?.577:s.cargo==='cask'?.864:1);
+  const amount=(blade?27:power==='punch'?77:power==='shell'?172:139)*delivered(f)*(iron?.594:1)*((s.cargo==='botanic'||s.cargo==='infirmary')?.386:post?.577:s.cargo==='cask'?.864:1);
   s.hp=max(0,s.hp-amount);
   if(s.hp){
     scoreGoods(s,p,d,power);if(f)notch(f,s.hp>37?1:2);
@@ -26094,7 +27229,7 @@ function buildTown(){
   }
   finish('Leaves');buildDistrict();buildQuarters()
 }
-async function buildCountry(){buildRings();await openWard(3,'绘制王都与水路');await buildLandscape();buildStream();hedgerows();buildTimberYard()}
+async function buildCountry(){buildRings();await openWard(3,'绘制王都与水路');await buildLandscape();buildStream();hedgerows();buildTimberYard();buildWharves()}
 
 </script>
 <script>
@@ -30190,7 +31325,7 @@ function impact({o,d,dist,normal,mesh,hit,rad,enemy,section,person,head,layer,st
   if(!normal&&!hit){if(shell||notice<=0)tell(shell?'未命中　·　超出射程':'挥空',.39);return}
   let p=add(o,mul(d,dist));
   if(normal){
-    if(!battle&&!incursion&&(mesh?.house||mesh?.lift||section||mesh?.stall||mesh?.mount!=null))reportHarm(shell?'shell':'damage',p,null,mesh?.house);
+    if(!battle&&!incursion&&(mesh?.house||mesh?.lift||section||mesh?.stall||mesh?.mount!=null))reportHarm(shell?'shell':'damage',p,null,mesh?.house,mesh?.stall);
     if(hitWorks(response))return;
     if(mesh?.stall&&breakStand(mesh.stall,p,d,shell?'shell':'blade',response))return;
     if((mesh?.fragment||mesh?.part)&&dislodge(mesh,p,d,shell?'shell':'blade'))return;
@@ -30408,8 +31543,13 @@ function shoot(){
   if(bladeWind<=0)bladeContact(true);
   tone(1431,.293,.229,0,true);tone(319,.054,.109,.016,false,103)
 }
+// During the read phase the previous end pose is still the current
+// physical pose. Reuse it before AI/IK integration, never for the new
+// end pose, a changed rig, ragdoll, grab, or collision revision.
+let beforeIntegration=-1;
 function simulate(dt){
   if(dead())return;
+  beforeIntegration=battle&&!incursion?gameTime:-1;
   gameTime+=dt;
   fugitiveClock(dt)
   ringClock(dt);
@@ -30434,7 +31574,9 @@ function simulate(dt){
   }
   beatBeacon(dt);dartStep(dt);
   valveStep(dt);stepTown(dt);
-  if(!raids.grip&&!boat.aboard&&!mounted)movePlayer(dt,key);fightStep(dt);
+  if(!raids.grip&&!boat.aboard&&!mounted)movePlayer(dt,key);
+  beforeIntegration=-1;
+  fightStep(dt);
   // Pull from the previous tick's final contact. Advance each local point
   // only once, after the torso, elbow and ankle have reached their new pose.
   if(battle)for(let i=0;i<2;i++){
@@ -31256,14 +32398,24 @@ function dockAtFace(hooks,p,v,dt,feed){
     w=add(w,mul(h.vGoal||h.speed||O,1/hooks.length))
   }
   const delta=sub(a,p),l=hypot(...delta);
-  const rate=min(hooks[0].arc?9.81:13.1,sqrt(154/max(.01,l)),32/max(.01,l));
+  // Match the target's translation without copying every short head twitch.
+  const arc=hooks[0].arc;
+  const coast=arc?ease01((arc.step-.52)/.39):0;
+  const rate=arc?min(mix(8.21,4.81,coast),sqrt(115/max(.01,l)),29/max(.01,l)):
+    min(13.1,sqrt(154/max(.01,l)),32/max(.01,l));
   // A roof trim or buttress may meet a boot before the torso reaches
   // the rest point. Stop the reel on firm contact instead of idling it.
   if(l<1.74&&!hooks[0].enemy&&!feed&&hypot(...v)<.432&&abs(delta[1])<.51){
     for(const h of hooks)h.park=h.rest=true
   }
+  if(coast>0){
+    const charge=hooks[0].enemy.velocity||O;
+    const dv=sub(w,charge),dw=hypot(...dv);
+    w=add(charge,mul(dv,mix(1,min(1,5.74/max(.01,dw)),coast)))
+  }
   const desired=add(mul(delta,rate),w),drive=sub(desired,v);
-  const gain=min(1-exp(-dt*21),dt*144/max(.01,hypot(...drive)));
+  const limit=arc?98+8*ease01((l-5)/6):144;
+  const gain=min(1-exp(-dt*(arc?17.33:21)),dt*limit/max(.01,hypot(...drive)));
   for(let j=0;j<3;j++)v[j]+=drive[j]*gain;
   for(const h of hooks){
     const near=hooks[0].arc?hooks[0].arc.step>.824&&l<.596&&hypot(...sub(v,w))<3.78:l<.488||l<1.691&&hypot(...sub(v,w))<2.76;
@@ -31408,22 +32560,61 @@ function primeWinch(hooks,v,dt,payout,manual,fast,sail,m){
   }
   return cables
 }
+// Project steering in the shared cable plane. The old sequential projection
+// depended on which hip was considered first. Blend toward the common tangent
+// as the two lines diverge, without a singularity on parallel double hooks.
 function steerInPlane(wish,cables){
-  let d=wish;
-  for(const c of cables){
-    if(c.taut){
-      const f=dot(c.u,d);
-      d=sub(d,mul(c.u,f))
+  const a=cables[0],b=cables[1],u=a?.taut?a.u:b?.taut?b.u:null;
+  if(!u)return wish;
+  if(!a.taut||!b?.taut)return sub(wish,mul(u,dot(u,wish)));
+  const v=dot(u,b.u)<0?mul(b.u,-1):b.u;
+  const mean=add(u,v),side=sub(u,v),span=dot(side,side);
+  const projected=sub(wish,mul(mean,dot(mean,wish)/dot(mean,mean)));
+  // A wide pair also allows some weight transfer onto the outside cable.
+  return sub(projected,mul(side,dot(side,wish)*.78/(.14+span)))
+}
+// Solve the 2 x 2 bounded unilateral cable problem once. The former
+// sequential passes biased whichever spool happened to be visited first,
+// especially on a narrow pair and when one line reached its force limit.
+// Diagonal compliance splits nearly parallel equal loads without pinning
+// the player's tangent. On the floor the vertical axis belongs to support.
+function drumPull(a,b,v,feet){
+  const u=a.u,s=b?.u;
+  const A=feet?max(.029,1-u[1]*u[1]):1;
+  const l=a.target-dot(sub(v,a.base),u);
+  let x=clamp(l/A,0,a.cap),y=0;
+  if(b){
+    const B=feet?max(.029,1-s[1]*s[1]):1;
+    const C=u[0]*s[0]+u[2]*s[2]+(feet?0:u[1]*s[1]),r=b.target-dot(sub(v,b.base),s);
+    const softness=(A*B-C*C)<.001?.00009:.000001,L=A+softness,R=B+softness,det=L*R-C*C;
+    x=(l*R-C*r)/det;y=(r*L-C*l)/det;
+    if(x<0||y<0||x>a.cap||y>b.cap){
+      // At least one bound is active. Minimise the remaining coordinate
+      // on the four faces, including both caps and a completely slack line.
+      let best=Infinity;
+      for(let i=0;i<4;i++){
+        const first=i<2,bound=(i&1)?(first?a.cap:b.cap):0;
+        const X=first?bound:clamp((l-C*bound)/L,0,a.cap);
+        const Y=first?clamp((r-C*bound)/R,0,b.cap):bound;
+        const energy=X*(.5*L*X-l)+Y*(.5*R*Y-r)+C*X*Y;
+        if(energy<best){best=energy;x=X;y=Y}
+      }
     }
+    b.push=y
   }
-  return d
+  a.push=x;
+  for(let j=0;j<3;j++)if(!feet||j!==1)v[j]+=u[j]*x+(b?s[j]*y:0)
 }
 function constrainLines(cables,v,dt,m,lock,payout,onFoot=false){
+  if(!cables.length)return;
+  const speed0=v[0]*v[0]+v[2]*v[2]+(onFoot?0:v[1]*v[1]);
+  let passive=true;const drift=[0,0,0];
   // Complementarity constraint step. Only the separating component of
   // relative velocity can be cancelled. No push through a slack cable.
   for(const c of cables){
     const {h,u,near,slack,base,raw,rate}=c;
     const rv=sub(v,base),rad=dot(rv,u),side=sub(rv,mul(u,rad)),speed=hypot(...side);
+    if(rate>.0001||near>.003||dot(base,base)>.00001)passive=false;
     const bend=min(4.8,.5*dt*speed*speed/max(.8,raw));
     const target=near<0?near/dt:rate>0&&slack<.035?
       min(near/dt,rate+max(0,-slack)*15):near*min(1/dt,20.8);
@@ -31433,30 +32624,28 @@ function constrainLines(cables,v,dt,m,lock,payout,onFoot=false){
     // Single-line Z damps the swing with a brake, never fixes a space point.
     if(lock&&!payout&&!onFoot&&speed>.01){
       const resistance=min(dt*28.6/speed,1-exp(-dt*2.84))/cables.length;
-      for(let j=0;j<3;j++)v[j]-=side[j]*resistance
+      for(let j=0;j<3;j++)drift[j]-=side[j]*resistance
     }
     // Contracting close to the bottom of the arc does work along the
     // tangent only if the drum is actually winding a loaded line.
+    // Centripetal load redirects existing momentum. Only the powered reel pumps the arc.
     if(rate>.02&&slack<.025&&speed>1&&speed<40){
       const low=ease01((u[1]-.623)/.36);
       const flow=low*clamp((speed-2.51)/7.67)*ease01((40-speed)/7.3);
       const pump=min(10.8,rate*speed/max(5,raw)*.78)*flow/cables.length;
-      for(let j=0;j<3;j++)v[j]+=dt*pump*side[j]/speed;
+      for(let j=0;j<3;j++)drift[j]+=dt*pump*side[j]/speed;
       m.pump=max(m.pump,flow*clamp(pump/6))
     }
   }
-  for(let pass=0;pass<(cables.length===1?1:4);pass++){
-    for(const c of cables){
-      const {u,base,target,cap}=c;
-      const rv=(v[0]-base[0])*u[0]+(v[1]-base[1])*u[1]+(v[2]-base[2])*u[2];
-      // A grounded reaction acts in the horizontal plane. Resolving the
-      // 3D impulse here used to turn walking sideways into free aerial
-      // thrust, repeatedly losing contact even on perfectly flat paving.
-      const normalMass=onFoot?max(.029,1-u[1]*u[1]):1;
-      const push=clamp(c.push+(target-rv)/normalMass,0,cap),d=push-c.push;
-      v[0]+=u[0]*d;v[2]+=u[2]*d;
-      if(!onFoot)v[1]+=u[1]*d;
-      c.push=push
+  for(let j=0;j<3;j++)if(!onFoot||j!==1)v[j]+=drift[j];
+  drumPull(cables[0],cables[1],v,onFoot);
+  if(passive){
+    const end=v[0]*v[0]+v[2]*v[2]+(onFoot?0:v[1]*v[1]);
+    // Bend only redirects passive speed. A moving anchor or a winding
+    // drum may legitimately do positive work; those were excluded above.
+    if(end>speed0+.0000001){
+      const gain=sqrt(speed0/end);
+      v[0]*=gain;v[2]*=gain;if(!onFoot)v[1]*=gain
     }
   }
   for(const c of cables){
@@ -31501,6 +32690,26 @@ function trimRush(lines,m,v,dt){
   v[1]+=dt*jet;m.trimLoad=jet/47.23;
   flight.plume=mix(flight.plume,max(flight.plume,.71*m.trimLoad),1-exp(-dt*24));
   return .49+1.475*m.trimLoad
+}
+// Optional landing assist. It uses last step's actual support, so a sudden
+// ridge can still catch a pilot. Deliver a vertical pulse, never clamp speed,
+// release a line or give altitude for free. Manual commands take precedence.
+function catchFall(v,m,dt,allowed){
+  const down=-v[1],room=m.clearance;
+  const trigger=(down*down-120)/30+down*.246+1.14;
+  const can=allowed&&helm.pad&&down>8.5&&room>=0&&room<86.3;
+  const rising=can&&((m.bracing&&room<trigger+6.4)||(down>10.6&&room<=trigger&&down*down+room*42>289));
+  m.bracing=!!rising;
+  m.padForce=rising?mix(m.padForce||0,1,1-exp(-dt*21)):0;
+  return !!rising
+}
+function cushionPulse(v,m,dt){
+  const remaining=max(.716,m.clearance-.68),down=-v[1];
+  const accel=clamp(22+(down*down-135)/(2*remaining),0,44);
+  const spend=(.238+accel*.093)*m.padForce;
+  const share=clamp(flight.gas/max(.00001,spend*dt));
+  v[1]+=min(max(0,down-8.5),dt*accel*m.padForce*share);
+  return spend*share
 }
 function counterJet(v,m,dt,command,powered){
   const forward=hypot(v[0],v[2]),fall=max(0,-v[1]);
@@ -31762,12 +32971,10 @@ function roofAt(b,p){
   return b.base-loss+height
 }
 function onFootprint(p,b,padding=.33){
+  let dx=p[0]-clamp(p[0],b.lo[0],b.hi[0]),dz=p[2]-clamp(p[2],b.lo[2],b.hi[2]);
+  if(dx*dx+dz*dz>=padding*padding-1e-8)return false;
   if(b.frontPart&&b.house?.frame&&ryeVoid(b,p,padding))return false
   if(b.house?.frame&&(b.smallBay||b.ryeDormer||b.axis!=null||b.name==='Dwelling / ceiling')&&roofVoid(b,p,padding))return false;
-  let dx=p[0]-clamp(p[0],b.lo[0],b.hi[0]),dz=p[2]-clamp(p[2],b.lo[2],b.hi[2]);
-  // A mathematically tangent movement must not count as penetrating the
-  // next bridge slab because of a sub-micrometre rounding difference.
-  if(dx*dx+dz*dz>=padding*padding-1e-8)return false;
   return !b.fragment||rockColumn(b,p,padding).solid
 }
 function ringShape(p,wall,radius=.33){
@@ -32017,6 +33224,54 @@ function calderaSkin(p,v,g,dt){
     const q=wardShape(end);return q&&abs(q.gap)<7.41
   }
 }
+// Landing is measured at the support actually touched (including a stair,
+// slab, rubble or wall top), before the vertical solver zeroes velocity.
+// The warning is predictive only, and has no effect on the physics.
+function readFall(m,old,y,low,vy,was,on,p){
+  if(was||m.apex==null)m.apex=old;
+  m.apex=max(m.apex,old,y);
+  const fall=max(0,-vy),height=max(0,m.apex-low),remaining=max(0,y-low);
+  m.hazard='';m.clearance=remaining;
+  if(!on){
+    if(m.bracing){m.hazard='auto';return}
+    if(vy>=-7.6||height<4||flight.holdWeight>.27||fall*fall+43*remaining<289)return;
+    const hooked=flight.hooks.some(h=>h&&!h.landed&&gameTime>=h.engage);
+    const braking=!hooked&&held.has('KeyC')&&flight.gas>0&&!manifold.time&&!footPatrol();
+    m.hazard=braking?'brake':course.index>=0?'lesson':footPatrol()?'step':!flight.gas||manifold.time?'empty':hooked?'line':helm.pad&&!held.has('Space')?'armed':'drop';
+    return
+  }
+  m.apex=low;
+  if(was||fall<4.15)return;
+  const water=low<canal.water&&inWater(p);
+  // Ignore seam snap-down, ordinary jumps and a hard horizontal skid.
+  const raw=height<.47?0:max(0,round((fall*fall-289)*.093*(water?.47:1)));
+  const practice=course.index>=0&&!battle;
+  const safe=practice||relief?.victory||tide?.clear||vigil?.clear||dead();
+  const cost=safe?0:min(raw,max(0,hp-(battle?0:1)));
+  flight.lastTouch={at:gameTime,speed:fall,height,water,cost,raw,practice};
+  if(!raw||safe&&!practice)return;
+  if(cost>0){
+    hp-=cost;hitFrom=null;attackFlash=max(attackFlash,min(.53,.143+cost*.0051));
+    shock=max(shock,min(.37,.054+cost*.004));
+    const recovery=.08+.285*clamp(cost/76);
+    wait=max(wait,recovery);swingOpen=0;firing=false;zooming=false;
+    tone(water?206:97,.24+.31*clamp(cost/71),.249,0,false,48);
+    if(!hp){
+      dropLines();
+      if(vigil?.pine&&!vigil.end)pineFinish(vigil,false,'高处坠落　·　救援中断');
+      updateHud()
+    }
+  }
+  const hurt=practice?'训练保护　·　实战会摔伤':!hp?'高处坠落　·　T 重试':hp===1&&!battle?'重摔　·　到绿箱按 X 治疗':(water?'入水缓冲':'摔伤')+'  −'+cost;
+  toast(hurt+(hp>1?'　·　↓ '+round(fall)+' m/s':''),practice||hp<=1?2.17:1.46)
+}
+function fallReadout(){
+  const code=flight.motion?.hazard,tag=$('fallCue');
+  const label=code&&!dead()&&!boat.aboard&&!mounted&&!raids.grip?code:'';
+  if(tag.dataset.state===label)return;
+  tag.dataset.state=label;
+  tag.textContent=label?({armed:'正在接近落点 · 缓冲待命',auto:'垂直缓冲 · 消耗瓦斯',brake:'反推制动中',line:'下坠过快 · 收索或解钩刹车',lesson:'试着减速 · 训练免伤',step:'当心重摔',empty:'供气不足 · 尽快挂高点',drop:'下坠过快 · 按住 C 制动'})[label]:''
+}
 function vertical(p,dt){
   const v=flight.v,old=p[1];let low=groundLevel(p),high=Infinity;
   p[1]+=v[1]*dt;
@@ -32037,6 +33292,7 @@ function vertical(p,dt){
   // enters free fall, and a jump or a hook always overrides this assist.
   flight.ground=v[1]<=0&&(p[1]<=low+.001||(landed&&old-low<.28));
   const landing=flight.motion;
+  if(landing)readFall(landing,old,p[1],low,v[1],landed,flight.ground,p);
   if(landing&&!landed&&flight.ground){landing.skid=ease01((hypot(v[0],v[2])-8.71)/16.12);landing.touch=gameTime}
   if(landing){
     const drop=max(0,p[1]-low);
@@ -32058,6 +33314,7 @@ function vertical(p,dt){
     if(passed>.748)landing.loadAt=0;
   }
   if(flight.ground){
+    if(!landed&&v[1]<-13.73)heardFlight(p,12.6,'落地声');
     if(!landed&&v[1]<-4.15&&low<canal.water&&inWater(p)){
       waterStep(p,.29,clamp(-v[1]/10,.55,1.237));flight.cushion=clamp(-v[1]/21)
     }else if(!landed&&v[1]<-7){tone(264,.55,.26,0,true);flight.cushion=clamp(-v[1]/18)}
@@ -32081,6 +33338,7 @@ function freeHook(i){
 function dropLines(){freeHook(0);freeHook(1)}
 function clearMotion(){
   if(pennon.w)hushMantle();
+  flight.lastTouch=null;
   flight.rubbleHold=0;flight.clamberUntil=0;flight.hitRock=flight.covered=false;
   clearLook()
   flight.steps=flight.motion=null;
@@ -32136,6 +33394,15 @@ function neighbouringBite(h,o,f,r,i,initial){
       lower??={ray,contact}
     }
   }
+  if(high&&lower){
+    for(const sign of [side,-side])for(const dy of [.19,-.31]){
+      const ray=unit(add(add(path,mul(r,sign*.237*width)),mul(height,dy)));
+      if(dot(ray,f)<.9813)continue;
+      const contact=lineHit(o,ray,152);
+      if(contact.enemy===h.enemy&&(contact.node===1||contact.node===2)&&abs(contact.dist-len)<1.742*h.enemy.s&&
+         hypot(...sub(add(o,mul(ray,contact.dist)),h.p))>.078)return {ray,contact}
+    }
+  }
   return lower
 }
 // Paired training approach: W controls the capstan. The two original
@@ -32164,22 +33431,40 @@ function placeArc(h){
   const angle=z<0&&across<0?PI:clamp(atan2(across,z),0,PI);
   const t=min(PI,angle+.874);
   const high=sin(t),height=c[1]-1.604+(max(.891,1.09*s+.23))*high-(h.pay||0);
-  const x=sin(t)*max(1.752,1.96*s+.721),b=cos(t)*(cos(t)<0?max(1.421,1.138+.402*s):2.26*s+1.488);
+  const x=sin(t)*max(1.752,1.96*s+.721),b=cos(t)*(cos(t)<0?max(1.421,1.396+0.422*s):2.26*s+1.488);
   const q=add(c,add(mul(dir,b),mul(right,x)));
   a.step=angle/PI;q[1]=max(.039,height);return q
 }
 // Route visually around the shoulder. Endpoints are the two live triangles
 // even when the harness is on the far side of the ribs.
+// Slide the rendered cable around an elliptic collar. Keep distinct tracks
+// on the near shoulder. Both tangents and the end of the coupler are computed
+// from this frame's hip/camera and the bone-local anchor, not a rigid elbow.
 function spanAtShoulder(h,a){
-  const g=h.enemy,s=g.s,{front,body}=poseGiant(g),n=body[0].p,base=body[1].p,
+  const g=h.enemy,s=g.s,{front,body}=poseGiant(g),n=body[0].p,
     dir=unit([front[0],0,front[2]]),ax=mul(cross(dir,Y),h.arc.side);
-  const l=dot(sub(a,n),dir)/s,u=dot(sub(h.p,n),dir)/s;
-  if(u<.31||l>1.22)return null;
-  const along=(x,y,z)=>add(n,add(mul(ax,x*s),add([0,y*s,0],mul(dir,z*s))));
-  const points=[along(1.098,.128,.261)];
-  if(l<.46)points.unshift(along(.973,.083,-.21));
-  if(u>.87)points.push(along(1.046,-.121,.947));
-  return points
+  const A=mul(sub(a,n),1/s),B=mul(sub(h.p,n),1/s);
+  const l=dot(A,dir),u=dot(B,dir);
+  if(u<.285||l>u+.082||h.arc.step<.18)return null;
+  const cx=.456,side=h.port?1:-1;
+  const r=1.037+.044*side,hz=clamp(u-cx,.324,.641);
+  const x0=dot(A,ax)/r,z0=(l-cx)/hz,x1=dot(B,ax)/r,z1=(u-cx)/hz;
+  const p0=atan2(z0,x0),p1=atan2(z1,x1);
+  if(p0>=p1||p0>.85)return null;
+  const begin=max(-PI*.81,p0+Math.acos(1/max(1,hypot(x0,z0))));
+  const end=min(PI*.859,p1-Math.acos(1/max(1,hypot(x1,z1))));
+  const sweep=end-begin;
+  if(sweep<.018)return null;
+  const count=clamp(Math.ceil(sweep/.297),1,10),step=sweep/count;
+  const inv=1/cos(.5*step),route=[];
+  for(let j=0;j<count;j++){
+    const v=begin+(j+.5)*step,x=cos(v)*inv*r,z=sin(v)*inv*hz+cx;
+    const back=clamp(1-(v+.412)/1.971);
+    const height=.128+.052*side+.037*cos(v)+back*clamp(A[1]*.19,-.108,.17)+
+      (1-back)*clamp(B[1]*.342,-.158,.119);
+    route.push(add(n,add(mul(ax,s*x),add([0,height*s,0],mul(dir,s*z)))))
+  }
+  return route
 }
 function lookOverShoulder(dt){
   if(!zooming||!helm.easy||!battle||mounted||incursion||dead()||gameTime-helm.mouseAt<.26||held.has('ArrowRight')||held.has('ArrowLeft')||held.has('ArrowUp')||held.has('ArrowDown'))return;
@@ -32248,6 +33533,22 @@ function shoulderSight(o,f,first,pairing=helm.taking){
         const u=unit(sub(point,o));if(dot(u,f)<.981)continue;
         const trial=lineHit(o,u,152);
         if(trial.enemy===g&&trial.node===1&&trial.dist>1.094){contact=trial;best.ray=u;break}
+      }
+    }
+    // When the leading forearm intercepts the paired sight ray, try
+    // nearby *visible* shoulder/chest surfaces of that same giant. The
+    // centre must already have selected it; neither walls nor another
+    // body can be skipped. Direct Q/E and precision mode are unchanged.
+    const g=best.g;
+    if(pairing&&first.enemy===g&&!(contact.enemy===g&&(contact.node===1||contact.node===2))){
+      const pose=poseGiant(g),n=pose.body[0].p,right=unit(cross(f,Y));
+      for(const [dx,dy] of [[0,.59],[-.53,.398],[.53,.398],[0,.919],[-.81,-.167],[.81,-.167],[0,-.414]]){
+        const p=add(add(n,mul(right,dx*g.s)),[0,dy*g.s,0]),ray=unit(sub(p,o));
+        if(dot(ray,f)<.985)continue;
+        const sample=lineHit(o,ray,152);
+        if(sample.enemy===g&&(sample.node===1||sample.node===2)&&sample.dist>1.092){
+          contact=sample;best.ray=ray;break
+        }
       }
     }
     if(contact.enemy===best.g&&(contact.node===1||contact.node===2))return {ray:best.ray,contact}
@@ -32550,6 +33851,8 @@ function movePlayer(dt,key){
   const powered=!footPatrol()&&flight.gas>0&&!manifold.time;
   if(!key('Space'))flight.mantled=false;
   const fast=key('ShiftLeft')||key('ShiftRight'),brakeJet=!footPatrol()&&key('KeyC')&&!n&&!flight.ground&&hud,jet=!brakeJet&&key('Space')&&!flight.mantled&&hud&&powered&&(!flight.ground||n);
+  const cushion=catchFall(v,m,dt,powered&&hud&&!n&&!brakeJet&&!jet&&!flight.ground&&flight.burst<=0&&course.index<0&&!dead());
+
   // Give the winch time to build height. Ease off its torque progressively
   // as the swing takes the weight. The two cables keep independent lengths.
   const payout=n&&key('KeyC'),stick=dot(r,wish);
@@ -32565,9 +33868,10 @@ function movePlayer(dt,key){
   const lateral=abs(stick)>.01?stick:0;
   m.side=mix(m.side,lateral,1-exp(-dt*14.25));
   const slip=n?m.side-lateral:0;
-  const puff=jet||flight.burst>0||brakeJet&&powered&&hypot(...v)>1.3;
+  const puff=cushion||jet||flight.burst>0||brakeJet&&powered&&hypot(...v)>1.3;
   if(puff&&flight.plume<.1)tone(1210,.34,.32,0,true);
-  flight.plume=mix(flight.plume,puff?(brakeJet?.64:1):0,1-exp(-15*dt));
+  if(puff&&warrant.level&&gameTime>=(m.lastHiss||0)){m.lastHiss=gameTime+.32;heardFlight(p,13.3,'喷气声')}
+  flight.plume=mix(flight.plume,puff?(cushion?.53:brakeJet?.64:1):0,1-exp(-15*dt));
   let pull=O,tangent=slip?add(wish,mul(r,slip)):wish,assist=null,descent=null,driving=0;
   const pair=clutchPair(hooks);
   const lockedSpan=n&&hooks.every(h=>h.pinned)&&!turnAway&&!manual;
@@ -32678,30 +33982,38 @@ function movePlayer(dt,key){
     const walking=wish[0]!==0||wish[2]!==0;
     const landed=gameTime-m.touch;
     const glide=m.skid?m.skid*(1-ease01((landed-.031)/.274)):0;
-    if(walking&&flight.heading!=null){
-      // Apply the bounded change of heading to stance velocity once per substep.
-      const angle=clamp(yawDiff(player.yaw,flight.heading),-12.8*dt,12.8*dt)*(1-glide),x=v[0],z=v[2];
-      v[0]=x*cos(angle)-z*sin(angle);v[2]=x*sin(angle)+z*cos(angle)
-    }
+    // Camera yaw steers the target, never the velocity. Push against the
+    // street over several frames instead of rotating a sprint in place.
     flight.heading=walking?player.yaw:null;
-    const slow=key('KeyC'),stopping=!walking||dot(v,wish)<0;
-    const rate=mix(stopping?26:15.7,slow?16.8:6.67,glide);
+    const slow=key('KeyC'),across=dot(v,wish),stopping=!walking||across<0;
+    const pace=hypot(v[0],v[2]),rate=mix(stopping?23.5:16.4,slow?14:6.46,glide);
     const dx=wish[0]*s-v[0],dz=wish[2]*s-v[2];
-    const accel=glide>.033?(slow?172:112):stopping?72.2:walking&&fast?48.6:53.9;
+    const drive=stopping?54.5:fast?43.8:46.4;
+    const pushOff=walking&&pace<2?.67+.33*ease01(pace*.5):1;
+    const accel=mix(drive*pushOff,slow?76:39.4,glide);
     const gain=min(1-exp(-dt*rate),dt*accel/max(.01,hypot(dx,dz)));
     v[0]+=gain*dx;v[2]+=gain*dz
   }else{
     flight.heading=null;
-    const drag=(n?.03:.078+.309*(1-ease01(m.drift))*(1-clamp((hypot(...v)-7)/15)))+.00471*hypot(...v);
-    const beforeAir=hypot(v[0],v[2]);
-    const thrust=taut?(powered?36.8:13.5):n?14.23:brakeJet?0:17.4;
-    for(let j of [0,2])v[j]=(v[j]+dt*tangent[j]*thrust)*exp(-dt*drag);
-    v[1]=v[1]*exp(-dt*.00325*hypot(...v))+dt*tangent[1]*thrust;
-    // Do not accidentally accelerate off the lip of a stair tread.
-    if(!n&&!jet&&!flight.burst&&m.drift<.02&&v[1]<.01&&flight.flyingTime<.457){
-      const limit=max(beforeAir,key('KeyC')?1.86:zooming?3.6:fast?10.4:5.65);
-      const factor=limit/max(limit,hypot(v[0],v[2]));v[0]*=factor;v[2]*=factor
+    // A loose line cannot provide traction. Short jumps still allow a
+    // landing correction, but sustained W no longer acts as a free jet.
+    const airSpeed=hypot(...v),flat=hypot(v[0],v[2]);
+    const poweredTurn=jet&&powered&&!brakeJet;
+    const trimOnly=!taut&&!poweredTurn&&!clutch&&!floating&&!passing;
+    const drag=(taut?.031:.076+.255*(1-ease01(m.drift))*(1-clamp((airSpeed-7)/15)))+.00438*airSpeed;
+    const load=taut?clamp(.78+.22*m.swing):0;
+    const thrust=brakeJet?0:taut?(powered?36.8*load:12.5):poweredTurn?
+      18.6*(.51+.49*m.nozzle):trimOnly?10.6+3.5*ease01((flat-5)/16):0;
+    let x=v[0]+dt*tangent[0]*thrust,z=v[2]+dt*tangent[2]*thrust;
+    if(trimOnly){
+      const jumpCap=key('KeyC')?1.86:zooming?3.6:fast?9.4:5.65;
+      // Above walking pace redirect existing momentum, never add to it.
+      const limit=max(flat,flight.flyingTime<.43?jumpCap:3.72);
+      const scale=limit/max(limit,hypot(x,z));x*=scale;z*=scale
     }
+    const damping=exp(-dt*drag);
+    v[0]=x*damping;v[2]=z*damping;
+    v[1]=v[1]*exp(-dt*.00325*airSpeed)+dt*tangent[1]*thrust;
   }
   if(!clutch&&!floating){
     if(!flight.ground||manual||!n||jet||flight.burst>0||strideFeet&&!onFoot)v[1]-=dt*22;
@@ -32723,7 +34035,7 @@ function movePlayer(dt,key){
   }else m.glide*=exp(-dt*18);
   m.trimLoad=0;
   const trim=piloting&&!assist&&!flight.ground?trimLesson(lead,p,v,m,dt,taut):0;
-  const spent=trim+counterJet(v,m,dt,brakeJet,powered)+(active&&battle&&manual&&fast&&powered&&!jet&&!payout&&!sideways&&!key('KeyS')?
+  const spent=trim+(cushion?cushionPulse(v,m,dt):0)+counterJet(v,m,dt,brakeJet,powered)+(active&&battle&&manual&&fast&&powered&&!jet&&!payout&&!sideways&&!key('KeyS')?
     trimRush(hooks,m,v,dt):0);
   if(powered&&(gasPerSec||spent))drawGas(dt*(gasPerSec+spent+(!strideFeet&&taut&&abs(stick)>.08&&!payout?.219:0)));
   else if(powered&&!strideFeet&&taut&&abs(stick)>.08&&!payout)drawGas(dt*.219);
@@ -32903,7 +34215,8 @@ function movePlayer(dt,key){
     const axis=townRoll.axis,back=max(0,3.43-dot(v,axis));
     for(const j of [0,2])v[j]+=back*axis[j]
   }
-  v[1]=clamp(v[1],-38,n?32:jet?max(23,v[1]-dt*52):32);
+  // Let upward momentum bleed out through gravity after a boosted release.
+  v[1]=clamp(v[1],-38,32);
   const horizontal=hypot(v[0],v[2]);
   let s=min(1,max(fast?44:39,horizontal-dt*42)/max(.01,horizontal));
   for(let j of [0,2]){
@@ -33045,6 +34358,7 @@ function drawLines(eye,f,r,u){
     const a=follow.active?hipPort(i):add(add(eye,mul(f,.604)),add(mul(r,sign*.604*factor*width),mul(u,-.604*factor*.966)));
     const delta=h||reel?sub((h||rewind).p,a):add(f,mul(u,.11)),y=unit(delta);
     let x=unit(cross(abs(y[1])>.94?X:Y,y)),z=cross(x,y);
+    let outlet=y;
     if(h||reel){
       const t=h?clamp((gameTime-h.born)/(h.engage-h.born)):reel,len=hypot(...delta)*t;
       const end=add(a,mul(y,len));
@@ -33056,6 +34370,7 @@ function drawLines(eye,f,r,u){
       const ripple=clamp((len-2.1)/22)*(.12*flex+.037*slack);
       let prev=a;
       const bends=h&&t>.999&&lineBend(h,a);
+      if(bends)outlet=unit(sub(bends[0],a));
       const segments=bends?bends.length+1:ripple>.018?8:slack>.052?5:1;
       for(let j=1;j<=segments;j++){
         const t=j/segments,arc=4*t*(1-t);
@@ -33068,7 +34383,7 @@ function drawLines(eye,f,r,u){
         if(hypot(...axis)>.2)instance(coupler,basis(mul(axisX,.067),mul(axis,.322),mul(cross(axisX,axis),.067),add(end,mul(axis,-.322))))
       }
     }
-    const base=h||reel?y:unit(add(f,mul(r,-sign*.073)));
+    const base=h||reel?outlet:unit(add(f,mul(r,-sign*.073)));
     x=unit(cross(base,u));z=cross(x,base);
     const k=follow.active?.872:.72;
     instance(launcher,basis(mul(x,k),mul(base,k),mul(z,k),a))
@@ -35985,14 +37300,17 @@ function poseGiant(g){
   // A named scalar snapshot keeps the same invalidation inputs as the
   // serial key, without converting all world-space values into strings.
   const prev=g.key;
-  if(prev&&prev.at===gameTime&&prev.x===g.x&&prev.y===g.y&&prev.z===g.z&&
+  const cached=prev&&beforeIntegration>=0&&prev.at===beforeIntegration&&g.hp>0&&
+    g.pose===g.cuttingPose&&!g.rag&&!g.carry&&!g.display&&!g.stance&&!g.lane?.amount&&
+    !g.wind&&!g.flinch&&!g.fall&&gameTime-prev.at<.011;
+  if(prev&&(prev.at===gameTime||cached)&&prev.x===g.x&&prev.y===g.y&&prev.z===g.z&&
       prev.structureVersion===structureVersion&&prev.phase===g.phase&&prev.drowse===g.drowse&&prev.carried===g.carry?.t&&
       prev.face===g.face&&prev.wind===g.wind&&prev.fall===g.fall&&prev.flinch===g.flinch&&
       prev.kneel===g.kneel&&prev.stepSide===g.stepSide&&prev.watch===g.watch&&prev.s===g.s&&
       prev.gait===g.gait&&prev.hand===g.hand&&prev.gaze===g.gaze&&prev.guard===g.guard&&
       prev.ironArm===g.ironLoad?.ram&&prev.ironNeck===g.ironLoad?.neck&&
       prev.shield===g.shield&&prev.i===g.i&&prev.tuck===g.tuck&&prev.pelvicYaw===g.pelvicYaw&&
-      prev.elapsed===g.stance?.elapsed&&prev.lowRun===g.lowRun&&prev.bodyLean===g.bodyLean)return g.pose;
+      prev.elapsed===g.stance?.elapsed&&prev.lowRun===g.lowRun&&prev.bodyLean===g.bodyLean){if(cached)motionBudget.reuse++;return g.pose}
   const key={at:gameTime,x:g.x,y:g.y,z:g.z,
       structureVersion:structureVersion,phase:g.phase,drowse:g.drowse,carried:g.carry?.t,
       face:g.face,wind:g.wind,fall:g.fall,flinch:g.flinch,
@@ -36816,22 +38134,16 @@ function syncPlantBoxes(){
   if(!plantWorks.blocks)return;
   for(const b of plantWorks.blocks){b.lo[1]=liftGate.height;b.hi[1]=liftGate.height+20}
 }
-function trimPortcullis(){
-  const w=plantWorks,up=liftGate;
-  const [l,r]=w.leaves.map(v=>leafWidth(v.stage));
-  const cut=l+r>0;
-  w.blocks=cut?[]:null;
-  if(cut)for(const [a,b] of [[-7.8,-l],[r,7.8]])if(a<b)w.blocks.push({lo:[a,0,up.block.lo[2]],hi:[b,20,up.block.hi[2]]});
-  up.block.detached=!!cut&&!w.blocks.length;
-  syncPlantBoxes();
-  for(const m of mechanisms)if(m.lift){
-    const raw=m.castStock;
-    releaseMesh(m.variant);m.variant=null;m.detached=false;
-    if(cut){
+// Only immutable timber and iron are prefabricated. Positions, incoming
+// impulse, live door widths, joints, visibility and hook release remain
+// at the original contact time. The queue belongs to this mission.
+function* leafSkin(m,l,r,cooperate=false){
+  const raw=m.castStock;
       const stream=new InteriorBuffer(new Float32Array(raw.length+9720)),out=[];
       const planes=[a=>-l-a[0],a=>a[0]-r];
       let span=0;
       for(let i=0;i<raw.length;i+=36){
+        if(cooperate&&i&&i%12240===0)yield;
         const x=raw[i],y=raw[i+12],z=raw[i+24];
         const lo=min(x,y,z),hi=max(x,y,z);
         if(hi< -l||lo>r)continue;
@@ -36847,7 +38159,7 @@ function trimPortcullis(){
 
 
 
-      if(m===up.mesh)for(const [idx,q] of [[0,-l],[1,r]])if(w.leaves[idx].stage===2){
+      if(m===liftGate.mesh)for(const [idx,q] of [[0,-l],[1,r]])if((idx?r:l)===leafWidth(2)){
         const sign=idx?1:-1;
         const edge=scratchMesh('Portcullis / end grain',()=>{
           seed=417;
@@ -36860,8 +38172,81 @@ function trimPortcullis(){
         });
         stream.copy(edge.data)
       }
-      const data=stream.freeze();
-      m.variant={data,layers:layerIds(data),empty:data.length===0,ephemeral:true};m.verts=xyzOnly(data);
+  const data=stream.freeze();
+  return {data,layers:layerIds(data),verts:xyzOnly(data)}
+}
+function brokenStrut(center,dim,type){
+  const [w,y,z]=dim;
+  return scratchMesh('Wreck / '+type,()=>{
+    seed=1021+floor(abs(center[1]*31));
+    if(type==='barrel'){
+      tube([0,0,-z*.5],[0,0,z*.5],w*.426,iron,7,12,w*.49);
+      for(const k of [-.38,.31])tube([0,0,z*k],[0,0,z*k+.091],w*.53,0x786343,7,12)
+    }else if(type==='strap'){
+      box(0,0,0,w,y,z,0x4b453c,7);
+      for(const x of [-.313,.318])tube([w*x,0,z*.4],[w*x,0,z*.71],min(w*.161,y*.36),0xab8a5e,7,6)
+    }else{
+      const n=Math.ceil(w/.39);
+      for(let j=0;j<n;j++)box(w*((j+.5)/n-.5),0,0,w/n-.009,y,z,tint(oak,range(.79,1.13)),4);
+      box(0,y*.453,0,w*.943,y*.1,z*.965,0xab7850,4);
+      if(type==='bed')for(const x of [-.28,.31])box(w*x,0,0,.094,y+.013,z+.013,iron,7)
+    }
+  });
+}
+function* primeGate(s){
+  const stash=new Map();s.skins=stash;
+  const strips=s.strips=new Map();
+  // Yield between material groups even on a slow machine. Never step the
+  // Rapier world early or insert temporary dynamic colliders.
+  const list=mechanisms.filter(m=>m.lift);
+  for(const [i,j] of [[0,2],[2,2],[2,3],[3,3],[2,0],[3,2]]){
+    const l=leafWidth(i),r=leafWidth(j),shapes=new Map();
+    for(const m of list){
+      const skin=yield* leafSkin(m,l,r,true);
+      shapes.set(m,skin);yield
+    }
+    stash.set(l*16+r,shapes);
+    if(i===0){
+      for(const n of [4,7])for(let k=0;k<n;k++){
+        const w=k%2?.91:1.31,y=1.12+k*(n===7?2.41:3.78);
+        for(let wrap=0;wrap<=(k%2?0:1);wrap++){
+          const c=[0,y+(wrap?.109:0),0],type=wrap?'strap':'wood';
+          const dims=wrap?[w+.14,.26,.144]:[w,1.695,.179];
+          const spec=type+'/'+dims[0]+'/'+c[1];
+          strips.set(spec,brokenStrut(c,dims,type));yield
+        }
+      }
+    }
+    if(i===2&&j===2&&!masonry.world&&masonry.R){
+      rigidWorld();yield;
+      // The unchanged gate foundations are useful for all four fractures.
+      if(masonry.world&&!masonry.bodies.size)forgeFall(plantWorks.leaves[0],[0,0,-1.34]);
+      yield
+    }
+  }
+}
+function warmGate(s){
+  if(s.clock<.42||s.clock>=3.58||s.warmed)return;
+  const pack=s.primer??=primeGate(s);
+  if(pack.next().done){s.primer=null;s.warmed=true}
+}
+function trimPortcullis(){
+  const w=plantWorks,up=liftGate;
+  const [l,r]=w.leaves.map(v=>leafWidth(v.stage));
+  const cut=l+r>0;
+  w.blocks=cut?[]:null;
+  if(cut)for(const [a,b] of [[-7.8,-l],[r,7.8]])if(a<b)w.blocks.push({lo:[a,0,up.block.lo[2]],hi:[b,20,up.block.hi[2]]});
+  up.block.detached=!!cut&&!w.blocks.length;
+  syncPlantBoxes();
+  for(const m of mechanisms)if(m.lift){
+    const raw=m.castStock;
+    releaseMesh(m.variant);m.variant=null;m.detached=false;
+    if(cut){
+      const cache=tide?.skins?.get(l*16+r)?.get(m);
+      const skin=cache||leafSkin(m,l,r).next().value;
+      if(cache){motionBudget.masks=(motionBudget.masks||0)+1;tide.skins.get(l*16+r).delete(m)}
+      const {data,layers,verts}=skin;
+      m.variant={data,layers,empty:!data.length,ephemeral:true};m.verts=verts;
       m.detached=!data.length
     }else m.verts=xyzOnly(raw)
   }
@@ -36911,21 +38296,10 @@ function strut(h,center,dim,vel,spin,type){
     return null
   }
   const [w,y,z]=dim,half=mul(dim,.5);
-  const mesh=scratchMesh('Wreck / '+type,()=>{
-    seed=1021+floor(abs(center[1]*31));
-    if(type==='barrel'){
-      tube([0,0,-z*.5],[0,0,z*.5],w*.426,iron,7,12,w*.49);
-      for(const k of [-.38,.31])tube([0,0,z*k],[0,0,z*k+.091],w*.53,0x786343,7,12)
-    }else if(type==='strap'){
-      box(0,0,0,w,y,z,0x4b453c,7);
-      for(const x of [-.313,.318])tube([w*x,0,z*.4],[w*x,0,z*.71],min(w*.161,y*.36),0xab8a5e,7,6)
-    }else{
-      const n=Math.ceil(w/.39);
-      for(let j=0;j<n;j++)box(w*((j+.5)/n-.5),0,0,w/n-.009,y,z,tint(oak,range(.79,1.13)),4);
-      box(0,y*.453,0,w*.943,y*.1,z*.965,0xab7850,4);
-      if(type==='bed')for(const x of [-.28,.31])box(w*x,0,0,.094,y+.013,z+.013,iron,7)
-    }
-  });
+  const stored=tide?.strips&&liftGate.height===0&&(type==='strap'&&y===.26||type==='wood'&&y===1.695)?
+    tide.strips.get(type+'/'+w+'/'+center[1]):null;
+  if(stored)motionBudget.strips=(motionBudget.strips||0)+1;
+  const mesh=stored?{...stored}:brokenStrut(center,dim,type);
   mesh.ephemeral=true;
   return bodyAt(h,mesh,center,identity,half,type==='wood'||type==='bed'?'timber':'rubble',vel,spin,masonry.R.ColliderDesc.cuboid(...half))
 }
@@ -37273,7 +38647,7 @@ function promptText(){
   const localGuard=approachResident();if(localGuard)return localGuard.label;
   if(lodgings.use)return '';const berth=berthAction();if(berth)return berth.label;
   const tenant=nearbyHost();if(tenant)return 'X　与'+tenant.life.name+'交谈　·　'+tenant.life.desc;
-  if(nearCache())return 'X　补给'+(battle&&fieldKit.stock<2&&fieldKit.locker<=gameTime?'雷枪、':'')+(footPatrol()?'刀片与生命':'瓦斯与刀片');
+  if(nearCache())return 'X　补给'+(battle&&fieldKit.stock<2&&fieldKit.locker<=gameTime?'雷枪、':'')+(footPatrol()?'刀片与生命':'瓦斯、刀片与生命');
   if(nearDoor()&&liftGate.block.detached)return '南门已破　·　J 复原街区';
   if(nearDoor())return 'X　'+(liftGate.target?'关闭':'升起')+'南门';
   if(nearCannon()&&flight.ground)return 'X　操作墙炮';
@@ -37566,7 +38940,7 @@ function planCut(h,f,zone){
   if(y0===lo)y1=min(hi,max(lo+2.32,y1));
   const span=a.span,postClear=f.blade?.15:-.09;
   let left=-span+postClear,right=span-postClear;
-  if(a.street&&!a.level&&!fr.door&&f.blade){
+  if(f.blade&&a.street&&!a.level&&!fr.door){
     if(zone.u<e.x)right=e.x-e.gap-.169;
     else left=e.x+e.gap+.169
   }
@@ -38017,7 +39391,7 @@ function remoteShell(h){
     swapRoom(h,scoreWall(h,skin));return
   }
   const gaps=doorwayCuts(e).filter(o=>o.door&&f.door||o.walk&&f.shutters);
-  let skin=exposeFloor(h,gaps);
+  let skin=preparedBreak(h,f,key)||exposeFloor(h,gaps);
   // Projectiles can see into a damaged dwelling before its furniture is
   // streamed in. Leave the same load-bearing decks at both distances.
   const decks=scratchMesh('Dwelling / exposed storeys',()=>at(e.mat,()=>{
@@ -38281,6 +39655,7 @@ function structuralStep(dt){
   const t=settlingTile;
   if(t&&(t.reply||t.fault||!quarry.worker||gameTime<t.at||
       gameTime-t.at>(quarry.wip===t ? .514 : .327)))applyTileBreak();
+  let sliced=false;
   for(const h of settlingFrames){
     const f=h.frame;
     if(!f||!h.hp){settlingFrames.delete(h);continue}
@@ -38294,6 +39669,10 @@ function structuralStep(dt){
       }
       if(f.late&&a.cache.get(h)?.origin===f.origin)a.stats.matured++;
       yieldHouse(h);continue
+    }
+    if(!sliced&&gameTime<f.yieldAt-.014&&(f.yieldAt-gameTime)<.43&&!f.foundation?.mesh){
+      const t=f.foundation??=foundation(h,f.origin);
+      footingPass(h,t);sliced=true
     }
     if(gameTime>f.thud){
       const p=f.origin.slice();
@@ -38406,15 +39785,18 @@ function shedMaterial(h,c,f){
 // Individual corners that survived, in the local frame of this plot.
 // Use the very same brick bounds for rendering, walking, shots and rigid
 // bodies. The spread of the fallen roof is solved separately by Rapier.
-function rubbleFootprint(h){
-  const e=h.entry;
-  h.remains=[];
-  const m=scratchMesh('Settlement / foundations',()=>{
-    seed=round(h.x*17+h.z*113)>>>0;
+// Build the deterministic foundation in small slices during the warning
+// interval. Only publish it when the real supports have given way.
+// No staged point has a collider, consumes global random numbers or renders.
+function footingPass(h,t){
+  const e=h.entry,old=buf,save=T,original=seed;
+  try{
+    T=identity;buf=t.stream;seed=t.seed;
+    if(t.step===0){
     const body=(x,z,w,d,top,col)=>{
       const p=parcelPoint(e,x,top/2,z),span=e.c?[w,top,d]:[d,top,w];
       const b={name:'Foundation / footing',debris:true,lo:sub(p,mul(span,.5)),hi:add(p,mul(span,.5))};
-      h.remains.push(b);
+      t.remains.push(b);
       box(...p,...span,tint(col,.816),5);
       const n=max(1,round(top/.278));
       for(let i=0;i<n;i++){
@@ -38424,8 +39806,8 @@ function rubbleFootprint(h){
     };
     for(const x of [-1,1])for(const z of [-1,1]){
       const u=(e.a-.287)*x,v=(e.b-.284)*z;
-      const t=parcelPoint(e,u,.716,v);
-      const crush=clamp(1.52-.267*hypot(...sub(t,h.wound)));
+      const corner=parcelPoint(e,u,.716,v);
+      const crush=clamp(1.52-.267*hypot(...sub(corner,t.p)));
       const high=range(.784,1.461)*(1-.844*crush);
       const col=pick([0x97836a,0xae9270,0xb29c84,0x9c8169]);
       body(u,v,.534,.527,high,col);
@@ -38435,9 +39817,9 @@ function rubbleFootprint(h){
         body(u,v-z*.692,.382,.852,high*.419,col)
       }
     }
-    // Only dust-sized flakes are non-solid. Nothing across the centre
-    // of a parcel is represented by a generic invisible blocker.
-    for(let k=0;k<112;k++){
+    }else if(t.step<8){
+      const start=(t.step-1)*16;
+    for(let k=start;k<start+16;k++){
       const x=range(-e.a,e.a),z=range(-e.b,e.b),u=(.032+.332*random()**1.72);
       at(mat(e.mat,shift(x,.034,z),rotY(k*1.41),rotZ(.278*sin(k*7.744))),()=>{
       const mortar=k%3!==0,n=mortar?.028:.023;
@@ -38448,8 +39830,22 @@ function rubbleFootprint(h){
       for(let m=0;m<5;m++)poly([pts[(m+1)%5],pts[m],peak],tint(col,.961+.111*sin(m*5.36+k)),mortar?5:3)
       })
     }
-  });
-  m.ephemeral=true;h.footing=m
+    }else{
+      t.mesh=finish('Settlement / foundations',false);
+      t.mesh.ephemeral=true;t.stream=null
+    }
+    t.step++;t.seed=seed
+  }finally{T=save;buf=old;seed=original}
+}
+function foundation(h,p){
+  return {p,seed:round(h.x*17+h.z*113)>>>0,step:0,stream:[],remains:[],mesh:null}
+}
+function rubbleFootprint(h){
+  const t=h.frame?.foundation;
+  const pad=t&&t.p===h.frame.origin&&t.p.every((v,i)=>v===h.wound[i])?t:foundation(h,h.wound);
+  if(pad.mesh)motionBudget.pads=1+(motionBudget.pads||0);
+  while(!pad.mesh)footingPass(h,pad);
+  h.remains=pad.remains;h.footing=pad.mesh
 }
 function showFootings(drawPart,eye,depth=false){
   for(const h of ruins)if(h.footing&&h.sink>1&&abs(h.x-eye[0])+abs(h.z-eye[2])<(depth?114:314))
@@ -38496,7 +39892,9 @@ function repair(){
   dropPursuit(true);
   tidyField(true);
   if(relief){reinforce();return}
+  if(!battle&&!incursion){hp=100;hitFrom=null;attackFlash=shock=0}
   lastImpact=edgePulse=null;contactPool.length=nickHistory.length=0;
+  quayPhase(0);quayTrade.done=false;quayTrade.signed=-800;quayTrade.journey=0;
   resetParcels();
   smithDiary.clear();homeLeaves.fill(0);lastSpread="";
   clearReport(true)
@@ -38509,6 +39907,7 @@ function repair(){
 }
 function drawProps(eye){
   drawOrigami(eye);
+  displayRemedy(eye);
   renderChips(eye);renderNicks(eye);
   fallingCanvas(eye);
   if(mounted){cradleParts(instance);if(onDeckCamera())gunner()}
@@ -39693,6 +41092,7 @@ function patrolJob(){
   if(battle||!hud)return null;
   if(course.index>=0){const next=course.points[course.index];return [next.name,next.p]}
   if(carriage.stage)return deliveryTarget();
+  if(quayTrade.stage)return quayGoal();
   if(errand.step===1)return ['钟楼拉绳',ropeHandle];
   if(errand.step===2)return player.pos[2]<177&&!boat.aboard?['白桥渡口',[-18.76,0,136]]:['北岸值守员',warden];
   return null
@@ -39805,6 +41205,7 @@ function showPatrol(){
       }else if(planar<5.64){waypoint=null;label='已抵达路标　✓'}
       else label='路标　'+arrow+' '+round(planar)+' m　·　L 清除'
     }else if(carriage.stage)label='驿信 '+carriage.stage+' / 3　'+name+'　'+(d<3.189?'按 X':arrow+' '+round(d)+' m')+'　·　L 收起';
+    else if(quayTrade.stage)label='两岸急递　'+name+'　'+(d<3.189?(quayTrade.stage===1||quayTrade.stage===4?'稍等片刻':'按 X'):arrow+' '+round(d)+' m')+'　·　L 收起';
     else if(boat.aboard&&boat.heading<0)label='向南行驶　·　W 转往北岸'
   }else if(!battle&&gameTime-carriage.signed<7.11)label='内城驿信　✓　已获得蓝铜扣';
   else if(errand.step===3&&!battle&&gameTime-errand.signalled<6.2)label='南门巡防　✓　信号升起';
@@ -39813,6 +41214,7 @@ function showPatrol(){
 function stepTown(dt){
   for(let m of country.mills)if(abs(m.x-player.pos[0])+abs(m.z-player.pos[2])<873)rotateMill(m,dt);
   if(!boat.mesh)return;
+  stepRemedy(dt);
   stepCourse();
   const age=gameTime-errand.ring;
   if(clockBell&&age<6.4){
@@ -41982,6 +43384,7 @@ function measuredBoot(g,anchor,side,yaw,who){
 }
 function footNoise(f,pace){
   const k=clamp(pace/7.52);
+  if(f&&pace>6.45)heardFlight(f.p,7.6,'跑步声');
   if(f&&inWater(f.p)&&f.p[1]<canal.water+.124){waterStep(f.p,.198,.328+.277*k);return}
   if(!f)return;
   const gain=.047+.098*k,freq=f.grain===1?182:264;
@@ -43027,6 +44430,10 @@ chooseLift();
 $('pilotHelp').onchange=$('pilotFree').onchange=()=>{
   if(helm.easy!==$('pilotHelp').checked)changeHelm()
 };
+$('manualLand').onchange=$('softLand').onchange=()=>{
+  helm.pad=!!$('softLand').checked;
+  $('brakeNote').textContent=helm.pad?'松开钩和喷气后，危险下降会耗气减缓垂直速度。按住 C 可手动减速。缺气、临近碰撞仍会摔伤。':'自己判断高度。无钩时提早按住 C，水平和下落速度都会减小。'
+};
 $('shake').oninput=e=>{shake=Number(e.target.value)/100;$('shakeValue').textContent=e.target.value+'%'};
 for(let i=0;i<5;i++)$('hour'+i).onclick=()=>setHour(i);
 $('stopTime').onclick=()=>setHour(null);
@@ -43233,6 +44640,7 @@ addEventListener('keydown',e=>{
   if(c==='KeyL'&&course.index>=0){courseExit();toast('已退出屋顶训练',1.2);return}
   if(c==='KeyL'&&waypoint){waypoint=null;toast('路标已清除',1);return}
   if(c==='KeyL'&&!battle&&carriage.stage){cancelDispatch();return}
+  if(c==='KeyL'&&!battle&&quayTrade.stage){cancelQuay();return}
   if(c==='KeyL'&&!battle){errand.step=0;toast('已收起巡防指引',1.073);return}
   if(boat.aboard){
     if(c==='KeyW'||c==='KeyS')boat.command=c==='KeyW'?1:-1;
@@ -43975,14 +45383,14 @@ function goPlace(i){
   if(battle&&i!==11&&i!==0&&i!==7&&i!==12){battle=false;foes=[];hp=100;shock=cutHold=attackFlash=0;hitFrom=null}
   play(i===11?1:0);travel(i===11?1:0);player.pos=p.slice();player.pitch=b;player.yaw=a;
   if(i===pinePlace){toast('松纹林场　·　靠近绿底灯标按 X 接应',2.536);return}
-  toast(name+'　·　'+(i===0?'希干希纳南门':i===4?'穿过柱廊　·　红毯通王座，绿毯通档案室':i===13?'前方驿员可接取委托':i===5?'上船按 W 穿水门':i>20?'集镇大街':i>=13?'沿岸蓝白牌可搭船':i===6?'弧形城垣':i>=7?'靠近按 X 互动':'南门墙顶'))
+  toast(name+'　·　'+(i===0?'希干希纳南门':i===4?'穿过柱廊　·　红毯通王座，绿毯通档案室':i===14?'绿瓦药栈　·　柜前按 X 接送药委托':i===16?'红檐救护所　·　柜前按 X':i===13?'前方驿员可接取委托':i===5?'上船按 W 穿水门':i>20?'集镇大街':i>=13?'沿岸蓝白牌可搭船':i===6?'弧形城垣':i>=7?'靠近按 X 互动':'南门墙顶'))
 }
 function setAtlas(isLocal,river=false){
   riverLayer=river;cityLayer=isLocal;lastGeo='';hoverSite=-1;
   $('ringsLayer').setAttribute('aria-pressed',String(!isLocal&&!river));
   $('riverLayer').setAttribute('aria-pressed',String(river));
   $('wardLayer').setAttribute('aria-pressed',String(isLocal));
-  $('routeHelp').textContent=river?'沿河选站　·　玛利亚北埠可接驿信':isLocal?'点地名直达　·　点空地设路标':'点城门或地名直达　·　红箭头是你';
+  $('routeHelp').textContent=river?'沿河选站　·　北埠驿信　/　罗塞外港送药':isLocal?'点地名直达　·　点空地设路标':'点城门或地名直达　·　红箭头是你';
   $('scaleHelp').innerHTML=river?'X 搭船或靠岸　·　Shift 快航<br>W 往王都　·　S 往南门':isLocal? '红箭头示方位　·　L 清除路标<br>北岸按 W 穿水门，沿河可达王都':'主墙半径约为原设的 1∶200<br>墙高 50 米　·　蓝点可搭船前往王都';
   if(vigil?.pine){
     $('routeHelp').textContent='直达会结束松林归灯　·　G 继续';
@@ -44070,7 +45478,7 @@ function refreshGear(){
   document.body.classList.toggle('emplaced',!!mounted);
   document.body.classList.toggle('deckCamera',onDeckCamera());
   document.body.classList.toggle('unsafe',!!mounted?.blocked);
-  document.body.classList.toggle('wounded',hp<60);
+  document.body.classList.toggle('wounded',hp<100);
   document.body.classList.toggle('skirmish',battle);
   document.body.classList.toggle('down',dead());
   showText('edge','刃口耐久 '+kit.left+' / '+kit.uses+'　·　R 换刃');
@@ -44080,6 +45488,7 @@ function refreshGear(){
   const indoors=roomAt(p);
   showText('zone',indoors?houseTitle(indoors.entry)+' · '+(roomLevel(indoors.entry,p[1])+1)+'F':region);showText('alt',round(p[1])+' m ↑  '+round(hypot(...flight.v))+' m/s');
   showPatrol();
+  fallReadout();
   showText('hp',String(hp));showText('gas',String(Math.ceil(flight.gas)));
   $('fuel').style.width=flight.gas+'%';$('health').style.width=hp+'%';
   for(let i of [0,1]){
@@ -44150,7 +45559,7 @@ function refreshGear(){
 let lesson=0,lessonTime=0,nextSolution=0,lastBlocked=false;
 const lessons=[
   '双钩　·　01 / 04\n对准亮点，7 双发或 Q / E 单发，再点解开。W 拉近，C 放，Z 锁索。I 切换辅助。',
-  '喷气与补给　·　02 / 04\n收索靠墙后按住空格登顶，Shift 冲刺。落地或挂稳按 2 切换气罐。到绿箱按 X 补满两罐。',
+  '喷气与补给　·　02 / 04\n贴墙按空格登顶，Shift 冲刺。松钩后提早按 C 制动，防止摔伤。按 2 换罐，绿箱按 X 治疗和补给。',
   '后颈攻击　·　03 / 04\nB 进入战斗。辅助开启时，对肩按 7，按住 W，绕到背后按住右键回望，左键斩。',
   '墙炮　·　04 / 04\nF 登墙，在炮旁按 X。按 Z 转向街区，鼠标俯瞄，左键开火。'
 ];
