@@ -1114,6 +1114,82 @@ body[data-mode=play]:has(#dragLook:checked) #world{cursor:grab}
  #drillTools{margin-top:2px}
  #landingGuide[data-state]{width:38px;height:38px}
 }
+/* South gate muster. Leave the original menu and the standalone game intact. */
+#controls #rollEntry{width:auto;border-radius:2px;padding:0 14px;gap:9px;background:#302b21e8;border-color:#ba9861c0;color:#f7ecd0;font:600 15px var(--serif);letter-spacing:.07em}
+#controls #rollEntry svg,#controls #rollEntry kbd{color:#e4be7c}
+#controls #rollEntry kbd{margin:0;border-color:#e4be7c99;font:600 13px Georgia}
+#controls #rollEntry:is(:hover,:focus-visible,[aria-pressed=true]){background:#504332f2;box-shadow:inset 3px 0 #dfbf84}
+body:not([data-mode=menu]) #rollEntry,#unitBar[hidden],.partnerPin[hidden],.offHarness #rig .meter:nth-child(2),.offHarness #fuelRoute,.offHarness #supplyReadout,.offHarness #lines,.offHarness #belay{display:none!important}
+#rollSheet{--hot:#e7c180;--line:#dcc8a433;--unitTint:#315846;padding:25px 32px 27px;width:min(745px,94vw);max-height:94vh;overflow:auto;scrollbar-color:#c7ab76 #17211c;
+ background:radial-gradient(120% 170% at 95% 6%,#344438,#15211f 62%,#122020);border-color:#d3b88196;box-shadow:inset 0 0 0 5px #0e1b19,inset 0 0 0 6px #dbb9774f,0 22px 75px #0a0f10a8}
+#rollSheet .rollTitle,#rollSheet .postList,#rollSheet .lineSelect,#rollSheet .rollButtons,.lineSelect>div,#rollSheet .unitBrief>div{display:flex;align-items:center}
+#rollSheet h2{margin:3px 0 0;font:700 31px/1.35 var(--serif);letter-spacing:.155em}
+#rollSheet .rollTitle{justify-content:space-between;margin-bottom:15px}
+#rollSheet .rollTitle span{letter-spacing:.21em;font-size:11px;color:#d9c39b}
+#rollSheet p{margin:0;line-height:1.65;font:14px/1.57 "Microsoft YaHei",sans-serif;color:#ede8d9;letter-spacing:.02em}
+#rollSheet #rollClose{height:35px;width:35px;border:1px solid var(--line);font:23px/1 Georgia}
+#rollSheet button{letter-spacing:.045em;padding:8px 10px;border-color:#e1d2ac42;justify-content:center;font:600 14px/1.44 var(--serif)}
+#rollSheet button:disabled{opacity:.5;cursor:default}
+#rollSheet button:focus-visible{outline:2px solid #ffe7ac;outline-offset:2px}
+#rollSheet button:not(:disabled):hover{border-color:#eed8a5}
+#rollSheet .postList{gap:8px}
+#rollSheet .postList button{flex:1;position:relative;flex-direction:column;align-items:center;gap:3px;padding:10px 1px 11px;background:#0f1a19bd}
+#rollSheet .postList svg{width:36px;height:36px;fill:none;stroke:#e4c99a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#rollSheet .postList b{font-size:16px;white-space:nowrap}
+#rollSheet small{font:12px/1.47 "Microsoft YaHei",sans-serif;color:#dec9a7;letter-spacing:.07em}
+#rollSheet .postList kbd{position:absolute;top:6px;left:4px;color:#f6dfb5;border:none;padding:0 3px;font:italic 12px Georgia;background:none;min-width:0;height:auto}
+#rollSheet .postList button[aria-pressed=true]{background:linear-gradient(145deg,#f5e7bf24,#101e2038),var(--unitTint);border-color:#e2bd79;box-shadow:inset 0 -3px #e3c78a}
+#rollSheet .postList button[aria-pressed=true] small{color:#fff4d9}
+#rollSheet .unitBrief{border-left:4px solid var(--unitTint);margin:15px 0 6px;padding:10px 14px;background:#0a12134a}
+#rollSheet .unitBrief strong{font:700 18px var(--serif);margin-right:15px;letter-spacing:.106em;color:#f5dfb1}
+#rollSheet .unitBrief>div{margin-bottom:6px}
+#rollSheet .unitBrief em{font-style:normal;color:#efce8d}
+#rollSheet .lineSelect{gap:19px;padding:11px 0;border-bottom:1px solid var(--line)}
+#rollSheet .lineSelect>div{width:184px;flex:none}
+#rollSheet .lineSelect button[aria-pressed=true],#rollSheet #enlist{background:linear-gradient(135deg,#f9e4b6,#c4a068);color:#17211e}
+#rollSheet .lineSelect p{font-size:13px}
+#rollSheet .rollGuide,#rollSheet #lineLock{font-size:12px;line-height:1.92}
+#rollSheet .rollGuide{padding-top:12px;color:#eee4ce}
+#rollSheet #lineLock{color:#e9ca97}
+#rollSheet .rollButtons{gap:15px;margin-top:16px}
+#rollSheet .rollButtons button{padding:11px 15px;font-size:16px;letter-spacing:.129em}
+#rollSheet #enlist{flex:1;gap:14px}
+#rollSheet #enlist kbd{font:13px Georgia;color:#2d271b;border-color:#37251380;background:#ffffff23}
+#rollSheet #rollClear{width:171px}
+#unitBar{right:var(--edge);top:5.35%;background:linear-gradient(117deg,#13201ddb,#17231ea1);border-top:2px solid #d3ad6b;padding:8px 13px;font:12px/1.73 'Microsoft YaHei';text-align:left;max-width:min(36vw,304px);color:#f4ecd6;letter-spacing:.025em}
+#unitBar strong{font:700 15px var(--serif);color:#fae5b5}
+#unitBar b{font-weight:500;margin-left:15px}
+#unitKeys{font-size:.94em;color:#c9e1d6}
+#unitRead{margin-top:2px}
+.partnerPin{translate:-50% -100%;font:600 12px/1.5 'Microsoft YaHei';padding:1px 7px;background:#162d29d1;color:#c7ffdc;border-bottom:2px solid currentColor;white-space:nowrap}
+.partnerPin[data-kind=lead]{background:#362911c9;color:#ffe1a2}
+.partnerPin[data-kind=hurt]{background:#47231ad4;color:#ffd0ac}
+@media(max-width:1100px){#controls #rollEntry{font-size:13px;gap:6px;padding:0 10px}#controls #rollEntry svg{display:none}}
+@media(max-width:890px){
+ #controls #rollEntry kbd{display:none}
+ #unitBar{font-size:11px;max-width:36vw;padding:6px 9px}#unitBar strong{font-size:13px}#unitBar b{margin-left:6px}
+}
+@media(max-width:740px){
+ #controls #rollEntry{padding:0 8px;font-size:12px}#rollSheet{padding:16px 18px}
+ #rollSheet .postList{gap:4px}#rollSheet .postList b{font-size:13px}#rollSheet .postList small{font-size:10px}
+ #rollSheet .lineSelect{gap:10px}#rollSheet .lineSelect>div{width:140px}#rollSheet .lineSelect button{padding:8px 2px}
+ #rollSheet .rollButtons button{font-size:14px}#rollSheet #rollClear{width:115px}
+}
+@media(max-width:625px){
+ body[data-mode=menu] #controls{max-width:68vw;flex-wrap:wrap;justify-content:end}
+ body[data-mode=menu] .brand{display:none}
+ body[data-mode=menu] #controls{max-width:100vw;width:96vw;top:2%;right:2%;gap:4px}
+ #controls #rollEntry,#controls #openFolio,#controls #schoolEntry{padding-inline:5px;letter-spacing:.015em;font-size:11px}
+ #rollSheet .postList svg{height:28px;width:28px}#rollSheet .postList small,#rollSheet .postList kbd{display:none}
+ #rollSheet .postList b{font-size:12px;letter-spacing:0}#rollSheet .lineSelect{display:block}
+ #rollSheet .lineSelect>div{width:100%;margin-bottom:5px}#rollSheet .lineSelect button{padding-block:4px}
+ #rollSheet .rollButtons button{padding:9px 3px}#rollSheet #enlist kbd{display:none}
+ #unitBar{max-width:41vw;font-size:10px}#unitBar b{display:block;margin-left:0}body:not(.details) #unitRead{display:none}
+}
+@media(max-height:660px){#rollSheet{padding:14px 23px}#rollSheet .rollTitle{margin-bottom:9px}#rollSheet h2{font-size:23px}#rollSheet .postList button{padding:5px 0;gap:0}#rollSheet .postList svg{height:28px}#rollSheet .unitBrief{margin:8px 0 0;padding:7px 10px}#rollSheet .lineSelect{padding:7px 0}#rollSheet .rollButtons{margin-top:10px}#rollSheet p{font-size:13px}#rollSheet .rollGuide{padding-top:6px}}
+
+.unitLive #coach:not(:empty){top:calc(5.35% + 112px)}
+@media(max-width:720px){.unitLive #coach:not(:empty){top:calc(5.35% + 100px)}}
 </style>
 </head>
 <body data-mode="loading">
@@ -1203,6 +1279,7 @@ body[data-mode=play]:has(#dragLook:checked) #world{cursor:grab}
   </footer>
 </section>
 <div id="controls">
+<button id="rollEntry" type="button" title="小队编组 · 主菜单 4" aria-keyshortcuts="4" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M4 3v19m0-18c5 3 9-3 16 0l-3 5 3 5c-6-3-11 3-16 0"/><path d="m8 10 3-2 3 1"/></svg><span id="lineEntryText">小队编组</span><kbd>4</kbd></button>
 <button id="schoolEntry" type="button" title="屋顶训练 · 从教官身边出发" aria-keyshortcuts="9"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path stroke-width="2" d="M2 21 12 11l5 5 9-9M19 7h7v7"/><path d="M3 25h22M7 21l5-5 4 4 5-5"/><circle cx="6.5" cy="8" r="3"/></g></svg><span id="classLabel">机动训练</span><kbd>9</kbd></button>
   <button id="openFolio" title="寻访手记 · K"><svg viewBox="0 0 24 24"><path d="M5 5Q5 3 8 3H20V18H7Q5 18 5 20ZM5 20Q5 21 7 21H20M8 3V18M12 7H17M12 10H16"/></svg>寻访手记 <kbd>K</kbd></button>
   <button id="sound" title="声音开关 · M" aria-label="切换声音"><svg><use id="soundIcon" href="#audio"/></svg></button>
@@ -1266,7 +1343,8 @@ body[data-mode=play]:has(#dragLook:checked) #world{cursor:grab}
   <button id="back">返回 <kbd>Esc</kbd></button>
 </section>
 <section id="atlas"><canvas id="chart" aria-label="三墙与突出区地图"></canvas><aside><div class="eyebrow">CARTOGRAPHY<b></b></div><div id="layers" aria-label="地图范围"><button id="ringsLayer" aria-pressed="true">三墙全图</button><button id="wardLayer" aria-pressed="false">街区详图</button><button id="riverLayer" aria-pressed="false">沿河</button></div><p id="routeHelp">选择前往地点　·　红色箭头为当前位置</p><div id="routes"></div><p id="scaleHelp">主墙半径约为原设的 1∶200<br>墙高 50 米　·　城区约 804 × 650 米</p><button id="mapExit">返回　G</button></aside></section>
-<section id="hud"><div id="red"></div><output id="cadenceReadout" aria-live="off" hidden></output><div id="rig"><div class="meter"><span>生命</span><i><b id="health"></b></i><strong id="hp"></strong></div><div class="meter"><span>瓦斯</span><i><b id="fuel"></b></i><strong id="gas"></strong></div><div id="supplyReadout"></div><div id="fuelRoute"></div><div id="belay"></div><div id="edge"></div><div id="lines"><span id="leftLine">Q 左钩</span><span id="rightLine">E 右钩</span><span id="alt"></span></div></div><div id="contact"></div><div id="alert"></div>
+<section id="hud"><div id="unitBar" hidden><strong id="unitRank"></strong><b id="unitOrder"></b><div id="unitRead"></div><div id="unitKeys"></div></div><div class="partnerPin" id="unitMate0" hidden></div><div class="partnerPin" id="unitMate1" hidden></div>
+<div id="red"></div><output id="cadenceReadout" aria-live="off" hidden></output><div id="rig"><div class="meter"><span>生命</span><i><b id="health"></b></i><strong id="hp"></strong></div><div class="meter"><span>瓦斯</span><i><b id="fuel"></b></i><strong id="gas"></strong></div><div id="supplyReadout"></div><div id="fuelRoute"></div><div id="belay"></div><div id="edge"></div><div id="lines"><span id="leftLine">Q 左钩</span><span id="rightLine">E 右钩</span><span id="alt"></span></div></div><div id="contact"></div><div id="alert"></div>
 <div id="streetLine" hidden><b></b><span></span></div>
   <div class="goal"><div><svg><use href="#target"/></svg><span id="objective"></span><em id="score">00</em> / <span id="total">08</span></div><div id="pips"></div></div>
 <div id="wardStory" hidden><small id="wardNo"></small><b id="wardTitle"></b><span id="wardCue"></span></div><div id="wardStar" hidden></div>
@@ -1327,10 +1405,26 @@ body[data-mode=play]:has(#dragLook:checked) #world{cursor:grab}
   </div>
   <div class="epilogue"><span>本次游玩记录　·　修复街区后保留</span><button id="noteBack">合上手记　<kbd>K</kbd></button></div>
 </dialog>
+<dialog id="rollSheet" aria-labelledby="lineHeadline">
+ <div class="rollTitle"><div><span>南区守备队　/　出发前整备</span><h2 id="lineHeadline">小队编组</h2></div><button id="rollClose" type="button" title="返回主菜单" aria-label="返回主菜单">×</button></div>
+ <div class="postList" role="group" aria-label="勤务选择">
+   <button id="post0" type="button"><svg viewBox="-20 -20 40 40"><path d="M-16 0H16 M0 -17V17 M0 -16 7 0 0 16 -7 0Z"/></svg><b>调查兵团</b><small>两翼牵制</small><kbd>1</kbd></button>
+   <button id="post1" type="button"><svg viewBox="-20 -20 40 40"><path d="M-12 13V-11M12 13V-11M-12-4H12M0-4V-12M-12 12H-5V6H5V12H12"/></svg><b>驻屯兵团</b><small>街口防线</small><kbd>2</kbd></button>
+   <button id="post2" type="button"><svg viewBox="-20 -20 40 40"><path d="M0-15 13 0 0 15-13 0Z M0-6V6M-5 0H5"/></svg><b>宪兵团</b><small>街巷救护</small><kbd>3</kbd></button>
+   <button id="post3" type="button"><svg viewBox="-20 -20 40 40"><path d="M-12-3 0-14 12-3M-12 9 0-2 12 9M0 5V15"/></svg><b>先遣分队</b><small>前出侦察</small><kbd>4</kbd></button>
+   <button id="post4" type="button"><svg viewBox="-20 -20 40 40"><path d="M-10 14-7-5H7L10 14ZM-10-12 0-5 10-12M0 2V7"/></svg><b>王城守卫</b><small>贴身护卫</small><kbd>5</kbd></button>
+ </div>
+ <div class="unitBrief" aria-live="polite"><div><strong id="lineName"></strong><small id="lineLook"></small></div><p id="lineNature"></p><p>队友补给　<em id="lineBox"></em></p></div>
+ <div class="lineSelect"><div role="group" aria-label="身份"><button id="asLead">队长</button><button id="asMate">队员</button></div><p id="lineCheck"></p></div>
+ <div class="lineSelect"><div role="group" aria-label="装具"><button id="asRider">机动兵</button><button id="asBoot">步兵</button></div><p id="lineFoot"></p></div>
+ <p class="rollGuide"><kbd>C</kbd> 换身份　<kbd>F</kbd> 换装具　<kbd>B</kbd> 出发后迎战　<kbd>0</kbd> 4 米内接补给，稍远可呼叫。每 60 秒一次</p>
+ <p id="lineLock"></p>
+ <div class="rollButtons"><button id="rollClear">解除编组</button><button id="enlist" autofocus><span id="enlistText">编组出发</span><kbd>Enter</kbd></button></div>
+</dialog>
 <dialog id="guide" aria-labelledby="handTitle">
   <div class="handTop">
     <button id="manualClose" aria-label="关闭操作指南">×</button>
-    <div class="eyebrow">FIELD MANUAL  ·  v1.4.3　/　公开版 · 云炉<b></b></div><h2 id="handTitle">操作与设置</h2>
+    <div class="eyebrow">FIELD MANUAL  ·  v1.4.4　/　公开版 · 云炉<b></b></div><h2 id="handTitle">操作与设置</h2>
   </div>
   <div class="feel">
   <label class="sensitivity">鼠标灵敏度<input id="sensitivity" type="range" min="35" max="200" step="5" value="85"><output id="senseValue" for="sensitivity">85%</output></label>
@@ -1420,6 +1514,8 @@ body[data-mode=play]:has(#dragLook:checked) #world{cursor:grab}
         <dt>寻访手记<span><kbd>K</kbd><kbd>1–5</kbd></span></dt><dd>K 开合手记，数字键翻页，能标记线索。L 清路标或退出引导。</dd>
 <dt>拜访住宅<span><kbd>X</kbd></span></dt><dd>门外敲门，等主人应声。有人愿意招待，有人会拒绝或挡路。屋主出门时，有些门没锁。主人回家发现陌生人会追问，破门、伤人或擅闯也可能被邻居看见。</dd>
 <dt>室内与商铺<span><kbd>X</kbd></span></dt><dd>在住宅查看生活物件，在商铺工作台领取物资。沿墙边楼梯上楼，顶层的木窗可以推开。</dd>
+<dt>小队编组<span><kbd>4</kbd></span></dt><dd>主菜单按 4，选兵种、身份及是否带机动装具。出发后 B 迎战，队长 9 切换跟队、前压、固守、救援。靠近空闲队友按 0 接补给。P 回主菜单，4 里可解除编组。</dd>
+<dt>南门合战<span><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd></span></dt><dd>队长在南门发绿烟集合、红烟标记可见巨人、黑烟让队友远离。对方受掩体保护时须绕开射线。步兵保留双刀、跳跃、雷枪与墙炮。训练和专属剧情临时恢复原配装。</dd>
 <dt>街坊与援手<span><kbd>X</kbd></span></dt><dd>听到呼救后，附近的人会赶来施救。靠近倒地的人按 X 帮忙。士兵能牵制巨人，击中它抓人的手臂能救下同伴。</dd>
         <dt>屋顶训练<span><kbd>X</kbd><kbd>L</kbd></span></dt><dd>主菜单按 9 直接上课，也能从街区详图找机动教官，按 X 开课。训练中站稳按 9 转向目标，0 重试当前段，L 退出。I 切换辅助和精准。辅助仅在朝向目标且畅通时生效，按住 W 收索，松开可摆荡。</dd>
         <dt>探访王都<span><kbd>G</kbd><kbd>X</kbd></span></dt><dd>地图选「中央王都」。议事厅沿红毯觐见国王，座旁可用金印，绿毯通向档案室。走两侧楼梯上高廊，靠近书案按 X 翻阅手稿。</dd>
@@ -11148,6 +11244,7 @@ function holdPosition(c,dt){
     const arrow=watch.bolts.at(-1);
     a.sent=arrow.aid=true;arrow.rescue=a.rescue;arrow.hostage=a.hold;
     patrolAction.launched++
+    if(onRoll(c)){fieldParty.response++;fieldParty.lastThrow={mate:c.i,g:g.i,t:gameTime,red:g===fieldParty.call?.g}}
   }
   if(k>=1)c.attack=null
 }
@@ -11156,6 +11253,7 @@ function patrolBolt(hit,bolt){
   const part=partOf(hit),armored=hardened(g,part);
   if(armored){bladeSparks(hit.p,4);tone(1291,.071,.162,0,false,1611);patrolAction.deflected++;return}
   patrolAction.hits++;district.cover++;
+  if(onRoll(bolt.c)){fieldParty.contact++;fieldParty.lastMark={mate:bolt.c.i,g:g.i,part,t:gameTime,red:g===fieldParty.call?.g};fieldParty.at=-1}
   steam(hit.p,.27,1,true);g.flinch=.173;g.recoil=max(g.recoil||0,.23);
   const hand=g.hand>0?1:0;
   if(g.carry){
@@ -11180,6 +11278,7 @@ function decideStreet(c){
   if(c.captive||c.away>gameTime)return;
   if(southOrders(c,risk)||chapterActor(c,risk)||aidTask(c))return;
   if(c.guard&&orderNotice(c))return;
+  if((c.i===3||c.i===4)&&lineDuty(c,risk))return true;
   if(a.family){familyDay(c,risk);return}
   if(!c.guard&&a.notice>gameTime&&!a.fright&&!risk){pathTask(c,'witness',null,'查看动静',0,player.pos);return}
   if(a.fright&&a.fright.until>gameTime&&!c.guard){retreat(c,a.fright);return}
@@ -11647,13 +11746,14 @@ function seekRescuer(b){
     if(abs(b.p[1]-c.p[1])>.664||!!b.deck!==!!c.deck||!!b.high!==!!c.high)continue;
     const medic=c.physician||c.life&&!c.life.family&&(c.life.k===1||c.life.k===5);
     const d=planar(b.p,c.p);
-    if(!c.life&&!c.guard&&!c.physician||d>(medic?19.127:c.guard?14.61:6.338)||c.life?.family&&c.life?.entry&&c.life?.family?.inside)continue;
+    if(!c.life&&!c.guard&&!c.physician||d>(medic?19.127:fieldParty.active&&onRoll(c)&&(fieldParty.job===2||fieldParty.order===3)?18.13:c.guard?14.61:6.338)||c.life?.family&&c.life?.entry&&c.life?.family?.inside)continue;
     if(!medic&&!c.guard&&(incursion||battle||c.life?.fright?.until>gameTime||c.life?.family?.afraid>gameTime))continue;
     if(c.guard&&incursion&&planar(c.p,player.pos)<19.51)continue;
     if(!c.cued)c.p=walkingLocal(c);
     const seen=localSight(watchPoint(c),watchPoint(b),.086);
     if(!seen&&(!medic||d>7.75||abs(c.p[1]-b.p[1])>.55||!localSight(watchPoint(c),add(b.p,[0,1.456,0]))))continue;
-    const rank=d+(medic?-4.073:c.guard?.11:2.926)+(c.life?0:1.239);
+    const assigned=fieldParty.active&&onRoll(c)&&(fieldParty.job===2||fieldParty.order===3);
+    const rank=d+(medic?-4.073:c.guard?.11:2.926)+(c.life?0:1.239)-(assigned?6.17:0);
     if(rank>=score||dangerAt(c.p))continue;
     const dest=casualtySide(c,b);
     if(dest){score=rank;side=dest;choice=c}
@@ -11692,6 +11792,7 @@ function tendingWork(c,dt){
     if(a.start&&gameTime-a.start>1.704){
       b.hp=71;b.down=gameTime+.866;b.hostile=0;b.fear=0;b.stagger=0;b.next=gameTime+3.341;
       b.aftercare=gameTime+9.81;b.vel=[0,0,0];borough.helped++;watch.rescues++;triage.finished++;district.aided++;
+      if(onRoll(c))fieldParty.aid++;
       if(c.life)ambientChatter(c,'先坐稳。慢慢来，我托着你。',2.32,true);
       if(planar(b.p,player.pos)<16.203&&!incursion)toast(c.role+'扶起了'+b.role,1.394);
       breakAid(c);return false
@@ -12208,6 +12309,7 @@ function musterWatch(){
   courtPostings(addGroup);watch.by.get(242).guard=false
 }
 function resetWatch(hard=true){
+  if(fieldParty.job>=0)resetLineOrders();
   dismissHall();ceasePatrol(false);if(hard){relay.audit.length=0;relay.sent=relay.losses=relay.injured=relay.rescued=0}
   if(hard){for(const k in patrolAction)patrolAction[k]=0;district.cover=0}
   watch.bolts.length=0;watch.duel=watch.focus=null;
@@ -12642,6 +12744,7 @@ function tickWatch(dt){
   }
   if(watch.heroic!==!!incursion)resetWatch(false);
   syncWatch();let threat=Infinity;watch.notice='';
+  if(fieldParty.job>=0)lineAnchor(dt);
   rollHall();
   wardRound(dt);
   for(let c of watch.near){
@@ -28422,9 +28525,13 @@ function drawEquipment(time){
 
     const model=scout.cuffs[scoutChoice===6?2:+[1,2,4].includes(scoutChoice)][+(s>0)];
     instance(model,fore,1);
+    if(s===-1&&lineValid()){
+      const trim=lineDress(fieldParty.job);
+      instance(trim.cuff,fore,1);if(fieldParty.lead)instance(trim.braid,fore,1)
+    }
     const base=pt(pose,[0,-.144,.014]),elbowCord=[s*.329,-.52,-.163];
     let last=base;
-    for(let j=1;j<=4;j++){
+    if(!footPatrol())for(let j=1;j<=4;j++){
       let q=j/4,p=add(arcBetween(base,elbowCord,q),[s*.027*sin(q*PI),-.055*sin(q*PI),-.018*sin(q*PI)]);
       instance(cable,wireSpan(last,p,.004),1);last=p
     }
@@ -28612,6 +28719,7 @@ function resetRange(){
   resetAt=0;updateHud();toast('木人已复位')
 }
 function travel(k){
+  if(fieldParty.job>=0)resetLineOrders();
   courseExit();course.summary=null;
   if(boat.aboard){boat.aboard=false;boat.v=boat.throttle=boat.stop=0}
   leaveCannon();tracer=null;landingMark=null;
@@ -28621,7 +28729,7 @@ function travel(k){
   edgeCue=null;player.vy=swingOpen=focusWeight=0;speed=0;ads=0;swap=.32;kick=0;flash=0;reloading=0;wait=0;resetAt=0;
   zooming=false;firing=false;effects=[];marker=0;notice=0;
   $('veil').animate([{opacity:.88},{opacity:0}],{duration:470,easing:'ease-out'});
-  toast(k?'墙顶炮轨　·　靠近墙炮按 X':'Q / E 挂钩或解开　·　W 收　C 放　Z 驻停　·　N 引导',3.63);
+  toast(k?'墙顶炮轨　·　靠近墙炮按 X':footPatrol()?'步兵　·　空格跳跃，Shift 奔跑，左键挥刀':'Q / E 挂钩或解开　·　W 收　C 放　Z 驻停　·　N 引导',3.63);
   updateHud()
 }
 function reload(){
@@ -31162,6 +31270,7 @@ function changeHelm(){
   toast(helm.easy?'辅助挂钩　·　对准光标，7 双发　W 收索':'精准挂钩　·　保留 Q / E 与原速绞盘',1.81)
 }
 function bothSpools(){
+  if(footPatrol())return;
   if(!hud||dead()||mounted||manifold.time||boat.aboard)return;
   const held=flight.hooks.some(h=>h&&!h.landed);
   if(held){
@@ -31252,7 +31361,7 @@ function draftHook(i,preview=false){
 }
 function helmPin(eye,f,r,u,t,badge){
   const el=$('dartPin');
-  if(course.index>=0&&(course.scan?.candidate||course.scan?.denied)||!helm.easy||quiet||boat.aboard||!badge.hidden||mounted||!flight.gas||!hud||dead()||incursion||flight.hooks.some(h=>h&&!h.landed)||manifold.time){
+  if(footPatrol()||course.index>=0&&(course.scan?.candidate||course.scan?.denied)||!helm.easy||quiet||boat.aboard||!badge.hidden||mounted||!flight.gas||!hud||dead()||incursion||flight.hooks.some(h=>h&&!h.landed)||manifold.time){
     el.hidden=true;helm.next=0;return
   }
   const clock=ambient;
@@ -31280,6 +31389,7 @@ function guideCatch(h,p,v){
   return !!h.target||q<21.5&&dot(unit(d),forward())>.715
 }
 function fireHook(i){
+  if(footPatrol()||fieldParty.loan&&lineValid()&&flight.ground)return;
   if(flight.hooks[i]?.landed)freeHook(i);
   if(!hud||dead()||flight.hooks[i]||manifold.time)return;
   if(flight.gas<.24){lowFuel();return}
@@ -31349,6 +31459,7 @@ function fireHook(i){
 
 }
 function dash(){
+  if(footPatrol())return;
   if(!hud||flight.ground||flight.cool>0||manifold.time)return;
   if(flight.gas<1.62){lowFuel();return}
   drawGas(1.62);flight.burst=.22;flight.cool=.65;
@@ -31425,6 +31536,10 @@ function steerBody(dt,m,before,stick,tight){
   m.lead=mix(m.lead,clamp(.848+min(0,bias)*2+max(0,bias)*.31,-1,1),1-exp(-8.91*dt))
 }
 function movePlayer(dt,key){
+  if(footPatrol()){
+    if(flight.hooks[0]||flight.hooks[1])dropLines();
+    flight.plume=flight.burst=0
+  }
   flight.hitRock=false;
   flight.cushion=(flight.cushion||0)*exp(-dt*8);
   // Bend the knees while stepping over a fallen beam. Limit the change in
@@ -31499,9 +31614,9 @@ function movePlayer(dt,key){
       if(j.age>=j.duration)flight.launch=null
     }
   }
-  const powered=flight.gas>0&&!manifold.time;
+  const powered=!footPatrol()&&flight.gas>0&&!manifold.time;
   if(!key('Space'))flight.mantled=false;
-  const fast=key('ShiftLeft')||key('ShiftRight'),brakeJet=key('KeyC')&&!n&&!flight.ground&&hud,jet=!brakeJet&&key('Space')&&!flight.mantled&&hud&&powered&&(!flight.ground||n);
+  const fast=key('ShiftLeft')||key('ShiftRight'),brakeJet=!footPatrol()&&key('KeyC')&&!n&&!flight.ground&&hud,jet=!brakeJet&&key('Space')&&!flight.mantled&&hud&&powered&&(!flight.ground||n);
   // Give the winch time to build height. Ease off its torque progressively
   // as the swing takes the weight. The two cables keep independent lengths.
   const payout=n&&key('KeyC'),stick=dot(r,wish);
@@ -31986,6 +32101,7 @@ function cablePiece(a,b,eye,f,parked=false){
 
 }
 function drawLines(eye,f,r,u){
+  if(footPatrol())return;
   if(mounted)return;
   flight.hooks.forEach((h,i)=>{
     const rewind=rewinding[i],reel=rewind?clamp(1-(gameTime-rewind.t)/rewind.duration):0;
@@ -32051,6 +32167,7 @@ function exhaustStep(dt,m,reel,feed){
   wake.push({t:gameTime,k:m.mist,streams})
 }
 function drawJets(eye,f,r,u){
+  if(footPatrol())return;
   if(mounted)return;
   const m=flight.motion,amount=m?.mist||0,wake=m?.wake;
   if(!wake?.length||!follow.active&&amount<.128)return;
@@ -32136,6 +32253,7 @@ function fireBeacon(type){
   s.signal={type,here,g,born:gameTime,next:0,until:gameTime+life,sky:29,probe:0};
   if(type===2)rouse(eye,39);
   s.smoke=gameTime+10;s.marked++;
+  carrySignal(s.signal);
   tone(466,.254,.181,0,true,281);tone(1927,.12,.816,.084,false,773);
   toast(signalNames[type]+(type===2?'　·　留在原地，尽快转移':type===1?'　·　G 看位置':'　·　G 看集合点'),1.38)
 }
@@ -36218,7 +36336,7 @@ function promptText(){
   const localGuard=approachResident();if(localGuard)return localGuard.label;
   if(lodgings.use)return '';const berth=berthAction();if(berth)return berth.label;
   const tenant=nearbyHost();if(tenant)return 'X　与'+tenant.life.name+'交谈　·　'+tenant.life.desc;
-  if(nearCache())return battle&&fieldKit.stock<2&&fieldKit.locker<=gameTime?'X　补给雷枪、瓦斯与刀片':'X　补给瓦斯与刀片';
+  if(nearCache())return 'X　补给'+(battle&&fieldKit.stock<2&&fieldKit.locker<=gameTime?'雷枪、':'')+(footPatrol()?'刀片与生命':'瓦斯与刀片');
   if(nearDoor()&&liftGate.block.detached)return '南门已破　·　J 复原街区';
   if(nearDoor())return 'X　'+(liftGate.target?'关闭':'升起')+'南门';
   if(nearCannon()&&flight.ground)return 'X　操作墙炮';
@@ -36243,7 +36361,7 @@ function interact(){
   const tenant=nearbyHost();if(tenant){talkAtHome(tenant);return}
   if(nearCache()){
     supplyDarts();
-    renewKit();hp=100;stockGas();reloading=0;tone(920,.32,.3);updateHud();toast('补给完成　·　双罐与刀片已满');return
+    renewKit();hp=100;stockGas();reloading=0;tone(920,.32,.3);updateHud();toast(footPatrol()?'补给完成　·　刀片与生命已满':'补给完成　·　双罐与刀片已满');return
   }
   if(nearDoor()){
     if(liftGate.block.detached){toast('升降门已毁');return}
@@ -37792,6 +37910,512 @@ function boatAction(code){
 
 // South gate flight school. Checkpoints refer to the live roofs and deck.
 // A line must first leave the correct socket and hit the intended solid.
+// Optional South Gate patrol. The guards remain the same people in the town,
+// including their line of sight, testimony, wounded state and duty AI.
+const linePosts=[
+ {name:'调查兵团',color:0x315846,hem:0x9fc1a0,emblem:'罗盘',cloth:'松绿',detail:'从两翼接近可见的巨人，为绕后牵制。',box:'整罐瓦斯',row:3.24,back:1.93,range:13.3,speed:4.64},
+ {name:'驻屯兵团',color:0x8c4031,hem:0xf1c089,emblem:'城垛',cloth:'砖红',detail:'在街口拉开防线，拉远距离投矛压制。',box:'雷枪一支',row:2.54,back:-.76,range:18.1,speed:4.06},
+ {name:'宪兵团',color:0x344761,hem:0xacc7d8,emblem:'菱秤',cloth:'靛青',detail:'优先接应倒地居民，给救护者留出通道。',box:'急救包 · 恢复 28 生命',row:1.81,back:1.66,range:15.7,speed:4.18},
+ {name:'先遣分队',color:0x966123,hem:0xf4d6a1,emblem:'双箭',cloth:'麦金',detail:'在前方探路，发现危险后分开牵制。',box:'备用烟筒 · 重置信号冷却',row:1.83,back:-3.9,range:12.3,speed:5.06},
+ {name:'王城守卫',color:0x523550,hem:0xe0ba66,emblem:'高塔',cloth:'紫棕',detail:'保持贴身护卫，迎击接近队形的巨人。',box:'备用刀刃四对',row:1.48,back:-1.61,range:14.8,speed:4.27}
+];
+const lineMates=[3,4],lineOrders=['跟队','前压','固守','救援'],lineWay=[[0,0,40],[0,0,22],[0,0,59],[0,0,87],[0,0,62]];
+const fieldParty={job:-1,lead:false,boot:false,order:0,point:null,staged:null,last:-1,
+  call:null,smoke:null,nextGive:0,given:0,loan:false,delivery:null,visits:0,
+  goal:0,wait:0,asked:0,chief:3,signal:0,skin:[],active:false,aid:0,
+  response:0,contact:0,at:-5,cmd:-1,from:[0,0,61],prevYaw:0};
+function lineValid(){
+ return fieldParty.job>=0&&!incursion&&!relief&&!vigil&&!tide&&course.index<0
+}
+function footPatrol(){return fieldParty.boot&&lineValid()&&!fieldParty.loan}
+function lineZone(p){
+ return p[0]>-43&&p[0]<44&&p[2]>3.38&&p[2]<122.1
+}
+function squadBlocked(){
+ if(!sceneReady||mode!=='menu')return '请在主菜单整备';
+ if(incursion)return '先按 Y 回到巡防员一方';
+ if(battle||vigil||relief||tide||carriage.stage)return '行动结束后可重新整备';
+ if(course.index>=0)return '先回到训练，按 L 结束';
+ if(warrant.level||watch.duel||raids.grip||entered&&dead())return '请先脱离危险';
+ if(mounted||boat.aboard||lodgings.use)return '请先下炮、离船或结束休息';
+ if(entered&&(!flight.ground||flight.hooks.some(Boolean)||manifold.time||wait||reloading))return '先落稳、解开钩索并完成手上的动作';
+ return ''
+}
+function resetLineOrders(orders=true){
+ const a=fieldParty;
+ a.delivery=a.point=a.call=a.smoke=a.lastThrow=a.lastMark=null;a.chief=3;a.goal=a.wait=a.asked=0;a.at=-5;
+ a.last=-1;a.active=false;
+ if(orders)a.order=0;
+ a.from=[0,0,61];a.prevYaw=0;
+ for(const n of lineMates){
+   const c=watch.by.get(n);
+   if(c?.life){
+     if(c.life.op?.startsWith('unit.')){c.life.task=c.life.route=null;c.life.arrived=0;c.life.op=''}
+     c.life.watch=0;c.life.lineSpot=null;c.life.next=0
+   }
+ }
+}
+function issueKitText(job,boot){
+ return job===0&&boot?'备用刀刃三对':linePosts[job].box
+}
+function showEnlistment(){
+ const d=fieldParty.staged;
+ if(!d)return;
+ const f=linePosts[d.job],lock=squadBlocked();
+ for(let i=0;i<linePosts.length;i++)$('post'+i).setAttribute('aria-pressed',String(i===d.job));
+ for(const [id,on]of [['asLead',d.lead],['asMate',!d.lead],['asBoot',d.boot],['asRider',!d.boot]])$(id).setAttribute('aria-pressed',String(on));
+ showText('lineName',f.name);
+ showText('lineLook',f.cloth+'披风　·　'+f.emblem+'章');
+ showText('lineNature',f.detail);
+ showText('lineBox',issueKitText(d.job,d.boot));
+ showText('lineCheck',d.lead?'9 切换指令。绿烟集合，红烟标定巨人，黑烟掩护撤离。':'跟随带金标的领队。队伍会在路口等你，也会自行迎敌。');
+ showText('lineFoot',d.boot?'步行、跳跃、双刀、信号和墙炮。步兵不配飞索和喷气。':'双刀、双钩与双罐瓦斯。队友沿街跟进，不会上屋顶。');
+ $('rollSheet').style.setProperty('--unitTint','#'+f.color.toString(16).padStart(6,'0'));
+ $('enlist').disabled=!!lock;
+ $('rollClear').disabled=!!lock||fieldParty.job<0;
+ showText('lineLock',lock||'在南门周边集结。专属剧情和训练临时借用装具，结束后落地解钩归还。');
+ showText('enlistText',entered?'整备并继续':'编组出发')
+}
+function rollOpen(){
+ if(mode!=='menu'||!sceneReady||$('rollSheet').open)return;
+ const a=fieldParty;
+ a.staged={job:max(0,a.job),lead:a.job<0?true:a.lead,boot:a.job>=0&&a.boot};
+ showEnlistment();$('rollSheet').showModal()
+}
+function signOn(disband=false){
+ const a=fieldParty,d=a.staged;
+ if(!d||!$('rollSheet').open||squadBlocked()){showEnlistment();return}
+ a.loan=false;a.job=disband?-1:d.job;a.lead=!disband&&d.lead;a.boot=!disband&&d.boot;
+ resetLineOrders();shadowChanged=true;
+ $('rollSheet').close();a.staged=null;
+ $('rollEntry').setAttribute('aria-pressed',String(!disband));
+ showText('lineEntryText',disband?'小队编组':'调整小队');
+ if(disband){document.body.classList.remove('offHarness');return}
+ play(entered?zone:0);tone(712,.11,.092,.012,true,482);
+ if(!lineZone(player.pos)||player.pos[1]>24)toast('小队在南门待命　·　F 返回街区',2.51);
+ else toast(linePosts[a.job].name+'　·　'+(a.lead?'队长　9 下令':'队员　跟随领队')+'　·　B 迎战',3.02)
+}
+function draftChoice(code){
+ const a=fieldParty,d=a.staged;
+ if(!d||!$('rollSheet').open)return false;
+ if(code==='Escape'||code==='KeyP'){$('rollSheet').close();a.staged=null;return true}
+ if(/^Digit[1-5]$/.test(code))d.job=Number(code.at(-1))-1;
+ else if(code==='KeyC')d.lead=!d.lead;
+ else if(code==='KeyF')d.boot=!d.boot;
+ else if(code==='Enter'){signOn();return true}
+ showEnlistment();return true
+}
+function arrangeRoll(){
+ $('rollEntry').onclick=rollOpen;
+ for(let i=0;i<5;i++)$('post'+i).onclick=()=>{if(fieldParty.staged){fieldParty.staged.job=i;showEnlistment()}};
+ for(const [id,k,v] of [['asLead','lead',true],['asMate','lead',false],['asBoot','boot',true],['asRider','boot',false]])$(id).onclick=()=>{
+   if(fieldParty.staged){fieldParty.staged[k]=v;showEnlistment()}
+ };
+ $('rollClose').onclick=()=>draftChoice('Escape');
+ $('enlist').onclick=()=>signOn(false);$('rollClear').onclick=()=>signOn(true);
+ $('rollSheet').addEventListener('close',()=>{fieldParty.staged=null})
+}
+// Orders are valid on the original watch's street network. There is no warp,
+// replacement actor, hidden teleport or remote hit. Officers must see a mark.
+function onRoll(c){
+ return c&&(c.i===3||c.i===4)&&fieldParty.active&&c.life&&!c.life.story&&!c.ward&&!c.detail&&!c.warnCase&&!(c.hostile>gameTime)
+}
+function onTheirFeet(c){
+ return !!c&&c.hp>0&&!c.down&&!c.lost&&!c.captive&&c.away<=gameTime
+}
+function lineUsable(){
+ return lineValid()&&hud&&!warrant.level&&!watch.duel&&!carriage.stage&&!dead()
+}
+function pauseRoll(){
+ const f=fieldParty;
+ if(!f.active)return;
+ f.active=false;f.delivery=null;f.call=null;f.smoke=null;f.point=null;f.order=0;f.last=-1;
+ for(const id of lineMates){
+   const c=watch.by.get(id),a=c?.life;
+   if(!a||!a.op.startsWith('unit.'))continue;
+   a.task=a.route=a.lineSpot=null;a.arrived=0;a.watch=0;a.next=0;a.op=''
+ }
+}
+function wakeLine(){
+ for(const id of lineMates){
+   const c=watch.by.get(id);
+   if(c?.life){c.life.watch=0;c.life.lineSpot=null}
+ }
+}
+function squadTurn(){
+ const f=fieldParty;
+ if(!f.lead){toast('队员　·　跟随领队，队长才能下令',1.56);return}
+ if(!f.active){toast('队友在南门值守　·　回到主街再下令',1.8);return}
+ if(gameTime-f.cmd<.18)return;
+ f.delivery=null;f.cmd=gameTime;f.order=(f.order+1)%4;f.point=f.order===2?f.from.slice():null;
+ f.call=null;f.smoke=null;
+ wakeLine();
+ const line=['归队　·　恢复本队阵形','前压　·　沿朝向向前展开','固守　·　守住脚下街口','救援　·　优先寻找伤员'];
+ toast(line[f.order],1.56);tone(692,.137,.136,.01,false,975);
+ if(f.order!==0)tone(866,.15,.131,.135,false,561)
+}
+function carrySignal(marker){
+ const f=fieldParty;
+ if(!f.active||!f.lead||!lineUsable()||!marker)return;
+ const kind=marker.type;
+ if(kind===0&&!lineZone(marker.here))return;
+ f.call=kind===1?{g:marker.g,at:[marker.g.x,0,marker.g.z],until:marker.until}:null;
+ f.smoke=kind===2?marker:null;
+ f.order=kind===0?2:kind===1?1:3;
+ f.point=kind===0?[marker.here[0],0,marker.here[2]]:null;
+ f.delivery=null;f.signal++;wakeLine()
+}
+function lineAnchor(dt){
+ const f=fieldParty;
+ if(f.job<0)return;
+ if(f.boot&&!lineValid())f.loan=true;
+ if(f.loan&&lineValid()&&flight.ground&&!flight.hooks.some(Boolean)){f.loan=false;f.at=-1}
+ const p=player.pos;
+ if(!lineUsable()||!lineZone(p)||boat.aboard||mounted){pauseRoll();return}
+ if(!f.active){f.active=true;f.at=-1;f.last=-1;f.prevYaw=player.yaw;wakeLine()}
+ if(f.last>=0&&gameTime-f.last<.121)return;
+ const gap=f.last<0?1:gameTime-f.last;
+ f.prevYaw+=clamp(yawDiff(player.yaw,f.prevYaw),-gap*3.7,gap*3.7);
+ f.last=gameTime;
+ if(p[1]<2.4&&p[1]>-.39&&onStreet([p[0],0,p[2]],.26))f.from=[p[0],0,p[2]];
+ else if(planar(f.from,p)>12&&onStreet([p[0],0,p[2]],.36))f.from=[p[0],0,p[2]];
+ if(f.delivery){
+   const a=f.delivery,c=watch.by.get(a.i);
+   if(a.until<gameTime||!onTheirFeet(c)||!onRoll(c)||c.tending||c.attack||planar(p,a.from)>4.4||abs(p[1])>1.35||dangerAt(p)||dangerAt(c.p)){
+     f.delivery=null;c?.life&&(c.life.watch=0)
+   }else if(!a.here&&planar(c.p,p)<3.08&&localSight(getEye(),watchPoint(c),.067)){
+     a.here=true;f.at=-1;toast(c.life.name+'已赶到　·　0 接过补给',1.5)
+   }
+ }
+ if(f.call&&(gameTime>f.call.until||!f.call.g?.hp||!foes.includes(f.call.g))){f.call=null;f.order=0;wakeLine()}
+ if(f.smoke&&gameTime>f.smoke.until){f.smoke=null;f.order=0;wakeLine()}
+ const a=watch.by.get(f.chief),b=watch.by.get(f.chief===3?4:3);
+ if(!onTheirFeet(a)&&onTheirFeet(b)){f.chief=b.i;wakeLine()}
+ const chief=watch.by.get(f.chief);
+ if(!f.lead&&onTheirFeet(chief)&&!battle){
+   const at=planar(chief.p,lineWay[f.goal])<1.4;
+   if(at&&!f.wait)f.wait=gameTime+1.78;
+   if(f.wait&&f.wait<=gameTime&&planar(chief.p,f.from)<8.7){f.wait=0;f.goal=(f.goal+1)%lineWay.length;wakeLine()}
+ }
+}
+function runnerGoal(c,base,side,forward,angle){
+ const v=direction(angle,0),r=cross(v,Y);
+ const target=add(add(base,mul(r,side)),mul(v,forward));target[1]=0;
+ target[0]=clamp(target[0],-42,43);target[2]=clamp(target[2],5.14,120);
+ if(onStreet(target,.337))return target;
+ const save=c.life.lineSpot;
+ if(save&&planar(target,save)<2.29&&onStreet(save,.34))return save.slice();
+ for(const k of [.67,.32,.12,0]){
+   const p=arcBetween([base[0],0,base[2]],target,k);
+   if(lineZone(p)&&onStreet(p,.306))return p
+ }
+ return target
+}
+function goInLine(c,op,to,words,pace,look=null){
+ const a=c.life;
+ if(to)a.lineSpot=to.slice();
+ // Wait for a lane reservation instead of replacing the search target on
+ // every footstep. The existing obstacle probe can still reroute a collapse.
+ if(to&&a.task&&a.op==='unit.'+op&&a.route?.length&&gameTime<(a.followAt||0)&&planar(a.task,to)<3.35)to=a.task;
+ else a.followAt=gameTime+.442;
+ if(to&&planar(c.p,to)<.37&&(!a.task||a.op==='unit.'+op))to=null;
+ pathTask(c,'unit.'+op,to,words,pace,look)
+}
+function coverRisk(c,risk){
+ const f=fieldParty,marked=f.call?.g;
+ if(!battle||risk?.g?.carry||risk?.g&&planar(risk.p,c.p)<8.6)return risk;
+ const k=f.job,view=[47,41,33,56,34][k],front=direction(c.facing,0);
+ let best=risk?.g&&risk.seen?planar(risk.p,c.p):Infinity,pick=risk;
+ // Survey the visible upper body, using the current simulated eye and the
+ // same terrain query as civilian alarm. A red report extends attention,
+ // never the throw distance, and never reveals a target through a wall.
+ for(const g of foes){
+   if(!g||!g.hp||g.fall||g.withdraw||g.dozing||g.storyRaid)continue;
+   const p=[g.x,0,g.z];if(!lineZone(p))continue;
+   const d=planar(c.p,p),signal=g===marked;
+   if(d>(signal?61:view))continue;
+   if(d>34&&!signal&&dot(unit(sub(p,c.p)),front)<-.32)continue;
+   const weight=d-(signal?52:0)-(g.carry?21:0);
+   if(weight>=best)continue;
+   const visible=localSight(watchPoint(c),add(p,[0,5.35*g.s,0]),.48);
+   if(!visible)continue;
+   pick={p,g,seen:true,until:gameTime+.52};best=weight
+ }
+ if(pick?.g&&pick.seen&&pick!==risk){
+   if(!c.life.risk&&gameTime>=(f.spoke||0)){
+     f.spoke=gameTime+5.828;
+     ambientChatter(c,pick.g.carry?'有人被抓，我绕过去！':'前面有巨人，我去牵制！',1.85)
+   }
+   c.life.risk=pick
+ }
+ return pick
+}
+function lineDuty(c,risk){
+ if(!onRoll(c)||!lineUsable())return false;
+ const f=fieldParty,a=c.life,job=linePosts[f.job],s=c.i===3?-1:1;
+ const boss=f.lead,bossMate=watch.by.get(f.chief);
+ const front=direction(f.prevYaw,0);
+ risk=coverRisk(c,risk);
+ const giant=risk?.g;
+ const aid=f.order===3||f.job===2;
+ const now=gameTime,order=f.order;
+ if(giant&&(!giant.hp||giant.fall||giant.withdraw||giant.dozing||!battle))a.risk=risk=null;
+ const d=planar(c.p,f.from);
+ if(c.attack?.defense){
+   goInLine(c,'cast',null,c.attack.rescue?'瞄准抓人的手臂':'准备投矛',0,c.attack.to);
+   return true
+ }
+ if(f.delivery?.i===c.i&&!(risk?.g?.carry)&&(!risk?.g||planar(risk.p,c.p)>15.32)){
+   const at=runnerGoal(c,f.delivery.from,s*1.21,.19,f.prevYaw);
+   goInLine(c,'hand',at,f.delivery.here?'等候交接':'送来补给',min(job.speed,3.82),player.pos);
+   return true
+ }
+ if(risk?.g&&risk.seen){
+   const g=risk.g,p=risk.p,dist=planar(p,c.p),guard=order===2&&f.point?f.point:f.from;
+   const retreat=max(6.45,5.69*g.s),urgent=!!g.carry;
+   const black=f.smoke?.until>now&&!urgent;
+   if(!black&&(!aid||urgent||!triage.cases.size||dist<12))sendSupport(c,a,risk,dist);
+   if(c.attack?.defense){
+     goInLine(c,'cast',null,urgent?'救下被抓者':'投矛牵制',0,c.attack.to);return true
+   }
+   if(dist<retreat||black&&dist<19.5){
+     const away=unit(sub(c.p,p)),back=add(c.p,mul(away,black?6.47:4.6));back[1]=0;
+     const to=runnerGoal(c,back,s*1.21,0,f.prevYaw);
+     goInLine(c,'dodge',to,black?'撤出黑烟':'避开扫击',job.speed+.59,p);return true
+   }
+   const near=planar(p,guard);
+   if(urgent||(!black&&(near<[44,35,27,50,23][f.job]||order===1||!boss)&&
+       (order!==2||near<10.11)&&!(aid&&triage.cases.size&&dist>13.17))){
+     const radius=urgent?11.91:job.range;
+     const phi=atan2(c.p[0]-g.x,-(c.p[2]-g.z))+(dist>radius+4?s*.215:0);
+     const move=dist>radius+2.57||dist<radius-3.17;
+     const to=move?runnerGoal(c,p,0,clamp(radius,retreat+.45,21),phi):null;
+     goInLine(c,'fight',to,urgent?'靠近救人':f.call?.g===g?'接应红烟':move?'迂回牵制':'掩护斩击',move?job.speed:0,p);
+     return true
+   }
+ }
+ if(!boss){
+   if(f.chief===c.i){
+     const p=lineWay[f.goal];
+     const wait=d>11.8||f.wait>now;
+     if(wait&&d>22&&lineZone(f.from)){
+       goInLine(c,'retrieve',runnerGoal(c,f.from,-2.04,3.14,f.prevYaw),'接应队员',job.speed,f.from);return true
+     }
+     if(wait&&now>f.asked&&d>11.8){f.asked=now+6.8;ambientChatter(c,'跟上，我在街口等你。',1.9)}
+     goInLine(c,'guide',wait?null:p.slice(),wait?'等候队员':'带队巡逻',wait?0:2.22,wait?f.from:p);
+   }else{
+     const head=onTheirFeet(bossMate)?bossMate:c;
+     const at=runnerGoal(c,head.p,1.63,-1.99,head.facing);
+     goInLine(c,'rear',at,'侧后掩护',planar(c.p,at)>6?job.speed:2.91,head.p);
+   }
+   return true
+ }
+ const base=order===2&&f.point?f.point:f.from;
+ const mark=f.call?.g;
+ const smoke=f.smoke;
+ let at=runnerGoal(c,base,job.row*s,order===2?.26:order===1?7.15:order===3?-2.78:-job.back,f.prevYaw);
+ let words=order===2?'守住集合点':order===1?'向前展开':order===3?'掩护救护':'随队巡防';
+ if(mark){
+   // Use only the last reported coordinates when visual contact was lost.
+   const seen=f.call.at;
+   if(seen&&lineZone(seen)){at=runnerGoal(c,seen,s*2.6,-7,f.prevYaw);words='前往红烟'}
+ }else if(smoke){
+   const away=unit(sub(c.p,[smoke.here[0],0,smoke.here[2]]));
+   const dest=add([smoke.here[0],0,smoke.here[2]],mul(away,8.33));
+   at=runnerGoal(c,dest,s*.57,-1.2,f.prevYaw);words='退离黑烟'
+ }
+ const look=add(base,mul(front,9));
+ if(planar(c.p,at)<.65)words=order===2?'警戒':order===3?'留意伤员':'就位';
+ goInLine(c,'order'+order,at,words,job.speed*(planar(c.p,at)<2?.58:1),look);
+ return true
+}
+function lineSupply(){
+ const f=fieldParty;
+ if(!f.active){toast('补给员在南门主街',1.27);return}
+ if(f.nextGive>gameTime){toast('补给整理中　·　'+Math.ceil(f.nextGive-gameTime)+' 秒',1.07);return}
+ if(!flight.ground||manifold.time||reloading||raids.grip){toast('站稳后再接过补给',1.21);return}
+ let mate=null,dist=4.01;
+ for(const id of lineMates){
+   const c=watch.by.get(id);
+   if(!onRoll(c)||!onTheirFeet(c)||c.attack||c.tending||c.stagger>0)continue;
+   const d=hypot(...sub(player.pos,c.p));
+   if(d<dist&&abs(player.pos[1]-c.p[1])<1.35&&localSight(getEye(),watchPoint(c),.067)){mate=c;dist=d}
+ }
+ if(!mate){
+   const p=player.pos;
+   if(!f.delivery&&p[1]<1.35&&p[1]>-.5&&!dangerAt(p)&&lineZone(p)&&onStreet(p,.235)){
+     let best=23.73,runner=null;
+     for(const id of lineMates){
+       const c=watch.by.get(id);if(!onRoll(c)||!onTheirFeet(c)||c.tending||c.attack||c.stagger>0||dangerAt(c.p))continue;
+       const d=planar(c.p,p);if(d<best){runner=c;best=d}
+     }
+     if(runner){
+       f.visits++;f.at=-1;
+       f.delivery={i:runner.i,from:[p[0],0,p[2]],here:false,until:gameTime+11.47};
+       runner.life.watch=0;runner.life.lineSpot=null;
+       toast('已呼叫'+runner.life.name+'　·　等他走近再按 0',1.96);return
+     }
+   }
+   toast(f.delivery?'在原地等一等　·　4 米内按 0 接取':'靠近空闲的队友　·　4 米内接取',1.32);return
+ }
+ let got='';
+ if(f.job===0&&!f.boot){
+   if(manifold.second<99.95){manifold.second=100;got='补满备用气罐'}
+   else if(flight.gas<99.95){flight.gas=100;got='换上满气罐'}
+   if(got)manifold.warn=0
+ }else if(f.job===1){
+   if(!battle){toast('雷枪只在迎战时配发　·　B 迎战',1.43);return}
+   if(fieldKit.stock<2){fieldKit.stock++;got='雷枪 +1'}
+ }else if(f.job===2){
+   if(hp<100){const n=min(28,100-hp);hp+=n;got='包扎　生命 +'+n}
+ }else if(f.job===3){
+   if(fieldKit.smoke>gameTime+.05){fieldKit.smoke=gameTime;got='换上备用烟筒'}
+ }else{
+   const n=min(f.job===0?3:4,kit.cap-1-kit.spare);
+   if(n>0){kit.spare+=n;got='刀刃 +'+n+' 对'}
+ }
+ f.delivery=null;wakeLine();
+ if(!got){toast('现在不需要这份补给　·　留着备用',1.23);return}
+ f.given++;f.nextGive=gameTime+60;f.at=-1;
+ ambientChatter(mate,'接好，别离队太远。',1.38,true);
+ tone(659,.09,.133,0,false,914);tone(920,.122,.115,.134,false,622);
+ toast(mate.life.name+'递来补给　·　'+got,1.66);updateHud()
+}
+function notePartner(c){
+ if(!c||c.away>gameTime||c.lost)return '离队';
+ if(c.captive)return '被抓';if(c.down||!c.hp)return '负伤';if(c.tending)return '救护中';
+ if(c.attack?.defense)return c.attack.rescue?'正救人':'投矛';
+ if(!onRoll(c))return '执勤';
+ if(c.life?.stuck>.58||c.life?.skipped>1&&c.life?.task&&!c.life?.route&&!c.life?.arrived)return '绕路';
+ return c.life?.desc||'赶来'
+}
+function partyBar(){
+ const f=fieldParty,el=$('unitBar');
+ document.body.classList.toggle('offHarness',footPatrol());
+ const quietPost=!lineValid()||!hud||quiet||dead()||mounted||boat.aboard||!lineUsable()||!!(course.summary&&gameTime-course.finish<6.8);
+ el.hidden=quietPost;
+ if(quietPost){document.body.classList.remove('unitLive');return}
+ document.body.classList.add('unitLive');
+ if(gameTime<f.at&&gameTime>f.at-.5)return;
+ f.at=gameTime+.143;
+ const ord=f.smoke?'黑烟撤离':f.call?'红烟接应':lineOrders[f.order];
+ const tag=!f.active?'南门待命':f.lead?'队长 · '+ord:'队员 · 跟随'+(f.chief===3?'崖':'越');
+ showText('unitRank',linePosts[f.job].name+(f.boot?(f.loan?' / 待还索':' / 步兵'):' / 机动'));
+ const recent=f.active&&f.lastMark&&gameTime-f.lastMark.t<1.73;
+ showText('unitOrder',recent?(watch.by.get(f.lastMark.mate)?.life?.name||'队友')+(f.lastMark.red?'命中红烟目标':'投矛命中'):tag);
+ const info=[];
+ if(f.active)for(const id of lineMates){
+   const c=watch.by.get(id);if(!c)continue;
+   const d=Math.ceil(hypot(...sub(c.p,player.pos)));
+   info.push((c.life?.name||'队友')+' '+notePartner(c)+(onTheirFeet(c)?' '+d+'m':''))
+ }
+ const cool=f.nextGive>gameTime?'整理 '+Math.ceil(f.nextGive-gameTime)+'s':'0 '+issueKitText(f.job,f.boot).split(' · ')[0];
+ showText('unitRead',info.join('　')||'仅在南门主街附近协同');
+ showText('unitKeys',f.loan?'落地解钩后归还装具':f.delivery?(f.delivery.here?'0 接过补给':'队友赶来中　·　留在附近'):f.active?(f.lead?'9 换令　':'跟随金标　')+cool:'F 返回南门　·　P 菜单 4 整备')
+}
+function flagParty(eye,f,r,u,t){
+ const a=fieldParty,x=$('unitMate0'),y=$('unitMate1');x.hidden=y.hidden=true;
+ if(!a.active||!lineUsable()||quiet||mounted||boat.aboard||zooming||!hud||$('unitBar').hidden)return;
+ const labels=[];
+ for(let i=0;i<2;i++){
+   const c=watch.by.get(lineMates[i]);if(!onRoll(c)||c.away>gameTime||c.lost)continue;
+   const leader=!a.lead&&a.chief===c.i,b=watchPoint(c);
+   const delta=sub(add(b,[0,c.down?.59:.83,0]),eye),z=dot(f,delta);
+   const tag=i?y:x;
+   const d=hypot(...delta);if(d<1||d>40)continue;
+   let sx=dot(delta,r)/(max(.3,z)*t)*innerHeight/innerWidth,sy=-dot(delta,u)/(max(.3,z)*t);
+   const off=z<.36||abs(sx)>.894||abs(sy)>.742;
+   if(off&&!leader)continue;
+   if(off){sx=sx>=0?.876:-.876;sy=.03}
+   if(!off&&((abs(sx)<.119&&abs(sy)<.118)||sy<-.54&&sx>.34))continue;
+   if(!off&&(!c.lineView||c.lineView.when<=gameTime||c.lineView.when>gameTime+.23)){
+     c.lineView={ok:localSight(eye,b,.128),when:gameTime+.131}
+   }
+   if(!off&&!c.lineView.ok)continue;
+   if(labels.some(l=>abs(l[0]-sx)*innerWidth<148&&abs(l[1]-sy)*innerHeight<54))sy-=52/innerHeight;
+   labels.push([sx,sy]);tag.hidden=false;tag.style.left=50+50*sx+'%';tag.style.top=50+50*sy+'%';
+   tag.dataset.kind=c.down||c.captive?'hurt':leader?'lead':'mate';
+   showText(tag.id,(off&&sx<0?'← ':'')+(leader?'领队 ':c.down?'救护 ':c.captive?'被抓 ':'')+c.life.name+(off&&sx>0?' →':''))
+ }
+}
+// A local sew pattern shares the live cape's curved surface and all 35 wind
+// samples. Build only the selected company's cloth and reuse it on two bodies.
+function lineDress(job){
+ const f=fieldParty;
+ if(f.skin[job])return f.skin[job];
+ const post=linePosts[job],gold=post.hem,wool=post.color,edge=tint(wool,.59),coal=0x222925,cream=0xf0e4be;
+ const icons=[
+  [[0,-1,0,1],[-.8,0,.8,0],[0,-.86,.36,0],[0,-.86,-.36,0],[-.36,0,0,.82],[.36,0,0,.82]],
+  [[-.67,.78,-.67,-.6],[.67,.78,.67,-.6],[-.62,-.16,.62,-.16],[0,-.12,0,-.68],[-.67,.66,-.26,.66],[.67,.66,.26,.66],[-.29,.66,-.29,.34],[.29,.66,.29,.34],[-.29,.34,.29,.34]],
+  [[0,-.91,-.76,0],[0,-.91,.76,0],[-.76,0,0,.91],[.76,0,0,.91],[0,-.39,0,.39],[-.33,0,.33,0]],
+  [[-.74,-.19,0,-.81],[0,-.81,.74,-.19],[-.74,.51,0,-.11],[0,-.11,.74,.51],[0,.15,0,.88]],
+  [[-.52,.81,-.37,-.33],[.52,.81,.37,-.33],[-.57,-.32,.57,-.32],[-.56,-.69,0,-.25],[0,-.25,.56,-.69],[-.56,.81,.56,.81],[0,.16,0,.42]]
+ ];
+ const cloth=scratchMesh('Colours / '+post.emblem,()=>{
+   const tip=f.pattern;
+   for(let i=0;i<22;i++)for(let j=0;j<9;j++){
+     const x=i/11-1,y=j/9;
+     const P=(h,v)=>tip(x+h/11,y+v/9);
+     quad(P(0,0),P(0,1),P(1,1),P(1,0),j===8||i===0||i===21?edge:tint(wool,.92+.116*cos(x*12)),11)
+   }
+   function band(a,b,p,q,z,c,n=7,w=.018){
+     const l=hypot(p-a,q-b),dx=(q-b)*w/l,dy=-(p-a)*w/l;
+     const at=(t,s)=>tip(mix(a,p,t)+dx*s,mix(b,q,t)+dy*s,z);
+     for(let j=0;j<n;j++)quad(at(j/n,1),at((j+1)/n,1),at((j+1)/n,-1),at(j/n,-1),c,11)
+   }
+   band(-.99,.913,.99,.913,.0032,gold,36,.009);
+   for(const s of [-1,1]){
+     band(s*.94,.02,s*.94,.906,.004,gold,10,.008);
+     for(let n=0;n<10;n++){
+       const x=s*(.065+.088*n);
+       band(x,.957,x+s*.047,.957,.0033,gold,1,.005)
+     }
+   }
+   const border=[[0,.117],[.428,.236],[.383,.598],[0,.857],[-.383,.598],[-.428,.236]];
+   for(let j=0;j<6;j++){
+     const a=border[j],b=border[(j+1)%6];band(...a,...b,.0064,coal,7,.034);band(...a,...b,.0096,gold,7,.018)
+   }
+   for(const [x0,y0,x1,y1] of icons[job]){
+     const a=.286*x0,b=.456+.219*y0,x=.286*x1,y=.456+.219*y1;
+     band(a,b,x,y,.012,coal,6,.041);band(a,b,x,y,.0158,cream,6,.026)
+   }
+ });
+ const cuff=scratchMesh('Service cuff / '+post.emblem,()=>{
+   const a=[0,-.23,0],b=[0,-.147,0];
+   tube(a,b,.0555,wool,8,16,.0635,false);
+   for(let y of [-.228,-.158])tube([0,y,0],[0,y+.009,0],y<-.19?.0568:.064,gold,7,16,y<-.19?.0578:.0648,false)
+ });
+ const braid=scratchMesh('Rank / two bars',()=>{
+   for(let y of [-.206,-.185])tube([0,y,0],[0,y+.009,0],y<-.19?.0597:.062,0xffcf76,7,16,y<-.19?.0609:.0631,false)
+ });
+ const belt=scratchMesh('Foot patrol / satchel',()=>{
+   // The ground detachment carries soft pouches and a leather scabbard.
+   const leather=0x523525,thread=0xa97140;
+   for(let s of [-1,1]){
+     box(s*.139,.947,.133,.174,.153,.095,leather,8);
+     box(s*.139,.976,.189,.177,.072,.018,thread,8);
+     box(s*.139,.947,.197,.029,.071,.011,leather,8);
+     box(s*.139,.938,.205,.021,.024,.01,gold,7);
+     box(s*.171,1.011,.136,.039,.112,.077,leather,8);
+     beam([s*.202,.983,.043],[s*.196,.684,.201],.051,.069,leather,8);
+     for(let t of [.04,.85]){
+       const p=arcBetween([s*.202,.983,.043],[s*.196,.684,.201],t);
+       box(...p,.057,.023,.073,gold,7)
+     }
+   }
+   box(0,1.047,.166,.307,.094,.082,wool,8);
+   for(let x of [-.102,.102])box(x,1.047,.173,.024,.102,.079,leather,8)
+ });
+ const tab=scratchMesh('Service tab / '+post.emblem,()=>{
+   const left=[-.152,1.434,-.118],low=[-.092,1.292,-.152];
+   beam(left,low,.072,.018,wool,8);
+   for(let s of [-1,1])beam([-.15+s*.024,1.432,-.132],[-.092+s*.024,1.292,-.165],.007,.005,gold,7);
+   box(-.116,1.343,-.163,.053,.052,.012,coal,8);
+   for(const [x0,y0,x1,y1] of icons[job])beam([-.116+.022*x0,1.343-.021*y0,-.172],[-.116+.022*x1,1.343-.021*y1,-.172],.0049,.0049,cream,7)
+ });
+ return f.skin[job]={cloth,cuff,braid,belt,tab}
+}
+arrangeRoll();
 const instructor=[4.874,0,51.32];
 const course={index:-1,start:0,best:0,points:[],finish:-10,talk:-9,turn:false,tries:0,brake:false,split:0,settled:-1,seen:0,
   bestManual:0,manual:false,at:0,cut:-9,release:false,scan:null,stamp:-1,notice:0,reason:'',splits:[],summary:null};
@@ -37806,6 +38430,7 @@ function visitClass(){
   if(course.index>=0&&helm.easy)course.turn=true
 }
 function courseExit(){
+  if(course.index>=0&&fieldParty.boot)fieldParty.loan=flight.hooks.some(Boolean)||!flight.ground;
   course.index=-1;course.turn=course.brake=false;course.settled=-1;
   course.scan=null;course.stamp=-1;helm.next=0;helm.pin=null;
   $('landingGuide').hidden=$('drillBoard').hidden=true;
@@ -38505,6 +39130,13 @@ function pedestrian(index,origin,variant,angle,trip,eye,forwardDir,shadows,guest
   const courier=index>=crew.length&&index<crew.length+16&&!trip;
   const clerk=index>=crew.length+16&&index<crew.length+24&&p[1]>2;
   const papers=!!(courier||clerk)&&d<11.26&&!live;
+  const linked=(c.i===3||c.i===4)&&onRoll(c)&&lineUsable();
+  if(linked&&d<25.1){
+    const outfit=lineDress(fieldParty.job);
+    const coat=fall>.001?mm(fit,scale(1,1-.24*land,1-.41*land)):fit.slice();
+    coat.cloth=[t*5.3,.081*march+.239*charge,-.217*twist,1];
+    instance(outfit.cloth,coat);instance(outfit.tab,fit)
+  }
   const compact=!c.captive&&d>13.849&&wave<.022&&(!live||d>(c.life?22.3:61.4)&&!c.attack&&fall<.032);
   if(compact){
     const rig=(villager?townRigs:garrisonRigs)[variant];
@@ -39909,6 +40541,7 @@ function valveSleeve(coat,s){
       .133+.116*t+.024*sin(11*x+.24)*t-.092*x*x+.027*sin(t*PI)+offset]
     point.weave=[x*.5+.5,t];return point
   }
+  fieldParty.pattern=clothPoint;
   for(let i=0;i<24;i++)for(let j=0;j<9;j++){
     let x=i/12-1,t=j/9;
     const P=(i,j)=>clothPoint(x+i/12,t+j/9);
@@ -40526,6 +41159,7 @@ const tanhGaze=(t,i)=>Math.tanh(4.61*sin(t*1.312+i*1.989-.17));
 function poseScout(draw,portrait,rig){
   const {flight,player,step,speed,swingSide,ads,wait,ambient,model}=rig;
   const attending=!!portrait?.station,pilot=portrait?.pilot;
+  const service=!portrait&&!model&&lineValid()?lineDress(fieldParty.job):null,bootDuty=!!service&&footPatrol();
   const yaw=portrait?portrait.yaw:rigHeading(rig),neckTurn=portrait?0:atan2(sin(yaw-player.yaw),cos(yaw-player.yaw));
   const pitch=portrait?portrait.pitch??0:player.pitch*(1-.82*(flight.holdWeight||0));
   const index=portrait?.index??scoutChoice,who=recruits[index],width=who.weight;
@@ -40593,12 +41227,13 @@ function poseScout(draw,portrait,rig){
     const flap=mat(clothRig,shift(0,1.516,.087),rotX(.245*lean-.042*billow),rotY(.093*pullBack),rotZ(.099*(bank-roll)),shift(0,-1.516,-.087));
     flap.cloth=[ambient*5.3+(aero?.flutter||0),billow,pullBack,1+clamp((aero?.billow||0)*.055,-.17,.17)];
     if(!portrait&&!model&&pennon.active&&pennon.fade>.001){flap.weave=pennon.d;flap.cloth[3]=2+pennon.fade}
-    draw(scout.mantle,flap);
+    draw(service?service.cloth:scout.mantle,flap);
   }
   const kitRoot=rigPack(frame,index);
-  draw(scout.gear,kitRoot);
+  if(service)draw(service.tab,clothRig);
+  if(bootDuty)draw(service.belt,kitRoot);else draw(scout.gear,kitRoot);
   const rotation=pilot?ambient*9:portrait?0:aero?.rotor||0;
-  draw(scout.impeller,mat(kitRoot,shift(0,.959,0),rotZ(rotation),shift(0,-.959,0)));
+  if(!bootDuty)draw(scout.impeller,mat(kitRoot,shift(0,.959,0),rotZ(rotation),shift(0,-.959,0)));
   const nod=.51*pitch+(.61+.117*stream)*lean+.018*sin(ambient*1.66)+.009*sin(ambient*.811+index)+.011*run*sin(2*step-.678)-.026*(gait?.startKick||0)-.021+plant*player.pitch*.246-.075*load;
   if(!pilot?.sample){
     const crownFrame=mat(torso,shift(0,1.535,-.007),rotX(nod),rotY(attending?-.319-.423*sin(player.yaw):portrait?-.078+.061*sin(ambient*.974)+.033*tanhGaze(ambient,index):-.81*twist+clamp(neckTurn,-.913,.913)-.052*stream*lead),rotZ(.017*sin(ambient*1.22+index)-.26*(gait?.roll||0)),scale(who.head*.972));
@@ -40687,10 +41322,10 @@ function poseScout(draw,portrait,rig){
     const walking=(1-airMix)*(cycle?cycle.offset:0);
     const housing=mat(root,rotY(-.311*waistYaw),shift(s*(.236+.017*width),.744+.044*walking+.069*extension*(inside-.6),.157-.16*walking+.087*extension*(1-2*inside)),
       rotY(-s*(.068+.037*fast)),rotX(.316+.136*knee-.273*fast+.286*walking-.117*extension*(1-inside)),scale(.854,.881,.975));
-    draw(scout.case,housing);
+    if(!bootDuty)draw(scout.case,housing);
     // Hangers run between the spool bolt and the outer shoes of the blade case.
     const post=pt(kitRoot,[s*.299,.951,.006]);
-    for(let j of [-1,1]){
+    if(!bootDuty)for(let j of [-1,1]){
       const q=pt(housing,[s*.068,.121,j*.173]);
       const bar=limbFrame(post,q,X,hypot(...sub(q,post)),.81,.70);
       draw(scout.tether,bar)
@@ -40792,6 +41427,7 @@ function poseScout(draw,portrait,rig){
     const [elbow,wrist]=chainTwo(shoulder,target,.306*reach,.277*reach,elbowAim);
     const arm=limbFrame(shoulder,elbow,back,reach*.306/.297,width,width);
     const fore=limbFrame(elbow,wrist,back,reach*.277/(fitting?.266:.253),width,width);
+    if(service&&s===-1){draw(service.cuff,fore);if(fieldParty.lead)draw(service.braid,fore)}
     if(fitting){
       linkJoint(fitting,8+lr,arm,s*.199,1.423,-.011);
       linkJoint(fitting,10+lr,fore,s*.199,1.126,-.011)
@@ -40844,6 +41480,7 @@ function poseScout(draw,portrait,rig){
       draw(kit.edge,pose,9);
       if(!portrait&&draw===instance)cutTrail(pose,sweep,phase>.081&&phase<.419?1-resistanceAtHand*.729:0)
     }
+    if(bootDuty)continue;
     // Short hose slack between the valve and the hip manifold.
     const a=pt(pose,[0,-.146,.015]),b=pt(kitRoot,[s*.288,1.033,-.096]);
     let prev=a;
@@ -41545,6 +42182,11 @@ addEventListener('keydown',e=>{
   if($('guide').open||!sceneReady||e.ctrlKey||e.altKey||e.metaKey)return;
   let c=e.code;
   if(e.repeat||e.isComposing)return;
+  if($('rollSheet').open){
+    if(c==='Enter'&&e.target?.tagName==='BUTTON'&&e.target.id!=='enlist')return;
+    if(c!=='Tab'&&c!=='Space')e.preventDefault();
+    draftChoice(c);return
+  }
   if(folioKey(c)){if(c!=='Enter'&&c!=='Tab'&&c!=='Space')e.preventDefault();return}
   if(mode==='menu'&&(['BracketLeft','BracketRight','Backslash'].includes(c))){
     e.preventDefault();setHour(c==='Backslash'?null:townsday.phase+(c==='BracketRight'?1:-1));return
@@ -41557,6 +42199,7 @@ addEventListener('keydown',e=>{
   if(mode==='menu'&&c==='KeyI'){inspect('gear');return}
   if(mode==='menu'&&c==='KeyY'){openShapes();return}
   if(mode==='menu'&&c==='KeyO'){attemptRun();return}
+  if(mode==='menu'&&(c==='Digit4'||c==='Numpad4')){e.preventDefault();rollOpen();return}
   if(mode==='menu'&&(c==='Digit9'||c==='Numpad9')){visitClass();return}
   if(mode==='menu'&&(c==='Digit8'||c==='Numpad8')){startTide();return}
   if(mode==='menu'&&(c==='Digit6'||c==='Numpad6')){startVigil();return}
@@ -41624,6 +42267,10 @@ addEventListener('keydown',e=>{
   if(c==='KeyT'&&battle){beginFight();return}
   if(dead())return;
   if(raids.grip&&c!=='KeyJ')return;
+  if(lineUsable()&&!mounted&&!boat.aboard){
+    if(c==='Digit9'||c==='Numpad9'){squadTurn();return}
+    if(c==='Digit0'||c==='Numpad0'){lineSupply();return}
+  }
   if(c==='Digit1'||c==='Numpad1'){looseThunder();return}
   if(/^(Digit|Numpad)[345]$/.test(c)){fireBeacon(Number(c.at(-1))-3);return}
   if(course.index>=0&&!mounted&&!boat.aboard){
@@ -41644,6 +42291,9 @@ addEventListener('keydown',e=>{
     if(c==='KeyW'||c==='KeyS')boat.command=c==='KeyW'?1:-1;
     if(c==='Space'||c==='KeyQ'||c==='KeyE')exitFerry(true);
     else if(c.startsWith('Shift'))return
+  }
+  if(footPatrol()&&(c==='KeyQ'||c==='KeyE'||c==='Digit7'||c==='Numpad7'||c==='Backquote'||c==='KeyZ'||c==='Digit2'||c==='Numpad2')){
+    toast('步兵没有飞索和气罐　·　P 回菜单，4 换装',1.56);return
   }
   if(c==='KeyI'){changeHelm();return}
   if(c==='Backquote'||c==='Digit7'||c==='Numpad7'){bothSpools();return}
@@ -42387,6 +43037,7 @@ $('sortie').onclick=()=>{
 $('atlasOpen').onclick=openAtlas;$('mapExit').onclick=closeAtlas;
 function showText(id,s){if($(id).textContent!==s)$(id).textContent=s}
 function showClutch(){
+  if(footPatrol()){showText('belay','');showText('fuelRoute','');showText('supplyReadout','');return}
   const lines=flight.hooks.filter(Boolean),working=lines.filter(a=>!a.landed);
   const h=working.length?working:lines,rest=h.some(a=>a.rest),pin=h.some(a=>a.pinned),landed=h.some(a=>a.landed),
     brake=h.some(a=>a.brake),ride=h.some(a=>a.enemy);
@@ -42431,6 +43082,7 @@ function showClutch(){
   showText('fuelRoute',route)
 }
 function refreshGear(){
+  partyBar();
   fieldReadout();
   runHud();
   showClutch();
@@ -42569,10 +43221,11 @@ function instruments(eye,f){
   if(!lessonTime)lessonTime=gameTime;
   if(mounted||quiet)lessonTime=gameTime;
   if(lesson<lessons.length&&gameTime-lessonTime>7.5){lesson++;lessonTime=gameTime}
-  const msg=mounted?'墙炮　·　Z 转向街区 / 墙外\n鼠标转向和俯仰，A / D 移炮。小菱形是移动目标的提前量。V 看炮车，右键精瞄，左键开火，X 离炮。':lessons[lesson];
+  const msg=footPatrol()&&!mounted?(lesson<lessons.length?'步兵　·　空格跳跃，Shift 奔跑，左键挥刀，X 互动。机动装具可在主菜单 4 中换上。':''):mounted?'墙炮　·　Z 转向街区 / 墙外\n鼠标转向和俯仰，A / D 移炮。小菱形是移动目标的提前量。V 看炮车，右键精瞄，左键开火，X 离炮。':lessons[lesson];
   showText('coach',course.index>=0?'':coaching&&msg&&gameTime-lessonTime>.8&&!mounted||coaching&&mounted&&gameTime-mounted.since<8?msg+'\nN 关闭引导':'');
   const r=unit(cross(f,Y)),u=cross(r,f),t=tan(viewFov()*.5);
   guideCourse(eye,f,r,u,t);
+  flagParty(eye,f,r,u,t);
   neckCue(eye,f,r,u,t);
   const badge=$('cutGuide');
   if(!badge.hidden&&badge.dataset.ready==='yes'){
