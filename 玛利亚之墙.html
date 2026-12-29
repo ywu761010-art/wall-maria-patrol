@@ -1038,6 +1038,82 @@ body[data-mode=play]:has(#dragLook:checked) #world{cursor:grab}
 @media(max-height:550px){#menu #ryeBegin{padding:.2em .56em}#menu .ryeVisit{margin-bottom:.47em}}
 @media(max-width:460px){#menu .ryeVisit .location{font-size:12px;gap:.39em}#menu #ryeBegin{letter-spacing:.055em;font-size:12px}#ryeBegin svg{display:none}}
 @media(max-width:355px){#menu .ryeVisit .location{display:none}}
+/* The same abbreviated route card works on the landing and over the canal. */
+#controls #schoolEntry{
+ width:auto;border-radius:2px;background:linear-gradient(120deg,#283f38f5,#132725ed);
+ box-shadow:inset 3px 0 #d3b374,0 2px 9px #110f0a32;border-color:#bfad80bd;
+ gap:10px;padding:0 15px;color:#f9efd7;font:600 15px var(--serif);letter-spacing:.08em
+}
+#controls #schoolEntry:is(:hover,:focus-visible){background:#436253;border-color:var(--gold)}
+#schoolEntry svg{color:var(--gold);width:23px;height:23px}
+#schoolEntry kbd{font-size:13px;border-color:#dcc69399;margin:0;color:#f6dda7}
+#controls #schoolEntry[hidden],body:not([data-mode=menu]) #schoolEntry,
+#drillBoard[hidden],#drillEdge[hidden],body.details #drillBoard,body.details #drillEdge{display:none}
+#drillBoard{
+ --leaf:#edcf92;left:var(--edge);top:5.7%;width:clamp(274px,21.3vw,338px);
+ padding:13px 17px 11px 18px;pointer-events:none;color:#f9f3e3;
+ background:linear-gradient(105deg,#141f1df0,#192321dd 74%,#192321ba);
+ border-left:3px solid var(--leaf);box-shadow:0 4px 16px #130e081f;
+ font:14px/1.5 "Microsoft YaHei",sans-serif;text-shadow:0 1px 2px #070a09
+}
+#drillBoard[data-phase=ready],#drillBoard[data-phase=end]{--leaf:#a8e5b9}
+#drillBoard[data-phase=reel]{--leaf:#b1ddeb}
+#drillBoard[data-phase=blocked]{--leaf:#ffc194}
+#drillBoard .drillOver,#drillBoard .drillTarget{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.drillOver{font-size:12px;color:var(--leaf);letter-spacing:.09em}
+#drillClock,#drillRange{font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
+#drillClock{color:#efe3ca}
+#drillRange{color:#e1d7bf;font-size:.95em}
+#drillName{font:700 20px/1.45 var(--serif);letter-spacing:.12em}
+.drillTicks{display:flex;gap:5px;margin:7px 0 8px}
+.drillTicks i{height:3px;background:#d6dad332;flex:1}
+#drillBoard[data-leg="2"] i:first-child,#drillBoard[data-leg="3"] i:nth-child(-n+2),#drillBoard[data-leg="4"] i:nth-child(-n+3){background:#88b699}
+#drillBoard[data-leg="1"] i:first-child,#drillBoard[data-leg="2"] i:nth-child(2),#drillBoard[data-leg="3"] i:nth-child(3),#drillBoard[data-leg="4"] i:nth-child(4),#drillBoard[data-phase=end] i{background:var(--leaf)}
+#drillCue{font-size:clamp(13px,1vw,16px);color:var(--leaf);line-height:1.58;text-wrap:pretty}
+#drillTools{font-size:clamp(11px,.84vw,13px);color:#dddbc9;margin-top:7px;letter-spacing:.01em}
+#drillBoard[data-compact=yes] :is(.drillOver,.drillTicks,#drillCue){display:none}
+#drillBoard[data-compact=yes] #drillTools{margin-top:1px}
+#drillEdge{pointer-events:none;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:6px;color:#ffe09c;filter:drop-shadow(0 1px 3px #251c12)}
+#drillEdge i{transform:rotate(var(--bearing));width:23px;height:19px;clip-path:polygon(0 0,100% 50%,0 100%,23% 50%);background:currentColor}
+#drillEdge b{font:600 12px/1.5 "Microsoft YaHei",sans-serif;background:#1b231fe8;padding:1px 6px;white-space:nowrap}
+#drillEdge[data-block=yes]{color:#ffb68a}
+#drillEdge[data-block=yes] i{transform:none;clip-path:none;width:16px;height:4px}
+#landingGuide[data-state]{width:54px;height:54px;border-width:2px;outline:1px solid #fff1bf73;outline-offset:4px}
+#landingGuide[data-state=ready]{border-color:#b2ffcb;box-shadow:0 0 0 1px #102c1bbd,inset 0 0 0 1px #102c1baf,0 0 13px #64bc9288}
+#landingGuide[data-state=ready]::after{content:'✓';background:#214537;border-color:#beffdd;color:#caffd8;font:700 14px/20px sans-serif}
+#landingGuide[data-state=reel]{border-color:#b1ddeb;width:39px;height:39px}
+#landingGuide[data-state=blocked]{border-color:#ffae83;border-style:dashed}
+@media(max-width:1020px){
+ #controls #schoolEntry{font-size:13px;gap:7px;padding:0 10px}
+ #drillBoard{width:min(268px,39vw);padding:9px 12px}
+ #drillName{font-size:17px}
+ #drillTools{font-size:11px;letter-spacing:0}
+}
+@media(max-width:795px){
+ #controls #schoolEntry svg,#controls #openFolio svg,#controls #openFolio kbd{display:none}
+ #controls #openFolio{padding:0 9px;font-size:13px}
+ #controls{gap:5px}
+}
+@media(max-width:600px){
+ #controls #schoolEntry kbd{display:none}
+ #controls button{height:33px;width:33px}
+ #controls #schoolEntry,#controls #openFolio{padding:0 7px;font-size:12px}
+ .brand{gap:5px}
+ #drillBoard{width:min(270px,72vw);top:3%;font-size:12px}
+ #drillBoard .drillOver{font-size:11px}
+ #drillBoard #drillName{font-size:16px}
+ #drillCue{font-size:12px}
+ #drillTools{margin-top:3px}
+ .drillTicks{margin:3px 0 4px}
+}
+@media(max-width:453px){#menu .brand>div{display:none}}
+@media(max-height:530px){
+ #drillBoard{padding:6px 10px;top:3%;max-width:49vw}
+ .drillTicks{margin:3px 0 5px}
+ #drillName{font-size:16px}
+ #drillTools{margin-top:2px}
+ #landingGuide[data-state]{width:38px;height:38px}
+}
 </style>
 </head>
 <body data-mode="loading">
@@ -1127,6 +1203,7 @@ body[data-mode=play]:has(#dragLook:checked) #world{cursor:grab}
   </footer>
 </section>
 <div id="controls">
+<button id="schoolEntry" type="button" title="屋顶训练 · 从教官身边出发" aria-keyshortcuts="9"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path stroke-width="2" d="M2 21 12 11l5 5 9-9M19 7h7v7"/><path d="M3 25h22M7 21l5-5 4 4 5-5"/><circle cx="6.5" cy="8" r="3"/></g></svg><span id="classLabel">机动训练</span><kbd>9</kbd></button>
   <button id="openFolio" title="寻访手记 · K"><svg viewBox="0 0 24 24"><path d="M5 5Q5 3 8 3H20V18H7Q5 18 5 20ZM5 20Q5 21 7 21H20M8 3V18M12 7H17M12 10H16"/></svg>寻访手记 <kbd>K</kbd></button>
   <button id="sound" title="声音开关 · M" aria-label="切换声音"><svg><use id="soundIcon" href="#audio"/></svg></button>
   <button id="full" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
@@ -1201,7 +1278,14 @@ body[data-mode=play]:has(#dragLook:checked) #world{cursor:grab}
   <div id="heading"><span id="zone"></span><div class="grad"><b></b></div></div>
   <div class="helpSmall"><kbd>N</kbd> 机动引导　<kbd>U</kbd> 隐藏界面　<kbd>V</kbd> <span id="whichView">切第三人称</span>　<kbd>Esc</kbd> 暂停<div class="fieldHelp">7 双钩　6 救援　8 破门　O 护送<span>　1 雷枪　3 集合　4 追踪　5 诱离</span></div></div>
 <div id="dartPin" aria-hidden="true" hidden></div>
-  <div id="landingGuide" hidden></div><div id="slow"></div><div id="dispatch"></div><div id="coach"></div><div id="solution"></div><span id="splash" hidden></span><div id="dangerDir"></div><div id="hook0" class="anchor"></div><div id="hook1" class="anchor"></div>
+  <div id="drillBoard" hidden aria-label="屋顶训练">
+  <div class="drillOver"><b id="drillLeg"></b><span id="drillClock"></span></div>
+  <div class="drillTicks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="drillTarget"><strong id="drillName"></strong><span id="drillRange"></span></div>
+  <div id="drillCue"></div><div id="drillTools"></div>
+</div>
+<div id="drillEdge" hidden aria-hidden="true"><i></i><b id="drillBearing"></b></div>
+<div id="landingGuide" hidden></div><div id="slow"></div><div id="dispatch"></div><div id="coach"></div><div id="solution"></div><span id="splash" hidden></span><div id="dangerDir"></div><div id="hook0" class="anchor"></div><div id="hook1" class="anchor"></div>
   <div id="cutGuide" hidden></div>
   <div id="trailSight" hidden></div>
   <div id="cross"><b></b><b></b><b></b><b></b><i></i></div>
@@ -1246,7 +1330,7 @@ body[data-mode=play]:has(#dragLook:checked) #world{cursor:grab}
 <dialog id="guide" aria-labelledby="handTitle">
   <div class="handTop">
     <button id="manualClose" aria-label="关闭操作指南">×</button>
-    <div class="eyebrow">FIELD MANUAL  ·  v1.4.2　/　公开版 · 云炉<b></b></div><h2 id="handTitle">操作与设置</h2>
+    <div class="eyebrow">FIELD MANUAL  ·  v1.4.3　/　公开版 · 云炉<b></b></div><h2 id="handTitle">操作与设置</h2>
   </div>
   <div class="feel">
   <label class="sensitivity">鼠标灵敏度<input id="sensitivity" type="range" min="35" max="200" step="5" value="85"><output id="senseValue" for="sensitivity">85%</output></label>
@@ -1337,7 +1421,7 @@ body[data-mode=play]:has(#dragLook:checked) #world{cursor:grab}
 <dt>拜访住宅<span><kbd>X</kbd></span></dt><dd>门外敲门，等主人应声。有人愿意招待，有人会拒绝或挡路。屋主出门时，有些门没锁。主人回家发现陌生人会追问，破门、伤人或擅闯也可能被邻居看见。</dd>
 <dt>室内与商铺<span><kbd>X</kbd></span></dt><dd>在住宅查看生活物件，在商铺工作台领取物资。沿墙边楼梯上楼，顶层的木窗可以推开。</dd>
 <dt>街坊与援手<span><kbd>X</kbd></span></dt><dd>听到呼救后，附近的人会赶来施救。靠近倒地的人按 X 帮忙。士兵能牵制巨人，击中它抓人的手臂能救下同伴。</dd>
-        <dt>屋顶训练<span><kbd>X</kbd><kbd>L</kbd></span></dt><dd>街区详图选择「机动教官」。X 接受训练，沿四个落点前进。</dd>
+        <dt>屋顶训练<span><kbd>X</kbd><kbd>L</kbd></span></dt><dd>主菜单按 9 直接上课，也能从街区详图找机动教官，按 X 开课。训练中站稳按 9 转向目标，0 重试当前段，L 退出。I 切换辅助和精准。辅助仅在朝向目标且畅通时生效，按住 W 收索，松开可摆荡。</dd>
         <dt>探访王都<span><kbd>G</kbd><kbd>X</kbd></span></dt><dd>地图选「中央王都」。议事厅沿红毯觐见国王，座旁可用金印，绿毯通向档案室。走两侧楼梯上高廊，靠近书案按 X 翻阅手稿。</dd>
         <dt>巡防与送信<span><kbd>X</kbd></span></dt><dd>从广场到钟楼，再去北岸报信。想送驿信可到玛利亚北埠找驿员。</dd>
         <dt>登船与停靠<span><kbd>X</kbd><kbd>W S</kbd><kbd>Shift</kbd></span></dt><dd>X 搭船，W 北行、S 南行，Shift 加速。X 预约停靠或上岸。</dd>
@@ -21604,7 +21688,7 @@ function civilAction(){
   return findLocal(offer)
 }
 function beginLetter(){
-  carriage.stage=1;carriage.stamp=gameTime;waypoint=null;course.index=-1;
+  carriage.stage=1;carriage.stamp=gameTime;waypoint=null;courseExit();
   toast('「把这封信带去麦市。认准蓝白牌，找岸上的驿员。」',3.574);
   tone(387,.166,.346);tone(607,.174,.582,.136)
 }
@@ -28423,6 +28507,7 @@ function collectTurn(x,y){
   a.x=addAxis(a.x,x*g,3.33);a.y=addAxis(a.y,-y*g,1.47*2)
 }
 function settleLook(dt){
+  if(course.turn)alignLesson(dt);
   const a=wheelInput;
   if(!(a.x||a.y)||dt<=0)return;
   if(a.slot!==(mounted||incursion||1)||(!locked&&!fallback)||dead()){clearLook();return}
@@ -28527,7 +28612,7 @@ function resetRange(){
   resetAt=0;updateHud();toast('木人已复位')
 }
 function travel(k){
-  course.index=-1;
+  courseExit();course.summary=null;
   if(boat.aboard){boat.aboard=false;boat.v=boat.throttle=boat.stop=0}
   leaveCannon();tracer=null;landingMark=null;
   shadowChanged=true;
@@ -30265,7 +30350,7 @@ function primeWinch(hooks,v,dt,payout,manual,fast,sail,m){
     }else if(winding){
       // Never snap away slack. Run the unloaded drum first, then let the
       // loaded drum follow the achievable closing speed of the harness.
-      const motor=(fast?40.8:helm.easy&&!h.enemy?21.5+10.9*ease01((raw-7)/24):32.4)*(1-.68*sail);
+      const motor=(fast?40.8:!sail&&onSchoolLine(h)?min(27.2,9.6+sqrt(24*max(0,raw-8))):helm.easy&&!h.enemy?21.5+10.9*ease01((raw-7)/24):32.4)*(1-.68*sail);
       const accel=fast?66.7:47.5;
       h.recentWind=gameTime+.217;
       const freeRun=(fast?48:37)*ease01(max(0,slack)/1.24);
@@ -31069,6 +31154,7 @@ function lookOverShoulder(dt){
 // I toggles assistance. A fired line belongs to the player until released.
 const helm={easy:true,next:0,pin:null,mode:'',fail:'',returnAt:-8};
 function changeHelm(){
+  course.scan=null;course.stamp=-1;if(course.index>=0)course.manual=false;
   helm.easy=!helm.easy;helm.next=0;helm.pin=null;
   $('pilotHelp').checked=helm.easy;$('pilotFree').checked=!helm.easy;
   showText('pilotNote',helm.easy?'瞄准巨人上身按 7，按住 W 绕到背后。停稳后按住右键回望，菱形亮起时按左键。':'各钩顺着瞄准方向发射。自行控制收线、摆向和镜头，松开 W 可保留绳长。');
@@ -31128,6 +31214,11 @@ function shoulderSight(o,f,first,pairing=helm.taking){
 function draftHook(i,preview=false){
   const o=getEye(),f=forward(),r=unit(cross(f,Y)),u=cross(r,f),other=flight.hooks[1-i];
   let blocked=false;
+  if(course.index>=0&&helm.easy){
+    const cast=lessonRay(i,o,f,preview);
+    if(cast?.denied){if(!preview)schoolMiss(cast.denied);helm.fail=cast.denied;return}
+    if(cast)return cast
+  }
   const centre=lineHit(o,f,152),help=helm.easy&&course.index<0;
   const pair=neighbouringBite(other,o,f,r,i,helm.taking&&other?.enemy?{dist:hypot(...sub(other.p,o))}:centre);
   const back=help&&!pair&&shoulderSight(o,f,centre,preview||helm.taking);
@@ -31161,7 +31252,7 @@ function draftHook(i,preview=false){
 }
 function helmPin(eye,f,r,u,t,badge){
   const el=$('dartPin');
-  if(!helm.easy||quiet||boat.aboard||!badge.hidden||mounted||!flight.gas||!hud||dead()||incursion||flight.hooks.some(h=>h&&!h.landed)||manifold.time){
+  if(course.index>=0&&(course.scan?.candidate||course.scan?.denied)||!helm.easy||quiet||boat.aboard||!badge.hidden||mounted||!flight.gas||!hud||dead()||incursion||flight.hooks.some(h=>h&&!h.landed)||manifold.time){
     el.hidden=true;helm.next=0;return
   }
   const clock=ambient;
@@ -31195,6 +31286,7 @@ function fireHook(i){
   const draft=draftHook(i);helm.next=0;
   if(!draft){if(!flight.hooks[1-i])toast(helm.fail,1.35);return}
   const {hit,p,f,cableLength}=draft,other=flight.hooks[1-i];
+  if(course.index>=0){course.turn=false;course.stamp=-1;course.notice=0}
   rewinding[i]=null;
 
 
@@ -31229,6 +31321,13 @@ function fireHook(i){
       enemy:hit.enemy,node:hit.node,local:hit.local,triangle:hit.triangle,bite:hit.bite,fold:hit.fold,localNormal:hit.localNormal,
       support:hit.mesh,stall:hit.mesh?.stall,section:hit.section,material:hit.mesh?.name,normal:hit.normal,latched:false,brake:true,pinned:false,rpm:0,home:hit.mesh?.house,lift:hit.mesh?.lift,dest,rise:dest?.[1]||0,len:cableLength,born:gameTime,engage:gameTime+clamp(cableLength/344,.053,.277),nextTest:gameTime+.19};
     flight.hooks[i].skin=hit.layer;
+    if(draft.lesson){
+      const h=flight.hooks[i],pad=schoolPad(draft.lesson);
+      if(pad){
+        h.lesson=draft.lesson;h.dest=add(pad,[0,draft.lesson.house?1.06:1.95,0]);h.rise=h.dest[1];
+        h.rim=h.dest
+      }
+    }
     if(hit.enemy&&(hit.node===1||hit.node===2)){
       const pose=poseGiant(hit.enemy),v=pose.front,neck=pose.body[0].p;
       const dir=unit([v[0],0,v[2]]),s=hit.enemy.s;
@@ -31334,7 +31433,9 @@ function movePlayer(dt,key){
   flight.cool=max(0,flight.cool-dt);flight.burst=max(0,flight.burst-dt);
   const p=player.pos,v=flight.v,old=p.slice(),f=direction(player.yaw,0),r=cross(f,Y);
   const before=v.slice(),m=flight.motion||(flight.motion=flightFrame());
-  const wish=unit(add(mul(f,key('KeyW')-key('KeyS')),mul(r,key('KeyD')-key('KeyA'))));
+  m.classThrust=0;
+  if(course.brake&&(!key('KeyW')||key('KeyA')||key('KeyD')||key('KeyS')||key('Space')||key('ShiftLeft')||key('ShiftRight')||flight.hooks.some(h=>h&&!h.landed)))course.brake=false;
+  const wish=unit(add(mul(f,(course.brake?0:key('KeyW'))-key('KeyS')),mul(r,key('KeyD')-key('KeyA'))));
   for(let i=0;i<2;i++){
     const h=flight.hooks[i];
     if(!h)continue;
@@ -31365,7 +31466,7 @@ function movePlayer(dt,key){
     if(len>1.65){
       let hit=surfaceHit(origin,unit(vec),len-.32,true);
       if(hit.normal&&hit.dist<len-.64&&hit.dist>.42&&!(h.dest&&len<8&&h.docking)){
-        if(h.blocked){freeHook(i);toast('绳索被挡　·　已脱钩',.75)}else h.blocked=true
+        if(h.blocked){freeHook(i);schoolMiss('飞索擦到障碍　·　0 重试本段');toast('绳索被挡　·　已脱钩',.75)}else h.blocked=true
       }else h.blocked=false
     }
   }
@@ -31438,9 +31539,12 @@ function movePlayer(dt,key){
   const ascent=pair&&n&&powered&&!payout&&!sweep&&hooks.every(h=>h.rim&&(h.ascent||h.rest||flyingUp))&&
     (jet||hooks.every(h=>h.ascent&&p[1]>=h.rim[1]-1.89));
   const lead=hooks[n-1];
+  const piloting=course.index>=0&&powered&&winding&&pair&&!fast&&!jet&&!flight.burst&&!key('KeyS')&&abs(stick)<.08&&
+    hooks.every(h=>onSchoolLine(h)&&h.dest&&!h.ascent&&!h.blocked&&h.latched&&!looseZone(h))&&safeLane(lead.lesson);
+  const training=piloting&&hooks.every(h=>h.docking||lineSlack(h)<.376);
   const cornice=helm.easy&&lead?.home?.bakery&&lead.dest&&lead.docking&&
     hooks.every(h=>h.home===lead.home&&h.dest&&h.latched&&!h.pinned&&!h.blocked&&lineSlack(h)<1.149);
-  const aiding=ascent||n&&!hooks.some(looseZone)&&powered&&!jet&&!payout&&!fast&&winding&&pair&&(cornice||hooks.every(h=>readyCable(h)&&!shallowCrossing(h,p,v)))&&abs(stick)<.13&&!key('KeyS');
+  const aiding=ascent||n&&!hooks.some(looseZone)&&powered&&!jet&&!payout&&!fast&&winding&&pair&&(training||cornice||hooks.every(h=>readyCable(h)&&!shallowCrossing(h,p,v)))&&abs(stick)<.13&&!key('KeyS');
   const arcRun=takeArc(hooks,p,v,!fast&&!jet&&!sideways&&!key('KeyS')&&!flight.burst&&
     (powered&&winding||hooks.every(h=>h.park&&h.rest)));
   const passing=!arcRun&&winding&&hooks.every(h=>h.lane||readyCable(h))&&powered&&pair&&!jet&&!payout&&shoulderPass(hooks[0],p,v,dt,key);
@@ -31474,13 +31578,14 @@ function movePlayer(dt,key){
     if(h.dest&&(n===1||hypot(...sub(hooks[0].p,h.p))<4)){
       const flat=hypot(h.p[0]-p[0],h.p[2]-p[2]);
       if(flat<31&&p[1]>h.dest[1]&&v[1]<0)descent=h.dest[1];
-      if(flat<(h.ascent?16:9)||h.docking){
+      if(flat<(h.ascent?16:training?11.4:9)||h.docking){
         if(!h.docking){
           // Keep clear of the projecting gate balconies until above the rim.
           let dir=unit([p[0]-h.dest[0],0,p[2]-h.dest[2]]);
           h.docking=add(h.p,mul(dir,2.1));
           if(abs(h.p[0])<16&&h.p[2]>-14&&h.p[2]<5)h.docking[2]=p[2]>-5?5:-15
         }
+        if(training)for(const cable of hooks)cable.docking=h.docking;
         if(helm.easy&&h.home?.bakery&&n===2&&hooks[0].home===h.home&&
          hooks[0].dest&&!hooks[0].blocked&&hypot(...sub(hooks[0].p,h.p))<3.811){
           hooks[0].docking=h.docking
@@ -31562,14 +31667,15 @@ function movePlayer(dt,key){
   if(!assist&&!clutch){
     const lift=freeThrust||!payout&&taut&&cables.some(c=>c.taut&&c.u[1]>-.019);
     m.glide=mix(m.glide,lift?0:1,1-exp(-dt*18));
-    if(m.nozzle>.001&&v[1]<24){
+    if(m.nozzle>.001&&v[1]<24&&!piloting){
       const sink=clamp((-v[1]-1.31)/11);
       const thrust=lift?47:12.16+14.01*sink;
       v[1]+=dt*thrust*m.nozzle*clamp((24-v[1])/2.4)*clamp((100-p[1])/17)
     }
   }else m.glide*=exp(-dt*18);
   m.trimLoad=0;
-  const spent=counterJet(v,m,dt,brakeJet,powered)+(active&&battle&&manual&&fast&&powered&&!jet&&!payout&&!sideways&&!key('KeyS')?
+  const trim=piloting&&!assist&&!flight.ground?trimLesson(lead,p,v,m,dt,taut):0;
+  const spent=trim+counterJet(v,m,dt,brakeJet,powered)+(active&&battle&&manual&&fast&&powered&&!jet&&!payout&&!sideways&&!key('KeyS')?
     trimRush(hooks,m,v,dt):0);
   if(powered&&(gasPerSec||spent))drawGas(dt*(gasPerSec+spent+(!strideFeet&&taut&&abs(stick)>.08&&!payout?.219:0)));
   else if(powered&&!strideFeet&&taut&&abs(stick)>.08&&!payout)drawGas(dt*.219);
@@ -31690,7 +31796,7 @@ function movePlayer(dt,key){
   if(assist){
     if(ascent)v[1]+=dt*(hooks.every(h=>h.brake)?22:7);
     let h=assist,d=h.dest,clear=p[1]>=d[1]-.4;
-    if(helm.easy&&h.home?.bakery&&h.docking){
+    if((training||helm.easy&&h.home?.bakery)&&h.docking){
       // Hysteresis only in open air above the projecting ridge. Keep the
       // approach aligned with the rim through the last bit of settling.
       clear=clear||h.docking.over&&p[1]>d[1]-.874;
@@ -31712,7 +31818,8 @@ function movePlayer(dt,key){
     }
     const desired=pre?0:clamp((d[1]-p[1])*4.5,-12,h.ascent?18.7:26);
     v[1]+=clamp((desired-v[1])*(1-exp(-dt*13)),-104*dt,104*dt);
-    if(clear&&hypot(p[0]-d[0],p[2]-d[2])<.57){
+    if(clear&&hypot(p[0]-d[0],p[2]-d[2])<(training?.34:.57)&&(!training||hypot(v[0],v[2])<2.15)){
+      if(training)course.brake=true;
       if(ascent)flight.mantled=true;
       for(const held of hooks){held.landed=true;held.docking=null;held.len=hypot(...sub(held.p,hipPort(held.port)))}
     }
@@ -31848,7 +31955,7 @@ function wireSpan(a,b,r,end=r){
   const x=unit(cross(abs(dir[1])>.94?X:Y,dir));
   return basis(mul(x,r),segment,mul(cross(x,dir),r),a)
 }
-function cablePiece(a,b,eye,f){
+function cablePiece(a,b,eye,f,parked=false){
   const A=sub(a,eye),B=sub(b,eye),v=sub(b,a),va=dot(A,f),vb=dot(B,f);
   if(max(va,vb)<.247)return;
   if(va<.247)a=add(a,mul(v,(.247-va)/(vb-va)));
@@ -31863,7 +31970,8 @@ function cablePiece(a,b,eye,f){
   let prev=a,r0=size(hypot(...sub(a,eye)));
   for(let j=1;j<=steps;j++){
     const end=j===steps?b:arcBetween(a,b,j/steps),r1=size(j===steps?far:hypot(...sub(end,eye)));
-    instance(cable,wireSpan(prev,end,min(r0,r1)*.336+max(r0,r1)*.664));
+    const sizeAtDepth=parked?.00173*max(.247,min(dot(sub(prev,eye),f),dot(sub(end,eye),f))):Infinity;
+    instance(cable,wireSpan(prev,end,min(sizeAtDepth,min(r0,r1)*.336+max(r0,r1)*.664)));
     prev=end;r0=r1
   }
 
@@ -31904,7 +32012,7 @@ function drawLines(eye,f,r,u){
         const t=j/segments,arc=4*t*(1-t);
         let point=j===segments?end:bends?bends[j-1]:add(add(a,mul(y,len*t)),[0,-arc*slack,0]);
         if(!bends&&arc&&ripple>.002)point=add(point,mul(x,ripple*arc*sin(3*PI*t-gameTime*37+i*PI)));
-        cablePiece(prev,point,eye,f);prev=point
+        cablePiece(prev,point,eye,f,!!h?.landed&&follow.active);prev=point
       }
       if(len>.28){
         const axis=bends?unit(sub(end,bends.at(-1))):y,axisX=bends?unit(cross(abs(axis[1])>.94?X:Y,axis)):x;
@@ -31935,7 +32043,7 @@ function exhaustStep(dt,m,reel,feed){
   for(const s of [-1,1]){
     const p=pt(rig,[s*.185,.903,.372]);
     // Rapidly entrained exhaust keeps a fraction of the user's momentum.
-    const angle=clamp(m.nozzle*(1-.76*ease01(speed/29))*(1-.26*m.glide));
+    const angle=clamp(max(m.nozzle,m.classThrust||0)*(1-.76*ease01(speed/29))*(1-.26*m.glide));
     const impulse=pt(rig,[s*(2.3+m.mist*2.05),-1.49-7.82*angle,(3.3+5.81*m.mist)*(1-.647*angle)],0);
     const v=add(impulse,mul(flight.v,min(.388,9.86/max(.1,speed))));
     streams.push({p,v})
@@ -37682,57 +37790,292 @@ function boatAction(code){
 }
 
 
-// This optional patrol drill uses the playable roofs. Each stop has a sight
-// point on a real surface, a landing area and a line-of-sight test.
+// South gate flight school. Checkpoints refer to the live roofs and deck.
+// A line must first leave the correct socket and hit the intended solid.
 const instructor=[4.874,0,51.32];
-const course={index:-1,start:0,best:0,points:[],finish:-10,talk:-9};
+const course={index:-1,start:0,best:0,points:[],finish:-10,talk:-9,turn:false,tries:0,brake:false,split:0,settled:-1,seen:0,
+  bestManual:0,manual:false,at:0,cut:-9,release:false,scan:null,stamp:-1,notice:0,reason:'',splits:[],summary:null};
+const schoolKeys=['Q','E','7','7'],schoolAim=['左钩起步','换钩过街','双钩跨河','翻上墙沿'];
+function classAllowed(){
+  return sceneReady&&!incursion&&!battle&&!tide&&!relief&&!vigil&&!watch.duel&&!warrant.level&&!lodgings.use&&!mounted&&!boat.aboard&&!raids.grip&&(!entered||!dead())&&!carriage.stage
+}
+function visitClass(){
+  if(mode!=='menu'||!classAllowed())return;
+  if(course.index>=0){play(zone);return}
+  goPlace(12);beginCourse();
+  if(course.index>=0&&helm.easy)course.turn=true
+}
+function courseExit(){
+  course.index=-1;course.turn=course.brake=false;course.settled=-1;
+  course.scan=null;course.stamp=-1;helm.next=0;helm.pin=null;
+  $('landingGuide').hidden=$('drillBoard').hidden=true;
+  $('drillEdge').hidden=true
+}
+function safeLane(n){
+  if(!n)return false;
+  if(!n.house)return !missingDeck(n.p[0])&&!missingDeck(n.p[0]-1)&&!missingDeck(n.p[0]+1);
+  const h=n.house,b=n.roof;
+  return !!h.hp&&!h.ruined&&!h.frame?.yieldAt&&!b.detached&&!roofVoid(b,n.p,.38)
+}
+function schoolPad(n){
+  if(!safeLane(n))return null;
+  if(!n.house)return [n.p[0],50,-3.8];
+  const b=n.roof,p=n.p.slice(),j=2-b.axis;
+  for(const delta of [0,-.63,.63,-1.31,1.31]){
+    p[j]=n.p[j]+delta;p[1]=roofAt(b,p);
+    if(!onFootprint(p,b,.01)||p[j]<b.lo[j]+.75||p[j]>b.hi[j]-.75)continue;
+    const all=nearby(p);
+    if(!all.some(q=>q.house===n.house&&q.axis!=null&&onFootprint(p,q,.01)&&abs(roofAt(q,p)-p[1])<.065))continue;
+    if(!all.some(q=>onFootprint(p,q,.4)&&p[1]+1.76>underside(q,p)&&roofAt(q,p)>p[1]+.061))return p.slice()
+  }
+  return null
+}
 function beginCourse(){
-  if(course.index>=0){toast('对准金色圆圈发射钩索　·　按 W 收索靠近落脚　·　L 退出',2.59);return}
+  if(course.index>=0){toast('9 对准落点　·　0 重试本段　·　L 结束训练',2.1);return}
+  if(!classAllowed()){toast('等眼前的事情结束，再来找教官。',1.71);return}
   const points=[];
-  for(let [name,x,z] of [['西街屋脊',20.799,58],['河岸民居',-20.4,70],['跨河至东街',-55.4,67]]){
-    // Track the actual roof when the riverside flank of a plot changes.
+  for(const [name,x,z] of [['西街屋脊',20.799,58],['河岸民居',-20.4,70],['东街屋脊',-55.4,67]]){
     const house=roofs.find(b=>onFootprint([x,0,z],b,.01))?.house;
-    if(!house?.hp){toast('训练屋顶已损坏　·　按 J 修复后再来',2.88);return}
-    const roof=house.blocks.find(b=>b.axis!=null);
-    points.push({name,house,roof,p:[house.x,roof.hi[1]-.258,house.z]})
+    const roof=house?.entry?.ryeRim||house?.blocks.find(b=>b.axis!=null);
+    if(!roof||!house?.hp){toast('训练屋顶已损坏　·　按 J 修复后再来',2.88);return}
+    const p=[house.x,0,house.z];p[1]=roofAt(roof,p)-.258;
+    points.push({name,house,roof,p})
   }
   points.push({name:'墙顶炮轨',p:[-43,46,.13]});
-  course.index=0;course.start=0;course.points=points;course.talk=gameTime;
-  waypoint=null;stockGas();
-  toast('点 Q 钩住圆圈　·　按住 W 上屋顶，再点 Q 解开',3.22);
+  for(const n of points)if(!schoolPad(n)){toast(n.name+'暂时无法落脚　·　J 修复后再来',2.67);return}
+  Object.assign(course,{index:0,start:0,points,talk:gameTime,turn:false,tries:0,brake:false,at:gameTime,manual:!helm.easy,
+    split:0,settled:-1,cut:-9,notice:0,reason:'',scan:null,stamp:-1,summary:null,splits:[]});
+  waypoint=null;stockGas();helm.next=0;helm.pin=null;
+  toast('先看屋脊上的金环　·　按 9 可转向目标',2.46);
   tone(621,.126,.32);tone(823,.134,.38,.173)
+}
+function repeatLeg(){
+  if(!classAllowed()||course.index<0||!hud)return;
+  const again=course.index;
+  let k=again,p=null;
+  while(k>0&&!(p=schoolPad(course.points[k-1])))k--;
+  if(!k){
+    p=places[12][2].slice();
+    if(!onStreet(p,.335)){toast('出发处有障碍　·　请先清开通道',1.79);return}
+  }
+  if(!safeLane(course.points[k])){courseExit();toast('训练路线已损毁　·　J 修复后重试',2.21);return}
+  clearMotion();held.clear();firing=zooming=false;ads=0;speed=0;step=0;
+  player.pos=p;player.vy=0;follow.length=0;zone=0;
+  course.index=k;course.tries++;course.splits.length=k;
+  course.turn=true;course.brake=false;course.at=gameTime;course.cut=-9;course.notice=0;
+  course.settled=-1;course.scan=null;course.stamp=-1;helm.next=0;helm.pin=null;
+  shadowChanged=true;updateHud();
+  $('veil').animate([{opacity:.66},{opacity:0}],{duration:235,easing:'ease-out'});
+  toast('回到第 '+(k+1)+' 段　·　可继续练习，本轮不计最佳',1.68);
+  tone(451,.09,.16)
+}
+// One tap, a bounded turn, and an immediate yield to player input.
+function alignLesson(dt){
+  const n=course.points[course.index];
+  if(!course.turn||!n)return;
+  if(mode!=='play'||!hud||incursion||dead()||battle||!flight.ground||mounted||boat.aboard||wheelInput.x||wheelInput.y||
+    held.has('ArrowLeft')||held.has('ArrowRight')||held.has('ArrowUp')||held.has('ArrowDown')){
+    course.turn=false;return
+  }
+  const d=sub(n.p,getEye()),x=yawDiff(atan2(d[0],-d[2]),player.yaw),y=clampPitch(atan2(d[1],hypot(d[0],d[2])))-player.pitch;
+  const l=hypot(x,y),k=min(1-exp(-dt*10.7),min(.12,dt*3.49)/max(.00001,l));
+  player.yaw+=x*k;player.pitch=clampPitch(player.pitch+y*k);
+  if(l<.006)course.turn=false
+}
+function schoolMiss(message){
+  if(course.index<0)return;
+  course.reason=message;course.notice=gameTime+1.68;course.stamp=-1
+}
+function isSchoolHit(n,mesh,p){
+  return n.house?mesh?.house===n.house&&p[1]>n.roof.base-.88:
+    !!mesh?.name?.startsWith('Wall')&&abs(p[0]-n.p[0])<9.85&&p[1]>40.4&&p[2]>-2&&p[2]<4
+}
+function lessonRay(i,o,f,preview){
+  if(course.index<0||!helm.easy||zooming||!hud||battle||incursion||mounted||boat.aboard)return;
+  const n=course.points[course.index],q=sub(n.p,o),d=hypot(...q);
+  if(d<4||d>151.5||!safeLane(n)||dot(q,f)<d*.9823)return;
+  const right=unit(cross(unit(q),Y)),sign=i?1:-1;
+  let blocked=false;
+  const port=hipPort(i);
+  for(const side of [sign*.595,sign*.242,0,-sign*.51]){
+    const v=unit(add(q,mul(right,side)));
+    if(dot(v,f)<.9769)continue;
+    const hit=lineHit(o,v,min(152,d+1.09)),mesh=hit.mesh;
+    if(!hit.normal||hit.dist<1.25||hit.enemy||mesh?.door||mesh?.debris||mesh?.lift||mesh?.movingBlade||mesh?.ferry)continue;
+    const p=add(o,mul(v,hit.dist));
+    if(!isSchoolHit(n,mesh,p))continue;
+    const delta=sub(p,port),cableLength=hypot(...delta);
+    if(cableLength>152||cableLength<1.1)continue;
+    const obstacle=surfaceHit(port,unit(delta),cableLength-.082,true);
+    if(obstacle.normal&&obstacle.dist>.06){blocked=true;continue}
+    const other=flight.hooks[1-i];
+    if(side&&other&&!other.landed&&hypot(...sub(other.p,p))<.32)continue;
+    return {hit,p,cableLength,f,assist:true,lesson:n}
+  }
+  return {denied:blocked?'腰侧被挡，走到屋脊高处再挂钩':'目标被挡，换个位置或按 0 重试'}
+}
+function onSchoolLine(h){
+  return course.index>=0&&h.lesson&&h.lesson===course.points[course.index]&&helm.easy&&!battle&&!incursion&&hud
 }
 function stepCourse(){
   if(course.index<0)return;
+  if(!classAllowed()){courseExit();if(warrant.level)toast('教官收起了训练旗　·　脱离追捕后再来',1.91);return}
   const next=course.points[course.index],p=player.pos;
-  if(!course.start&&(flight.hooks.some(h=>h?.latched)||!flight.ground))course.start=gameTime;
-  if(next.house&&!next.house.hp){course.index=-1;toast('训练屋顶已毁　·　J 修复，找教官重试',2.55);return}
-  if(!flight.ground||!course.start)return;
-  const ok=next.roof?p[1]>next.roof.base-.16&&onFootprint(p,next.roof,.073):
-    p[1]>=49.98&&abs(p[2]+6)<6.55&&abs(p[0]-next.p[0])<11.9;
-  if(!ok)return;
+  if(!safeLane(next)){courseExit();toast('落点已毁　·　J 修复后从教官处重试',2.53);return}
+  if(helm.easy||course.turn)course.manual=false;
+  if(!course.start&&(flight.hooks.some(h=>h?.latched)||!flight.ground))course.start=course.split=gameTime;
+  const b=next.roof;
+  const supported=flight.ground&&course.start&&(b?onFootprint(p,b,.036)&&abs(p[1]-roofAt(b,p))<.21:
+    p[1]>=49.98&&abs(p[2]+6)<6.25&&abs(p[0]-next.p[0])<11.9);
+  if(!supported||hypot(flight.v[0],flight.v[2])>8.8){course.settled=-1;return}
+  if(course.settled<0){course.settled=gameTime;return}
+  if(gameTime-course.settled<.104)return;
+  course.splits.push(gameTime-course.split);course.split=gameTime;
+  course.settled=-1;course.scan=null;course.stamp=-1;course.at=gameTime;course.notice=0;
   course.index++;tone(664,.18,.26);tone(887,.158,.373,.081);
   if(course.index===course.points.length){
-    const elapsed=gameTime-course.start;
-    const record=!course.best||elapsed<course.best;
-    if(record)course.best=elapsed;
-    course.index=-1;course.finish=gameTime;
+    const elapsed=gameTime-course.start,clean=!course.tries,field=course.manual?'bestManual':'best',record=clean&&(!course[field]||elapsed<course[field]);
+    if(record)course[field]=elapsed;
+    course.summary={elapsed,record,clean,route:course.manual?'精准':'辅助',tries:course.tries,times:course.splits.slice()};
+    course.finish=gameTime;const atRest=course.brake;courseExit();course.brake=atRest;
     renewKit();stockGas();reloading=0;updateHud();
-    toast('训练完成　'+elapsed.toFixed(1)+' 秒　·　'+(record?'本局最佳':'最佳 '+course.best.toFixed(1)+' 秒')+'　·　装备补足',4.3);
+    toast('四段完成　'+elapsed.toFixed(1)+' 秒　·　'+(!clean?'练习完成':record?'本局最佳':'最佳 '+course[field].toFixed(1)+' 秒')+'　·　装备补足',4.3);
     tone(1108,.178,.718,.239)
-  }else toast(['','跨过主街　·　换 E 钩向河边屋顶','飞越运河　·　对准东街的屋脊','抬头瞄墙　·　点 Q，按住 W 登墙'][course.index],2.164)
+  }else{
+    toast(next.name+'　✓　'+course.splits.at(-1).toFixed(1)+' 秒　·　松开 W，准备下一段',1.84)
+  }
+}
+// Look ahead to the lip, not the ridge behind the facade. Camera and shots
+// never change here. Only a powered, straight W approach uses the trim jets.
+function trimLesson(h,p,v,m,dt,taut){
+  if(!taut){
+    // Reeling loose line provides no tension. An independent jet can
+    // reduce the fall until the line retensions, never lift from slack.
+    const impulse=min(dt*30,max(0,dt*22-v[1])*(1-exp(-dt*16))+dt*16*clamp(-v[1]/3));
+    v[1]+=min(impulse,max(0,-v[1]));
+    flight.plume=mix(flight.plume,.53*clamp(impulse/(dt*24)),1-exp(-dt*22));
+    return .81*clamp(impulse/(dt*26))
+  }
+  const x=h.dest[0]-p[0],z=h.dest[2]-p[2],dist=max(.01,hypot(x,z));
+  const dir=[x/dist,0,z/dist],closing=dot(v,dir);
+  const vy=(h.dest[1]+.55-p[1])/clamp((dist-4.8)/max(9,closing),.31,1.38);
+  const target=clamp(vy,-5,17.1);
+  const lift=clamp((target-v[1])*5.5+19.8,0,44);
+  const e=1-exp(-dt*9);
+  const air=clamp(lift/37);
+  m.classThrust=air;
+  // The manual nozzle and this trim use the same gas manifold.
+  v[1]+=dt*lift*.933;
+  const speed=sqrt(50*max(0,dist-3.76))+1.7;
+  const brake=clamp((closing-speed)*e,0,dt*38);
+  const line=unit(sub(h.p,loadCentre())),along=dot(dir,line);
+  const side=[-dir[2],0,dir[0]],lat=clamp(dot(v,side)*e,-dt*19,dt*19);
+  if(along>0)for(const j of [0,2])v[j]-=dir[j]*brake+side[j]*lat;
+  flight.plume=mix(flight.plume,.49*air,1-exp(-dt*18));
+  return .86*air+.25*brake/max(.001,dt*38)
+}
+// Retain the physical point and the projected hint separately. The latter
+// should never tell the player to fire at a line they cannot actually take.
+function classHint(n,cast,clear,aligned,off){
+  const s=course,k=s.index,button=schoolKeys[k];
+  const line=flight.hooks.filter(h=>h&&!h.landed);
+  const valid=line.filter(h=>isSchoolHit(n,h.support,h.p));
+  const wrong=line.find(h=>!valid.includes(h)),w=held.has('KeyW');
+  if(manifold.time>0)return '切换气罐中，先松开 W';
+  if(flight.gas<.24)return '按 2 换一罐气，再试一次';
+  if(course.brake&&w)return '已翻越 · 松开 W 站稳';
+  if(wrong)return '钩偏了 · 再点 '+(wrong.port?'E':'Q')+' 解开这根索';
+  if(valid.length){
+    if(valid.some(h=>!h.latched))return '飞钩已发出 · 听到扣响再收索';
+    if(valid.some(h=>h.blocked))return '绳路受阻 · 松开 W，转到檐外';
+    if(held.has('KeyC'))return '正在放索 · 松开 C，按 W 收回';
+    if(valid.some(h=>h.pinned))return '已锁索减摆 · W 继续，Z 解开';
+    if(valid.some(h=>h.rest))return '已靠墙 · 按住空格翻上去';
+    if(valid.some(h=>h.docking||h.ascent))return '准备翻越 · 保持 W，落稳后松开';
+    if(w){
+      if(held.has('KeyA')||held.has('KeyD'))return '侧摆中 · 松开方向键，W 收索';
+      if(held.has('ShiftLeft')||held.has('ShiftRight')||held.has('Space'))return '正在加速 · 只留 W，稳住落点';
+      if(!helm.easy)return '收索中 · 看准高度，松 W 留惯性';
+      if(!valid.every(h=>h.lesson))return '自由收索 · 靠近后用空格翻越';
+      return k===2?'松 W 摆荡，按 Z 减摆':'收索中 · 只按 W，接近时会减速'
+    }
+    if(flight.ground)return '已挂稳 · 按住 W 收索起飞';
+    return '松手保留索长 · W 收，C 放，Z 减摆'
+  }
+  if(course.settled>=0)return '稳住脚下，准备换钩';
+  if(!flight.ground)return flight.hooks.some(h=>h?.landed)?'等双脚落稳 · 先松开 W':'空中无牵引 · C 制动，0 重试';
+  if(s.turn)return '转向目标中 · 动鼠标随时接管';
+  if(s.notice>gameTime&&!cast?.candidate)return s.reason;
+  if(off)return '顺着箭头转向 · 也可按 9 看向目标';
+  if(!clear)return '视线被挡 · 换位置或按 0 重试';
+  if(!aligned)return '把准星移进金环 · 9 转向';
+  if(cast?.denied)return cast.denied;
+  if(zooming&&helm.easy)return '松开右键，恢复辅助瞄准';
+  if(!cast?.candidate)return helm.easy?'向金环再靠近一点':'精准模式 · 细调到屋顶或墙沿';
+  const landed=flight.hooks.find(h=>h?.landed);
+  if(landed&&button!=='7'&&((button==='Q')===!landed.port))return '点 '+button+' 解旧索，再点一次发射';
+  return (k===0?'点 Q 发左钩':k===1?'点 E 换右钩':k===2?'点 7 双钩过河':'点 7 钩墙，准备登顶')+' · 按住 W'
 }
 function guideCourse(eye,f,r,u,t){
-  const el=$('landingGuide');el.hidden=true;
-  if(course.index<0||mounted||!hud||battle||boat.aboard)return;
-  const next=course.points[course.index],v=sub(next.p,eye),z=dot(v,f);
-  if(z<1.53)return;
-  const x=dot(v,r)/(z*t)*innerHeight/innerWidth,y=dot(v,u)/(z*t);
-  if(abs(x)>.91||abs(y)>.835)return;
-  const dist=hypot(...v),ray=surfaceHit(eye,unit(v),max(0,dist-.16));
-  if(ray.normal&&!(next.house&&ray.mesh?.house===next.house)&&!(!next.house&&ray.mesh?.name?.startsWith('Wall')&&ray.dist>dist-1.9))return;
-  el.hidden=false;el.style.left=50+50*x+'%';el.style.top=50-50*y+'%';
-  el.dataset.stage=course.index+1
+  const s=course,n=s.points[s.index],el=$('landingGuide'),arrow=$('drillEdge'),board=$('drillBoard');
+  el.hidden=arrow.hidden=true;
+  const visible=hud&&!quiet&&!battle&&!incursion&&!boat.aboard&&!mounted;
+  const score=!n&&visible&&s.summary&&gameTime-s.finish<6.8;
+  board.hidden=!visible||!n&&!score;
+  if(board.hidden)return;
+  if(score){
+    const d=s.summary;
+    board.dataset.phase='end';board.dataset.leg=4;board.dataset.compact='no';
+    showText('drillLeg',d.tries?'练习完成　·　重试 '+d.tries+' 次':d.route+'　·　全程完成');
+    showText('drillClock',d.elapsed.toFixed(1)+' s');showText('drillName','南门墙顶');showText('drillRange',d.record?'本局最佳':'已补给');
+    showText('drillCue',d.times.map((v,i)=>v.toFixed(1)+'s').join('   /   '));
+    showText('drillTools',flight.hooks.some(h=>h?.landed)?'按 Z 收回旧索　·　菜单按 9 重练':d.tries?'各段含重试时间 · 本轮不计纪录':'回到主菜单，按 9 可重练');return
+  }
+  const k=s.index,v=sub(n.p,eye),z=dot(v,f),length=hypot(...v),distance=hypot(...sub(n.p,player.pos));
+  const px=dot(v,r)*innerHeight/innerWidth,py=dot(v,u);
+  const x=px/(max(.001,z)*t),y=py/(max(.001,z)*t);
+  const off=z<.5||abs(x)>.885||abs(y)>.76;
+  const o=getEye(),sight=forward(),d=sub(n.p,o),align=dot(unit(d),sight);
+  const aligned=align>=(helm.easy?.9823:.9983);
+  const working=flight.hooks.some(h=>h&&!h.landed);
+  const changed=!s.scan||s.scan.goal!==n||s.scan.easy!==helm.easy||s.scan.working!==working||s.scan.aligned!==aligned||s.scan.zoom!==zooming;
+  if(changed||gameTime>=s.stamp||gameTime<s.stamp-.21){
+    const q=off||length<.73?null:surfaceHit(eye,unit(v),length-.16);
+    const clear=!q?.normal||!!n.house&&q.mesh?.house===n.house||!n.house&&q.mesh?.name?.startsWith('Wall')&&q.dist>length-2.33;
+    let candidate=false,denied='';
+    if(aligned&&!working&&!off&&clear){
+      const slots=k===1?[1]:k>=2?[0,1]:[0];
+      for(const i of slots){
+        const h=helm.easy&&!zooming?lessonRay(i,o,sight,true):draftHook(i,true);
+        const ok=!!h?.p&&isSchoolHit(n,h.hit.mesh,h.p);
+        if(!ok){denied=h?.denied||'腰侧或瞄线受挡 · 换个位置';candidate=false;break}
+        candidate=true
+      }
+    }
+    s.scan={goal:n,easy:helm.easy,zoom:zooming,working,aligned,clear,candidate,denied};
+    s.stamp=gameTime+(working?.116:.083)
+  }
+  const scan=s.scan,blocked=!scan.clear||!!scan.denied,ready=scan.candidate&&!blocked;
+  const state=working?'reel':blocked?'blocked':ready?'ready':'aim';
+  const close=distance<3.6||flight.hooks.some(h=>h?.docking);
+  if(!close&&!off&&scan.clear){
+    el.hidden=false;el.style.left=(50+50*x).toFixed(2)+'%';el.style.top=(50-50*y).toFixed(2)+'%';
+    el.dataset.stage=k+1;el.dataset.state=state
+  }else if(!close&&!working){
+    // Point around the reticle even if the bearing is exactly behind us.
+    const xx=z<0?(px<0?-1:1):px,yy=z<0?clamp(py/max(1,length),-.55,.55):py;
+    const a=atan2(-yy,xx),cx=cos(a),cy=sin(a),w=innerWidth,h=innerHeight;
+    const span=min(.389*w/max(abs(cx),.001),.273*h/max(abs(cy),.001));
+    arrow.hidden=false;arrow.style.left=(w*.5+cx*span)+'px';arrow.style.top=(h*.5+cy*span)+'px';
+    arrow.style.setProperty('--bearing',a+'rad');arrow.dataset.block=off?'no':'yes';
+    showText('drillBearing',off?round(distance)+' m':'遮挡')
+  }
+  board.dataset.leg=k+1;board.dataset.phase=state;board.dataset.compact=s.compact?'yes':'no';
+  showText('drillLeg','0'+(k+1)+' / 04　'+schoolAim[k]);
+  showText('drillClock',s.start?(gameTime-s.start).toFixed(1)+' s':'就绪');
+  showText('drillName',n.name);showText('drillRange',round(distance)+' m');
+  showText('drillCue',classHint(n,scan,scan.clear,aligned,off));
+  showText('drillTools',s.compact?'N 展开提示　·　L 退出':(helm.easy?'辅助':'精准')+'　9 转向　0 重试　L 退出　N 收起')
 }
 const reply={index:-1,at:-10};
 const pauses=new Map();
@@ -37883,8 +38226,7 @@ function showPatrol(){
     const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(round(bearing*4/PI)+8)%8];
     label=d<3.189?'巡防　·　'+name:'巡防　·　'+name+'　'+arrow+' '+round(d)+' m';
     if(course.index>=0){
-      const timer=course.start?'　'+(gameTime-course.start).toFixed(1)+' s':'';
-      label='训练 '+(course.index+1)+' / 4　'+name+' '+arrow+' '+round(d)+' m'+timer+'　·　L 退出'
+      label=''
     }else if(mark){
       const planar=hypot(v[0],v[2]);
       if(shopTrail?.pt===waypoint){
@@ -41043,6 +41385,8 @@ function setMode(next){
     $('start').firstElementChild.textContent=incursion?'继续巨人行动':entered?'继续巡防':'进入街区';
     $('chooseGiant').firstElementChild.textContent=incursion?'切换巨人':'扮演巨人';
     $('top').firstElementChild.textContent=entered&&zone?'返回街区':'登上墙顶';
+    $('schoolEntry').hidden=!classAllowed();
+    showText('classLabel',course.index>=0?'继续训练':'机动训练');
     streetChoice();
     if(sound)sound.suspend().catch(()=>{})
   }
@@ -41176,6 +41520,7 @@ function toBakehouse(){
  toast(!h.hp||h.frame?.yieldAt?doorName(h)+'已毁　·　J 可复原街区':h.frame?.door?'门扇已破，可直接通行':doorName(h)+'　·　'+hint,4.141)
 }
 $('ryeBegin').onclick=toBakehouse;
+$('schoolEntry').onclick=visitClass;
 $('start').onclick=()=>play(entered?zone:0);
 $('top').onclick=()=>{if(incursion)exitBeast(false);play(entered?1-zone:1)};
 $('back').onclick=pause;
@@ -41212,6 +41557,7 @@ addEventListener('keydown',e=>{
   if(mode==='menu'&&c==='KeyI'){inspect('gear');return}
   if(mode==='menu'&&c==='KeyY'){openShapes();return}
   if(mode==='menu'&&c==='KeyO'){attemptRun();return}
+  if(mode==='menu'&&(c==='Digit9'||c==='Numpad9')){visitClass();return}
   if(mode==='menu'&&(c==='Digit8'||c==='Numpad8')){startTide();return}
   if(mode==='menu'&&(c==='Digit6'||c==='Numpad6')){startVigil();return}
   if(mode==='menu'&&(c==='Digit5'||c==='Numpad5')){toBakehouse();return}
@@ -41262,6 +41608,7 @@ addEventListener('keydown',e=>{
   if(c==='KeyU'){quiet=!quiet;document.body.classList.toggle('quiet',quiet);return}
   if(c==='KeyY'){if(incursion)exitBeast();else takeBeast();return}
   if(incursion){beastInput(c);return}
+  if(course.index>=0&&c==='KeyN'){course.compact=!course.compact;return}
   if(c==='KeyN'){coaching=!coaching;lesson=0;lessonTime=gameTime;toast(coaching?'开始机动引导':'已关闭引导',.94);return}
   if(c==='KeyZ'&&mounted){clearLook();player.yaw=cos(player.yaw)>0?PI:0;player.pitch=cos(player.yaw)<0?-.835:-.59;return}
   held.add(c);
@@ -41279,10 +41626,17 @@ addEventListener('keydown',e=>{
   if(raids.grip&&c!=='KeyJ')return;
   if(c==='Digit1'||c==='Numpad1'){looseThunder();return}
   if(/^(Digit|Numpad)[345]$/.test(c)){fireBeacon(Number(c.at(-1))-3);return}
+  if(course.index>=0&&!mounted&&!boat.aboard){
+    if(c==='Digit9'||c==='Numpad9'){
+      if(!flight.ground){toast('先落稳再转向　·　0 重试本段',1);return}
+      clearLook();course.turn=true;course.manual=false;return
+    }
+    if(c==='Digit0'||c==='Numpad0'){repeatLeg();return}
+  }
   if(c==='KeyX'){interact();return}
   if(c==='KeyJ'){repair();return}
   if(mounted&&c!=='KeyF')return;
-  if(c==='KeyL'&&course.index>=0){course.index=-1;toast('已退出屋顶训练',1.2);return}
+  if(c==='KeyL'&&course.index>=0){courseExit();toast('已退出屋顶训练',1.2);return}
   if(c==='KeyL'&&waypoint){waypoint=null;toast('路标已清除',1);return}
   if(c==='KeyL'&&!battle&&carriage.stage){cancelDispatch();return}
   if(c==='KeyL'&&!battle){errand.step=0;toast('已收起巡防指引',1.073);return}
@@ -41302,7 +41656,7 @@ addEventListener('keydown',e=>{
   if(c==='KeyT')resetRange();
   if(c==='KeyF')travel(zone||abs(player.pos[0])>107||player.pos[2]>121||player.pos[2]<-14?0:1);
 });
-addEventListener('keyup',e=>{if(e.code==='KeyE'&&incursion&&mode==='play')releaseSecond();if(e.code==='Tab')document.body.classList.remove('details');held.delete(e.code)});
+addEventListener('keyup',e=>{if(e.code==='KeyW')course.brake=false;if(e.code==='KeyE'&&incursion&&mode==='play')releaseSecond();if(e.code==='Tab')document.body.classList.remove('details');held.delete(e.code)});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('mousedown',e=>{
   e.preventDefault();
@@ -42216,7 +42570,7 @@ function instruments(eye,f){
   if(mounted||quiet)lessonTime=gameTime;
   if(lesson<lessons.length&&gameTime-lessonTime>7.5){lesson++;lessonTime=gameTime}
   const msg=mounted?'墙炮　·　Z 转向街区 / 墙外\n鼠标转向和俯仰，A / D 移炮。小菱形是移动目标的提前量。V 看炮车，右键精瞄，左键开火，X 离炮。':lessons[lesson];
-  showText('coach',coaching&&msg&&gameTime-lessonTime>.8&&!mounted||coaching&&mounted&&gameTime-mounted.since<8?msg+'\nN 关闭引导':'');
+  showText('coach',course.index>=0?'':coaching&&msg&&gameTime-lessonTime>.8&&!mounted||coaching&&mounted&&gameTime-mounted.since<8?msg+'\nN 关闭引导':'');
   const r=unit(cross(f,Y)),u=cross(r,f),t=tan(viewFov()*.5);
   guideCourse(eye,f,r,u,t);
   neckCue(eye,f,r,u,t);
