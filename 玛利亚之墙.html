@@ -1448,7 +1448,7 @@ body.archEye #wardStory span{display:none}
 <dialog id="guide" aria-labelledby="handTitle">
   <div class="handTop">
     <button id="manualClose" aria-label="关闭操作指南">×</button>
-    <div class="eyebrow">FIELD MANUAL  ·  v1.5.0　/　公开版 · 街巷风声<b></b></div><h2 id="handTitle">操作与设置</h2>
+    <div class="eyebrow">FIELD MANUAL  ·  v1.5.1　/　公开版 · 街巷风声<b></b></div><h2 id="handTitle">操作与设置</h2>
   </div>
   <div class="feel">
   <label class="sensitivity">鼠标灵敏度<input id="sensitivity" type="range" min="35" max="200" step="5" value="85"><output id="senseValue" for="sensitivity">85%</output></label>
@@ -7471,8 +7471,45 @@ function calderaShin(g,p,b,x,z,d,origin,R){
   }
   return null
 }
+// A pole, a cart and an eave have different contact heights. Check the actual panel,
+// not a horizontal ray beneath the roof. Keep the first rendered surface as the occluder.
+function stepAgainstTimber(g,p,b,move,R,x,z){
+  const stall=b.stall;
+  if(!stall.hp||stall.mesh.detached||b.detached)return null;
+  const bottom=max(p[1]+.093,b.lo[1]),top=min(p[1]+12.74,b.hi[1]);
+  if(top<=bottom+.018)return null;
+  const rx=x-p[0],rz=z-p[2],len=hypot(rx,rz);
+  if(len<.01||len>R+.215)return null;
+  const toward=(move[0]*rx+move[2]*rz)/len;
+  if(toward<.025)return null;
+  // Never knock a fixture over by standing next to it. At a stop the body may
+  // already have lost its normal velocity; sustained load is then needed.
+  const speed=max(0,g.velocity[0]*move[0]+g.velocity[2]*move[2]);
+  const load=g.leanOn;
+  if(speed<1.72){
+    if(load?.s!==stall||gameTime-load.last>.271){
+      g.leanOn={s:stall,last:gameTime,at:gameTime};return null
+    }
+    load.last=gameTime;
+    if(gameTime-load.at<.16)return null
+  }
+  const sx=min(.202,(b.hi[0]-b.lo[0])*.441),sz=min(.202,(b.hi[2]-b.lo[2])*.441);
+  const u=clamp(x,b.lo[0]+sx,b.hi[0]-sx),v=clamp(z,b.lo[2]+sz,b.hi[2]-sz);
+  const base=bottom>p[1]+.79?mix(bottom,top,.46):clamp(p[1]+.794,mix(bottom,top,.078),mix(bottom,top,.878));
+  for(let n=0;n<2;n++){
+    const o=[p[0],n?mix(bottom,top,.797):base,p[2]];
+    const ray=unit([u-p[0],0,v-p[2]]);
+    const q=surfaceHit(o,ray,min(len+.905,R+.852),true);
+    if(!q.normal||q.section||q.mesh?.stall!==stall)continue;
+    const point=add(o,mul(ray,q.dist));
+    if(point[1]<=p[1]+.08||point[1]>p[1]+12.8)continue;
+    return {...q,p:point,d:ray,calf:true}
+  }
+  return null
+}
 function clearGiantStep(g,p,d,pace){
-  if(pace<1||gameTime<g.crushAt||g.wind||isGiantMove(g)||hypot(...d)<.73)return;
+  if(pace<1||g.wind||isGiantMove(g)||hypot(...d)<.73){g.leanOn=null;return}
+  if(gameTime<g.crushAt)return;
   g.crushAt=gameTime+.094;
   const test=add(p,mul(d,1.473)),radius=monsterBody(g)[0];
   // Test the calf envelope at street level. A roof above the leg and
@@ -7483,6 +7520,16 @@ function clearGiantStep(g,p,d,pace){
     if(!onFootprint(test,b,groundRadius(test,b,radius,60)+.163))continue;
     const x=clamp(p[0],b.lo[0],b.hi[0]),z=clamp(p[2],b.lo[2],b.hi[2]);
     const diff=[x-p[0],0,z-p[2]],dir=unit(diff);
+    if(g.i===9&&b.stall){
+      const q=stepAgainstTimber(g,p,b,d,groundRadius(p,b,radius,60),x,z);
+      if(q&&landBlow(g,q,'rush',116,null,g,'technique')){
+        g.leanOn=null;broke++;
+        const loss=.087+.034*clamp((q.p[1]-p[1])/4);
+        g.velocity[0]*=1-loss;g.velocity[2]*=1-loss;
+        if(broke>=2)break
+      }
+      continue
+    }
     if(dot(d,dir)<.081)continue;
     if(g.i===9&&b.house&&!b.stall&&!b.wood){
       const q=calderaShin(g,p,b,x,z,d,dir,groundRadius(test,b,radius,60));
