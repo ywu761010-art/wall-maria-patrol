@@ -1190,6 +1190,12 @@ body:not([data-mode=menu]) #rollEntry,#unitBar[hidden],.partnerPin[hidden],.offH
 
 .unitLive #coach:not(:empty){top:calc(5.35% + 112px)}
 @media(max-width:720px){.unitLive #coach:not(:empty){top:calc(5.35% + 100px)}}
+#wardGate:not([hidden]){margin-top:.55em;border-top:1px solid #d6b57461;padding-top:.33em;color:#f0ce92;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#wardPost:not([hidden]){font-size:.94em;color:#bbebdf;letter-spacing:.022em;margin-top:.06em}
+body.archEye #hud>:not(:is(#wardStory,#red,#toast,#alert,#message)){display:none!important}
+body.archEye #wardStory{border-color:#a4dece}
+body.archEye #wardStory span{display:none}
+@media(max-width:760px){#wardGate:not([hidden]),#wardPost:not([hidden]){font-size:10px;line-height:1.53;letter-spacing:0}}
 </style>
 </head>
 <body data-mode="loading">
@@ -1347,7 +1353,7 @@ body:not([data-mode=menu]) #rollEntry,#unitBar[hidden],.partnerPin[hidden],.offH
 <div id="red"></div><output id="cadenceReadout" aria-live="off" hidden></output><div id="rig"><div class="meter"><span>生命</span><i><b id="health"></b></i><strong id="hp"></strong></div><div class="meter"><span>瓦斯</span><i><b id="fuel"></b></i><strong id="gas"></strong></div><div id="supplyReadout"></div><div id="fuelRoute"></div><div id="belay"></div><div id="edge"></div><div id="lines"><span id="leftLine">Q 左钩</span><span id="rightLine">E 右钩</span><span id="alt"></span></div></div><div id="contact"></div><div id="alert"></div>
 <div id="streetLine" hidden><b></b><span></span></div>
   <div class="goal"><div><svg><use href="#target"/></svg><span id="objective"></span><em id="score">00</em> / <span id="total">08</span></div><div id="pips"></div></div>
-<div id="wardStory" hidden><small id="wardNo"></small><b id="wardTitle"></b><span id="wardCue"></span></div><div id="wardStar" hidden></div>
+<div id="wardStory" hidden><small id="wardNo"></small><b id="wardTitle"></b><span id="wardCue"></span><div id="wardGate" hidden></div><div id="wardPost" hidden></div></div><div id="wardStar" hidden></div>
 <div id="outpost0" class="dutyPin" hidden></div><div id="outpost1" class="dutyPin" hidden></div><div id="outpost2" class="dutyPin" hidden></div><div id="outpost3" class="dutyPin" hidden></div><div id="outpost4" class="dutyPin" hidden></div>
 <div id="warrantPanel" hidden><span id="starsOn"></span><span id="starsOff"></span><b id="warrantState"></b><div id="warrantHint"></div><em><i id="warrantMeter"></i></em></div>
   <div id="relief" hidden><b id="legName"></b><span id="legCue"></span><i><b id="legMeter"></b></i></div>
@@ -1424,7 +1430,7 @@ body:not([data-mode=menu]) #rollEntry,#unitBar[hidden],.partnerPin[hidden],.offH
 <dialog id="guide" aria-labelledby="handTitle">
   <div class="handTop">
     <button id="manualClose" aria-label="关闭操作指南">×</button>
-    <div class="eyebrow">FIELD MANUAL  ·  v1.4.4　/　公开版 · 云炉<b></b></div><h2 id="handTitle">操作与设置</h2>
+    <div class="eyebrow">FIELD MANUAL  ·  v1.4.5　/　公开版 · 云炉<b></b></div><h2 id="handTitle">操作与设置</h2>
   </div>
   <div class="feel">
   <label class="sensitivity">鼠标灵敏度<input id="sensitivity" type="range" min="35" max="200" step="5" value="85"><output id="senseValue" for="sensitivity">85%</output></label>
@@ -1483,7 +1489,7 @@ body:not([data-mode=menu]) #rollEntry,#unitBar[hidden],.partnerPin[hidden],.offH
     <section id="page-gate" aria-label="双刀与墙炮" tabindex="0">
 <p><strong>先练一次绕背</strong> 守门战开局瞄准大个子上身，按 7 后按住 W。绕到背后松开 W，按住右键回望，准星亮起时按左键。无甲巨人的后颈被正切可直接击倒。擦过肩背或从正面打不算。</p>
       <dl>
-<dt>南门回声<span><kbd>8</kbd><kbd>X</kbd></span></dt><dd>留意破门后的落脚冲击，避开开裂的屋角。到标记处按 X 救起铁匠，发绿烟催大家赶往桥头，拦住三名追兵。T 或 J 重试，8 返回。任务中的来袭者夜间也会进攻。</dd>
+<dt>南门回声<span><kbd>8</kbd><kbd>X</kbd></span></dt><dd>站稳在南门墙顶，按住 9 看墙外、按住 0 看门内，松开返回。观察时战斗继续。留意破门后的落脚冲击，避开开裂的屋角。到标记处按 X 救起铁匠，发绿烟催大家赶往桥头，拦住三名追兵。T 或 J 重试，8 返回。任务中的来袭者夜间也会进攻。</dd>
 <dt>迟到的信<span><kbd>6</kbd></span></dt><dd>和药师交谈，取绷带，去对街救信差。按 X 包扎并护送，路上再按 X 可让他等候或跟随。菱形标出方向，虚线表示视线受阻。巨人循声撞屋时，可用 5 诱离。救援中击伤抓人的手臂或眼睛，自己被抓时按住空格。在姐弟身边按 X 交信。再按 6 退出，T 或 J 修复重来。切换模式或地图直达地点会结束本次任务。</dd>
         <dt>渡口护送<span><kbd>O</kbd></span></dt><dd>守住南门，护送三人登船。渡口守候或发绿烟，按 X 登船，北岸按 X 上岸。拦住追兵，让三人先通过内门。再按 O 退出。T 或 J 修复并重开，Y 切换或在地图直达地点会结束护送。</dd>
         <dt>守门战<span><kbd>B</kbd><kbd>T</kbd></span></dt><dd>B 进入或结束守门战。战斗中 T 重开，训练场 T 重置木人。</dd>
@@ -9671,19 +9677,123 @@ function southInjury(s){
   ambientChatter(c,'脚扭了……先带其他人去桥头！',3.289,true);
   toast('铁匠朔受伤了　·　前往菱形标记扶他起来',3.294)
 }
+// The assault and street AI use the same bodies throughout. Put the column
+// on the approach road before the first impact. A closed arch is a stop line.
+function southColumn(s){
+  s.column=[];s.openedAt=0;s.passed=0;s.doorFeed=0;
+  for(const [i,x,z,size,pace,line,stop]of [[1,-6.57,-24.32,.443,1.481,-3.21,-17.34],[2,-8.35,-35.12,.827,1.574,2.63,-26.61],[0,-11.55,-47.76,1.129,1.27,-.47,-37.94]]){
+    const g=raider(i,x,z,size,8,pace);
+    g.south=true;g.awareUntil=gameTime+300;g.delay=.623;
+    g.laneX=line;g.postZ=stop;g.leadX=line;g.rushFactor=0;g.started=gameTime;
+    g.face=atan2(-7.06-x,stop-z);
+    s.column.push(g)
+  }
+}
 function southSurge(s){
   if(s.open)return;
-  const w=plantWorks.leaves.map(a=>a.stage===3);
-  if(!w[0]&&!w[1]&&liftGate.height<13.641)return;
+  const w=plantWorks.leaves;
+  if(w[0].stage<3&&w[1].stage<3&&liftGate.height<13.641)return;
   s.open=true;s.openedAt=gameTime;
-  for(const [i,x,z,size,pace] of [[1,-4.222,-9.677,.443,1.481],[2,-4.099,-23.352,.827,1.574],[0,-9.716,-36.317,1.129,1.27]]){
-    const g=raider(i,x,z,size,8,pace);
-    g.south=true;g.breachBoss=false;g.awareUntil=gameTime+300;g.laneX=w[0]&&w[1]?(i===2?2.495:i===1?-3.162:-.179):w[0]?-3.584:3.632;
-    g.delay=.623;g.started=gameTime;
-    s.rush.push(g)
-  }
+  s.rush=s.column.slice();
   if(!s.hit)s.rescued=true;
   s.group.forEach(c=>c.life.watch=0)
+}
+function throughLane(g){
+  const lift=liftGate.height>10.41*g.s+.22;
+  const open=plantWorks.leaves;
+  const lo=lift?-7.8:-min(7.8,leafWidth(open[0].stage));
+  const hi=lift? 7.8: min(7.8,leafWidth(open[1].stage));
+  // Keep both the body radius and swinging forearms off the jambs.
+  const pad=2.19*g.s+.42;
+  if(hi-lo<2*pad)return null;
+  const goal=lo<-6.2&&hi>6.2?g.leadX:lo<-6.2?-3.54:hi>6.2?3.54:(lo+hi)*.5;
+  return clamp(goal,lo+pad,hi-pad)
+}
+function southMarch(g,s,dt){
+  if(g.stun>.001||g.blind>0)return;
+  if(g.z>8.162){
+    g.raider=false;g.hunt=null;g.think=0;g.pass=gameTime;g.key=null;
+    s.passed++;return
+  }
+  const t=gameTime-s.openedAt;
+  const lane=s.open?throughLane(g):null;
+  const release=lane!=null&&t>=[4.91,.68,2.59][g.i];
+  // Re-evaluate if a second leaf falls. Lanes are committed only after a
+  // raider has entered, and only while his lane still fits the open arch.
+  if(lane!=null&&(g.z< -12.01||g.lockX==null||abs(lane-g.lockX)>4.2)){
+    g.laneX=lane;
+    if(g.z>=-12.01)g.lockX=lane
+  }
+  const p=g.z<s.big.z+10.95&&s.big.hp?-7.64:g.laneX;
+  const order=release?p:-7.24;
+  const target=release?max(2.01,min(6.3,-g.z-3.49)):g.postZ-g.z;
+  const angle=atan2(order-g.x,max(.029,target));
+  const turn=yawDiff(angle,g.face);
+  const rate=clamp(turn*5.194,-1.49,1.49);
+  g.turning=mix(g.turning||0,rate,1-exp(-dt*11));
+  g.face+=clamp(g.turning*dt,-abs(turn),abs(turn));
+  giantTracks(g,null,dt);
+  const gait=release?1:clamp(target*.43,0,.422+.076*g.s);
+  g.rushFactor=mix(g.rushFactor,gait,1-exp(-dt*(release?4.74:6.81)));
+  g.pursuit=g.rushFactor;
+  if(gait<.022||abs(turn)>1.294||(!release&&target<.045))return;
+  const dir=g.face+clamp(turn,-.13,.13);
+  walkFoe(g,sin(dir),cos(dir),dt)
+}
+function countGate(s){
+  if(!s?.column||s.end)return '';
+  if(s.gateMemo&&s.gateStamp>gameTime)return s.gateMemo;
+  s.gateStamp=gameTime+.115;
+  let field=0,arch=0,inside=0,held=0;
+  for(const g of s.column){
+    if(!g.hp){held++;continue}
+    if(g.z<-12)field++;else if(g.z<=1.2+1.5*g.s)arch++;else inside++
+  }
+  const now=[];
+  if(field)now.push('墙外 '+field);
+  if(arch)now.push('门洞 '+arch);
+  if(inside)now.push('入城 '+inside);
+  if(held)now.push('拦截 '+held);
+  return s.gateMemo=now.join('　')
+}
+// Optional hold-to-look battlement views. Movement, aiming and hits are
+// always resolved from the actual player. No travel, time freeze or hit test
+// is ever made from here, and observation is cancelled on leaving the deck.
+function leaveGantry(){
+  if(!tide?.sight)return;
+  tide.sight=0;clearLook();follow.last=follow.mark=null;
+  document.body.classList.remove('archEye')
+}
+function guardGantry(){
+  return !!(tide&&!tide.end&&mode==='play'&&hud&&!mounted&&!boat.aboard&&!raids.grip&&!dead()&&
+      abs(player.pos[0])<37&&player.pos[1]>49.75&&player.pos[1]<50.56&&
+      player.pos[2]>-13.45&&player.pos[2]<1.56&&flight.ground&&!flight.hooks.some(Boolean)&&
+      !swingOpen&&!firing&&!reloading&&!zooming&&!held.has('ArrowUp')&&!held.has('ArrowDown')&&!held.has('ArrowLeft')&&!held.has('ArrowRight')&&planar(flight.v,O)<.46)
+}
+function enterGantry(k){
+  if(!guardGantry()){toast('站稳在南门墙顶，收刀解钩后观察',1.35);return}
+  clearLook();tide.sight=k;tide.viewHP=hp;
+  document.body.classList.add('archEye')
+}
+function gateSight(dt){
+  if(!tide?.sight)return followCamera(dt);
+  if(!guardGantry()||hp<tide.viewHP||!held.has('Digit'+tide.sight)&&!held.has('Numpad'+tide.sight)){
+    leaveGantry();return followCamera(dt)
+  }
+  follow.active=false;follow.target=null;follow.mark=follow.last=null;
+  const front=tide.sight==='9';
+  const eye=front?[-23.81,8.9,-17.11]:[3.36,5.07,26.09];
+  const aim=front?[-.39,4.39,-26.07]:[-.03,7.13,-2.04];
+  return [eye,unit(sub(aim,eye))]
+}
+function gateBrief(s){
+  const line=$('wardGate'),note=$('wardPost');
+  const active=tide&&s===tide&&!s.end&&!dead();
+  line.hidden=!active;note.hidden=!active;
+  if(!active)return;
+  showText('wardGate',countGate(s));
+  const tip=s.sight?(s.sight==='9'?'墙外':'门内')+'观察　·　松开 '+(s.sight==='9'?'9':'0')+' 返回':guardGantry()?'按住观察　9 墙外　0 门内':'';
+  note.hidden=!tip;showText('wardPost',tip)
 }
 function advanceSouth(g,s,dt){
   if(s.end){g.gait*=exp(-dt*10);g.kneel*=exp(-dt*4);return true}
@@ -9703,19 +9813,7 @@ function advanceSouth(g,s,dt){
     return true
   }
   if(!g.south||!g.raider)return false;
-  const t=gameTime-s.openedAt;
-  if(t<(g.i===0?5.743:.641+1.387*g.i)||g.stun>.001||g.blind>0)return true;
-  if(g.z>8.162){
-    g.raider=false;g.hunt=null;g.think=0;g.pass=gameTime;g.key=null;
-    return false
-  }
-  const line=g.z<-15&&g.z<s.big.z+11.4?-7.672:g.laneX;
-  const dx=line-g.x,dz=max(1.12,min(5.34,-g.z-3.88)),angle=atan2(dx,dz);
-  const turn=yawDiff(angle,g.face);g.face+=clamp(turn,-dt*1.459,dt*1.459);
-  giantTracks(g,null,dt);
-  g.pursuit=mix(g.pursuit||0,1,1-exp(-dt*6));
-  if(abs(turn)<.917)walkFoe(g,sin(angle),cos(angle),dt);
-  return true
+  southMarch(g,s,dt);return !!g.raider
 }
 function stepTide(dt){
   const s=tide;if(!s)return;
@@ -9778,6 +9876,7 @@ function stepTide(dt){
 let tide=null;
 function leaveTide(returning=false){
   const s=tide;if(!s)return;
+  leaveGantry();
   for(const v of s.rubble)clearTremor(v);
   tide=null;dropPursuit(true);
   for(const c of s.group){
@@ -9825,6 +9924,7 @@ function startTide(again=false){
   tide={at:gameTime,big,group,worker:group[0],clock:0,open:false,hit:false,tap:[0,0],land:0,
     rubble:[],escape:[],rush:[],rescued:false,bandage:0,called:false,arrived:false,loss:0,
     arrivedAt:0,cleared:0,clear:false,end:'',warning:0,ready:-1,contacts:[],hits:[],probes:0};
+  southColumn(tide);
   lastUI='';nextContact=0;watch.at=-1;syncWatch(true);
   toast('南门回声　·　守住南门，接应在城下装车的铁匠',3.124);
   tone(283,.189,1.22,.193,false,173);tone(416,.118,1.21,.211,false,270)
@@ -9883,6 +9983,7 @@ function southBrief(s){
 }
 function endTide(s,clear,words){
   if(s.end)return;
+  leaveGantry();
   for(const v of s.rubble)clearTremor(v);
   s.clear=clear;s.end=words;
   if(clear)lawfulHelp('南门/守城','保卫城镇',29)
@@ -10874,6 +10975,7 @@ function wardLabels(eye,f){
   showText('wardNo',stage+(tide?'　南门回声':'　迟到的信'));
   showText('wardTitle',title+(distance>3?'　'+round(distance)+' m':''));
   showText('wardCue',cue);
+  gateBrief(s);
   if(!target||distance<2.712||raids.grip){star.hidden=true;return}
   const sx=innerWidth*.5,sy=innerHeight*.5;
   const d=dot(v,f),r=unit(cross(f,Y)),x=dot(r,v),y=-dot(cross(r,f),v);
@@ -28592,7 +28694,7 @@ let gameTime=0,ambient=0,ads=0,flash=0,kick=0,swap=0,zooming=false,firing=false,
 const held=new Set(),player={pos:[0,0,61],yaw:0,pitch:.203,vy:0};
 const direction=(a,b)=>[sin(a)*cos(b),sin(b),-cos(a)*cos(b)];
 let sensitivity=.85,shake=.45,third=false,quiet=false,coaching=false;
-const baseFov=1.232,viewFov=()=>incursion?(incursion.closeCamera?1.151:1.108):mounted?(zooming?.61:.96):mix(baseFov+flight.widen*shake,.877,ads);
+const baseFov=1.232,viewFov=()=>tide?.sight?(tide.sight==='9'?1.26:1.013):incursion?(incursion.closeCamera?1.151:1.108):mounted?(zooming?.61:.96):mix(baseFov+flight.widen*shake,.877,ads);
 // Match angular motion at the centre of the screen during zoom transitions.
 const turnScale=()=>tan((mounted||incursion?viewFov():mix(baseFov,.877,ads))*.5)/tan(baseFov*.5);
 // Accumulate *angular distance* from the mouse. Smoothing uses real frame
@@ -28719,6 +28821,7 @@ function resetRange(){
   resetAt=0;updateHud();toast('木人已复位')
 }
 function travel(k){
+  leaveGantry();
   if(fieldParty.job>=0)resetLineOrders();
   courseExit();course.summary=null;
   if(boat.aboard){boat.aboard=false;boat.v=boat.throttle=boat.stop=0}
@@ -41953,7 +42056,7 @@ function drawActors(eye,f,r,u,time){
   townPeople(eye,f);drawTreasures(instance,eye);
   if(mode==='tour'&&exhibit==='beasts'&&exemplar.i===9)flightGallery(exemplar,eye,r,u,f);
   if(mode!=='play'||!hud)return;
-  if(!incursion)drawLines(eye,f,r,u);
+  if(!incursion&&!tide?.sight)drawLines(eye,f,r,u);
   for(let t of targets()){
     const [a,b]=targetPose(t);
     instance(stand,a);instance(board,b)
@@ -41977,13 +42080,13 @@ function drawActors(eye,f,r,u,time){
   if(incursion){drawStrider(incursion);drawPatrol(incursion,instance,eye)}
   else{
     if(follow.active)drawScout();
-    drawJets(eye,f,r,u);
+    if(!tide?.sight)drawJets(eye,f,r,u);
   }
   paintDart(eye,f,r,u);
-  if(!incursion&&!mounted)drawCutFlash(eye,r,u,f);
+  if(!incursion&&!mounted&&!tide?.sight)drawCutFlash(eye,r,u,f);
   drawPowder(r,u,f);
   if(calderaAir.length)paintCaldera(eye,r,u,f,gameTime,calderaAir);
-  if(!incursion&&!follow.active&&!raids.lastView&&!raids.grip&&!mounted)drawEquipment(time)
+  if(!incursion&&!follow.active&&!raids.lastView&&!raids.grip&&!mounted&&!tide?.sight)drawEquipment(time)
 }
 function resetOrbit(){setView(exhibit)}
 // A link from the local turntable opens the uniform selector once.
@@ -42002,6 +42105,7 @@ function visitCourier(){
   southCourierEntry=false;chooseScout(6);inspect('gear')
 }
 function setMode(next){
+  leaveGantry();
   haltCadence();
   clearLook()
   if(next==='play'&&flight.hooks.some(Boolean))flight.launch=null;
@@ -42182,6 +42286,7 @@ addEventListener('keydown',e=>{
   if($('guide').open||!sceneReady||e.ctrlKey||e.altKey||e.metaKey)return;
   let c=e.code;
   if(e.repeat||e.isComposing)return;
+  if(tide?.sight&&!['KeyM','KeyU','Tab'].includes(c))leaveGantry();
   if($('rollSheet').open){
     if(c==='Enter'&&e.target?.tagName==='BUTTON'&&e.target.id!=='enlist')return;
     if(c!=='Tab'&&c!=='Space')e.preventDefault();
@@ -42255,6 +42360,9 @@ addEventListener('keydown',e=>{
   if(c==='KeyN'){coaching=!coaching;lesson=0;lessonTime=gameTime;toast(coaching?'开始机动引导':'已关闭引导',.94);return}
   if(c==='KeyZ'&&mounted){clearLook();player.yaw=cos(player.yaw)>0?PI:0;player.pitch=cos(player.yaw)<0?-.835:-.59;return}
   held.add(c);
+  if(tide&&/^(Digit|Numpad)[90]$/.test(c)){
+    enterGantry(c.at(-1));return
+  }
   if(c==='Digit8'||c==='Numpad8'){startTide();return}
   if(tide&&(c==='KeyT'||c==='KeyJ')){startTide(true);return}
   if(tide&&c==='KeyB'){leaveTide();beginFight();return}
@@ -42306,12 +42414,13 @@ addEventListener('keydown',e=>{
   if(c==='KeyT')resetRange();
   if(c==='KeyF')travel(zone||abs(player.pos[0])>107||player.pos[2]>121||player.pos[2]<-14?0:1);
 });
-addEventListener('keyup',e=>{if(e.code==='KeyW')course.brake=false;if(e.code==='KeyE'&&incursion&&mode==='play')releaseSecond();if(e.code==='Tab')document.body.classList.remove('details');held.delete(e.code)});
+addEventListener('keyup',e=>{if(e.code==='KeyW')course.brake=false;if(tide?.sight&&/^(Digit|Numpad)[90]$/.test(e.code)&&e.code.at(-1)===tide.sight)leaveGantry();if(e.code==='KeyE'&&incursion&&mode==='play')releaseSecond();if(e.code==='Tab')document.body.classList.remove('details');held.delete(e.code)});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('mousedown',e=>{
   e.preventDefault();
   if(mode==='tour'){drag=[e.clientX,e.clientY];return}
   if(mode!=='play')return;
+  if(tide?.sight){leaveGantry();return}
   if(fallback&&e.button===0&&!$('dragLook').checked)onPlayerLook()
   if(e.button===0){warrant.press=gameTime;firing=!mounted;shoot()}
   if(e.button===2){zooming=true;if(incursion)startBeastAttack('slam')}
@@ -42319,6 +42428,7 @@ canvas.addEventListener('mousedown',e=>{
 canvas.addEventListener('dblclick',()=>{if(mode==='tour')resetOrbit()});
 addEventListener('mouseup',e=>{drag=null;if(e.button===0)firing=false;if(e.button===2)zooming=false});
 addEventListener('mousemove',e=>{
+  if(tide?.sight)return;
   if(mode==='tour'&&drag){
     orbit.a+=(e.clientX-drag[0])*(exhibit==='city'?.006:-.006);orbit.b=clamp(orbit.b+(e.clientY-drag[1])*.006,exhibit==='city'?.061:-.332,1.44);drag=[e.clientX,e.clientY];
   }else if(mode==='play'&&(locked||(fallback&&(e.buttons&4)))){
@@ -42426,7 +42536,7 @@ function frame(t){
     $('toast').style.opacity=clamp((toastTime-gameTime)*3);
     showText('interact',prompt);$('interact').hidden=!prompt;
     $('marker').style.scale=String(1+max(0,marker-.12)*3);
-    const [eye,dir]=incursion?beastCamera(dt):followCamera(dt);
+    const [eye,dir]=incursion?beastCamera(dt):gateSight(dt);
     liftMantle(dt);
     const offset=!incursion&&third&&!mounted&&hud&&follow.mark;
     const dx=offset&&offset[0]*.5*innerHeight,dy=offset&&offset[1]*.5*innerHeight;
