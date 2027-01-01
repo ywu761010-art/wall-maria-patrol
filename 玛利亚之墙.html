@@ -1448,7 +1448,7 @@ body.archEye #wardStory span{display:none}
 <dialog id="guide" aria-labelledby="handTitle">
   <div class="handTop">
     <button id="manualClose" aria-label="关闭操作指南">×</button>
-    <div class="eyebrow">FIELD MANUAL  ·  v1.5.1　/　公开版 · 街巷风声<b></b></div><h2 id="handTitle">操作与设置</h2>
+    <div class="eyebrow">FIELD MANUAL  ·  v1.5.2　/　公开版 · 街巷风声<b></b></div><h2 id="handTitle">操作与设置</h2>
   </div>
   <div class="feel">
   <label class="sensitivity">鼠标灵敏度<input id="sensitivity" type="range" min="35" max="200" step="5" value="85"><output id="senseValue" for="sensitivity">85%</output></label>
@@ -1536,9 +1536,11 @@ body.archEye #wardStory span{display:none}
     </section>
     <section id="page-town" aria-label="街区与水路" tabindex="0">
       <div id="pulseDesk" role="group" aria-label="本次游玩流畅度">
+        <button type="button" id="qualityCycle" title="调整三维画面，文字保持清晰">画质 · 自动　F7</button>
         <button type="button" id="cadenceSwitch" aria-pressed="false">显示帧率　F8</button>
         <button type="button" id="cadenceClear" disabled>清零</button>
         <small id="cadenceNote" aria-live="polite">尚未计时</small>
+        <small>游玩时用 F7 切换画质。自动会在持续变慢时降低三维分辨率，流畅优先保帧，原画保持清晰。界面、碰撞与机动规则不变。重新打开游戏恢复自动。</small>
         <small>游玩中按 F8 开关。画面下方显示最近 120 帧的平均帧率和最长间隔。按 P 暂停后在这里查看累计值。只统计游玩时的画面回调间隔，不含菜单、地图、手记及后台时间。关闭保留结果，清零或重新打开游戏后重计。</small>
       </div>
       <p><strong>沿河进内城</strong> 从白桥渡口乘船，向北穿过玛利亚、罗塞、希娜的水拱，抵达王都泉港。</p>
@@ -1799,7 +1801,18 @@ const identity=basis(),shift=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],
   rotX=a=>{const c=cos(a),s=sin(a);return [1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]},
   rotZ=a=>{const c=cos(a),s=sin(a);return [c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1]},
   scale=(x,y=x,z=x)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
-function mm(a,b){return [
+function mm(a,b){
+  if(a[3]===0&&a[7]===0&&a[11]===0&&a[15]===1&&b[3]===0&&b[7]===0&&b[11]===0&&b[15]===1){
+    const x=a[0],y=a[1],z=a[2],u=a[4],v=a[5],w=a[6],h=a[8],i=a[9],j=a[10];
+    const s=b[0],t=b[1],r=b[2],d=b[4],e=b[5],f=b[6],l=b[8],m=b[9],n=b[10],p=b[12],q=b[13],k=b[14];
+    return [
+      x*s+u*t+h*r,y*s+v*t+i*r,z*s+w*t+j*r,0,
+      x*d+u*e+h*f,y*d+v*e+i*f,z*d+w*e+j*f,0,
+      x*l+u*m+h*n,y*l+v*m+i*n,z*l+w*m+j*n,0,
+      x*p+u*q+h*k+a[12],y*p+v*q+i*k+a[13],z*p+w*q+j*k+a[14],1
+    ]
+  }
+  return [
     a[0]*b[0]+a[4]*b[1]+a[8]*b[2]+a[12]*b[3],
     a[1]*b[0]+a[5]*b[1]+a[9]*b[2]+a[13]*b[3],
     a[2]*b[0]+a[6]*b[1]+a[10]*b[2]+a[14]*b[3],
@@ -1817,7 +1830,15 @@ function mm(a,b){return [
     a[2]*b[12]+a[6]*b[13]+a[10]*b[14]+a[14]*b[15],
     a[3]*b[12]+a[7]*b[13]+a[11]*b[14]+a[15]*b[15]
   ]}
-const mat=(...ms)=>ms.reduce(mm);
+function mat(a,b,c,d){
+  const n=arguments.length;
+  if(n<2)return a;
+  let r=mm(a,b);
+  if(n>2)r=mm(r,c);
+  if(n>3)r=mm(r,d);
+  for(let i=4;i<n;i++)r=mm(r,arguments[i]);
+  return r
+}
 function pt(m,p,w=1){const x=p[0],y=p[1],z=p[2];return [m[0]*x+m[4]*y+m[8]*z+m[12]*w,m[1]*x+m[5]*y+m[9]*z+m[13]*w,m[2]*x+m[6]*y+m[10]*z+m[14]*w]}
 function view(p,f){let z=mul(unit(f),-1),x=unit(cross(Y,z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(p,x),-dot(p,y),-dot(p,z),1]}
 function perspective(v,ratio,n=.08,f=8400){let h=1/tan(v/2);return [h/ratio,0,0,0,0,h,0,0,0,0,(n+f)/(n-f),-1,0,0,2*f*n/(n-f),0]}
@@ -1855,19 +1876,26 @@ const quad=(a,b,c,d,col,m,uv)=>poly([a,b,c,d],col,m,uv);
 function box(x,y,z,w,h,d,c,m=0){
   let l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2,f=z+d/2,k=z-d/2;
   let a=[l,b,f],e=[r,b,f],g=[r,t,f],i=[l,t,f],j=[l,b,k],o=[r,b,k],p=[r,t,k],q=[l,t,k];
-  quad(a,e,g,i,c,m);quad(o,j,q,p,c,m);quad(j,a,i,q,c,m);quad(e,o,p,g,c,m);quad(i,g,p,q,c,m);quad(j,o,e,a,c,m)
+  quad(a,e,g,i,c,m);quad(o,j,q,p,c,m);quad(j,a,i,q,c,m);quad(e,o,p,g,c,m);quad(i,g,p,q,c,m);quad(j,o,e,a,c,m);
+  if(buf.trimSpans){
+    const a=abs(w),b=abs(h),k=abs(d),width=max(min(a,b),min(max(a,b),k));
+    if(width<.176)buf.trimSpans.push(buf.length/12-36,buf.length/12,width)
+  }
 }
 function beam(a,b,w,d,c,m=4){
   let u=sub(b,a),y=unit(u),x=unit(cross(y,abs(y[2])>.99?Y:Z));
   at(basis(x,y,cross(x,y),mul(add(a,b),.5)),()=>box(0,0,0,w,hypot(...u),d,c,m))
 }
 function tube(a,b,r,c,m=7,N=12,r2=r,cap=true){
+  const start=buf.length;
   let w=unit(sub(b,a)),u=unit(cross(w,abs(w[1])<.9?Y:Z)),v=cross(w,u),p=[],q=[],len=hypot(...sub(b,a))/sizes[m];
   for(let i=0;i<N;i++){let d=add(mul(u,cos(i*TAU/N)),mul(v,sin(i*TAU/N)));p.push(add(a,mul(d,r)));q.push(add(b,mul(d,r2)))}
   for(let i=0;i<N;i++){let j=(i+1)%N,l=i*TAU*r/N/sizes[m],h=(i+1)*TAU*r/N/sizes[m];quad(p[i],p[j],q[j],q[i],c,m,[[l,len],[h,len],[h,0],[l,0]])}
   if(cap){if(r2)poly(q,c,m);poly(p.reverse(),c,m)}
+  if(buf.trimSpans&&max(r,r2)<.088)buf.trimSpans.push(start/12,buf.length/12,2*max(r,r2))
 }
 function oval(p,rx,ry,rz,c,m=0,N=8,K=5,wobble=0){
+  const start=buf.length;
   let prev;
   for(let k=0;k<=K;k++){
     let row=[],a=PI*(k/K-.5);
@@ -1879,6 +1907,7 @@ function oval(p,rx,ry,rz,c,m=0,N=8,K=5,wobble=0){
     }
     prev=row
   }
+  if(buf.trimSpans&&max(rx,ry,rz)<.164)buf.trimSpans.push(start/12,buf.length/12,1.078*max(rx,ry,rz))
 }
 function arcBlock(a,b,ri,ro,y,f,k,col,m=0){
   let p=(a,r,z)=>[cos(a)*r,y+sin(a)*r,z];
@@ -2261,6 +2290,7 @@ function xyzOnly(raw){
 function releaseMesh(m){
   if(m?.vao&&typeof gl!=='undefined'&&gl){
     if(m.buffer)gl.deleteBuffer(m.buffer);
+    if(m.indexBuffer){gl.deleteBuffer(m.indexBuffer);m.indexBuffer=null;m.ixType=0;m.trimLevels=null}
     gl.deleteVertexArray(m.vao);m.vao=null;m.buffer=null
   }
 }
@@ -12986,6 +13016,23 @@ function routeSpace(cells,p,r,tall){
     }
     if(cells.cascade)riftLane(row,a,b,c,d,r,tall)
   }
+  // Static boxes in this 3m slot already include the full body radius.
+  // The ferry and training posts may move between jobs, but not inside
+  // the same synchronous search. No such shortcut with active rubble.
+  if(cells.clear){
+    if(row.fixed===undefined){
+      const a=x*3,b=a+3,c=z*3,d=c+3,ax=a-r,bx=b+r,az=c-r,bz=d+r;
+      let more=false;
+      if(boat.floor&&!boat.aboard&&boat.x>ax-2.016&&boat.x<bx+2.016&&boat.z>az-4.98&&boat.z<bz+4.98)more=true;
+      if(!battle&&hud&&a<90+r&&b> -90-r&&c<46+r){
+        for(const t of targets()){
+          if(!t.hit&&t.p[0]>ax-1.71&&t.p[0]<bx+1.71&&t.p[2]>az-1.71&&t.p[2]<bz+1.71){more=true;break}
+        }
+      }
+      row.fixed=!more
+    }
+    if(row.fixed)return row
+  }
   const extra=cells.extra;
   extra.length=0;streetDebris(p,r,extra,0,row.falls);
   if(!extra.length)return row;
@@ -13019,7 +13066,9 @@ function laneClear(a,b,r=.279,tall=1.679,avoid=null,cells=null){
 }
 function streetRoute(from,to,r=.279,tall=1.679,avoid=null){
   const cells=r<=3.5?new Map():null;
-  if(cells){cells.extra=[];cells.out=[];cells.cascade=!!(tall<=2.84&&r<.66&&incursion?.i===9&&breaches.size)}
+  if(cells){
+    cells.clear=!brokenWood.length&&!breaches.size&&!fallingHouses.size&&!masonry.groups.size&&!ruins.length;
+    cells.extra=[];cells.out=[];cells.cascade=!!(tall<=2.84&&r<.66&&incursion?.i===9&&breaches.size)}
   const info=footTraffic;
   info.jobs++;
   const ok=a=>{info.succeeded++;return a};
@@ -13039,11 +13088,11 @@ function streetRoute(from,to,r=.279,tall=1.679,avoid=null){
   }
   if(laneClear(from,end,r,tall,avoid,cells))return ok([end]);
   const h=r>.66?.947:.524,ex=end[0],ez=end[2];
-  const open=[],map=new Map(),tag=(x,z)=>z*1024+x;
+  const open=[],map=new Map();
   const dist=(x,z)=>sqrt((ex-x)*(ex-x)+(ez-z)*(ez-z));
   const get=(i,j)=>{
-    const k=tag(i,j);
-    if(map.has(k))return map.get(k);
+    const k=j*1024+i,old=map.get(k);
+    if(old!==undefined)return old;
     const p=[from[0]+i*h,0,from[2]+j*h];
     const pass=(i===0&&j===0)||onStreet(p,r,tall,avoid,cells);
     const a=pass?{p,i,j,price:Infinity,seen:false,estimate:dist(p[0],p[2])}:null;
@@ -13080,7 +13129,7 @@ function streetRoute(from,to,r=.279,tall=1.679,avoid=null){
     const a=pop();if(a.seen)continue;
     a.seen=true;visited++;
     if(a.estimate<h*1.89&&laneClear(a.p,end,r,tall,avoid,cells)){last=a;break}
-    for(let u of [-1,0,1])for(let v of [-1,0,1]){
+    for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++){
       if(!u&&!v)continue;
       const b=get(a.i+u,a.j+v);if(!b||b.seen)continue;
       const c=a.price+h*(u&&v?1.4142:1);
@@ -16815,27 +16864,38 @@ function buildWall(){
     let x=side*(31+30*i),a=max(i-2,0)*.063;
     let px=side*(31+30*min(2,i)+30*sin(a)/.063),pz=30*(1-cos(a))/.063;
     const start=buf.length;
+    // Each of these five front spans is axis aligned. Keep the measured
+    // extent of each course, corbel and pilaster when its faces are made.
+    // This list is separate from the destructible slab used by large bodies.
+    const faces=[];
+    function dressedStone(cx,cy,cz,w,h,d,color,stock=0){
+      box(cx,cy,cz,w,h,d,color,stock);
+      faces.push({lo:[px+cx-w*.5,cy-h*.5,pz+cz-d*.5],hi:[px+cx+w*.5,cy+h*.5,pz+cz+d*.5]})
+    }
     at(mat(shift(px,0,pz),rotY(-a*side)),()=>{
-      box(0,25,-6,i>2?31.9:30,50,12,pale,1);
-      box(0,25,-.05,3.5,50,1.64,stone,1);
-      for(let k=0;k<11;k++)box(0,11.9+k*3.03,.802,3.41,2.99,.13,tint(stone,.9+.09*cos(i*25+side*4+k*11)),1);
-      box(0,5,.35,4.7,10,2.19,ash,1);
-      for(let y of [1.03,10.13,44.37,48.21])box(0,y,.31,5.07,.89,2.54,stone);
+      dressedStone(0,25,-6,i>2?31.9:30,50,12,pale,1);
+      dressedStone(0,25,-.05,3.5,50,1.64,stone,1);
+      for(let k=0;k<11;k++)dressedStone(0,11.9+k*3.03,.802,3.41,2.99,.13,tint(stone,.9+.09*cos(i*25+side*4+k*11)),1);
+      dressedStone(0,5,.35,4.7,10,2.19,ash,1);
+      for(let y of [1.03,10.13,44.37,48.21])dressedStone(0,y,.31,5.07,.89,2.54,stone);
       for(let [h,w,d,c] of [[1.36,2.72,1,ash],[4.3,.48,.77,stone],[43.9,.59,.58,stone],[47.4,1.54,1.24,ash],[48.46,.51,1.62,pale],[49.52,.94,1.88,stone]]){
-        box(0,h,-6,31.8,w,12+d,c,1)
+        dressedStone(0,h,-6,31.8,w,12+d,c,1)
       }
       if(i<5)for(let j=-14;j<15;j+=2){
-        box(j,46.24,.4,.48,1.28,.56,ash);
-        box(j,46.62,.55,.63,.41,.63,stone);
-        box(j,3,.55,.47,2,.35,ash)
+        dressedStone(j,46.24,.4,.48,1.28,.56,ash);
+        dressedStone(j,46.62,.55,.63,.41,.63,stone);
+        dressedStone(j,3,.55,.47,2,.35,ash)
       }
       for(let s of [-1,1]){
-        box(s*10,24,.225,1.83,47,.65,stone,1);
-        box(s*10,4,.45,2.45,8,.88,ash,1)
+        dressedStone(s*10,24,.225,1.83,47,.65,stone,1);
+        dressedStone(s*10,4,.45,2.45,8,.88,ash,1)
       }
     });
     if(i<3){solid(x,25,-6,30,50,13.78);solid(x,5,1,5,10,1)}
     wallBay('front/'+x,start,x,-6,0,-1,30,solids.slice(-2));
+    const bay=solids.at(-2).bay;
+    for(const face of faces)face.bay=bay;
+    dressedBays.set(bay,faces);
     finish('Wall / Curtain '+side+' '+i)
   }
   for(let j=-3;j<=3;j++){
@@ -26161,6 +26221,7 @@ function house(x,z,angle,w,d,levels,fancy){
   const plaster=fancy?F.plain:style===1||style>=3;
   const chimney=((style%2?-.201:.221)+.101*chimneyOffset)*w;
   if(style===4)roof=tint(roof,.82);
+  buf.trimSpans=[];
   at(mat(shift(x,0,z),rotY(angle)),()=>{
     solid(0,h/2,0,w,h,d);addRoof(w,h,d,r);solid(chimney,h+r+flueY,-d*.22,.791,flueH,.81);
     if(firYard.placing)firJoinery(w,d,h,r,levels,style);
@@ -26278,19 +26339,21 @@ function house(x,z,angle,w,d,levels,fancy){
   if(tradeFront){
     const a=solids[start+3],c=a?mul(add(a.lo,a.hi),.5):null;
     const dorm=c?[(c[0]-x)*cos(angle)-(c[2]-z)*sin(angle),c[1],(c[2]-z)*cos(angle)+(c[0]-x)*sin(angle)]:null;
-    buf=[];
+    buf=[];buf.trimSpans=[];
     at(mat(shift(x,0,z),rotY(angle)),()=>wardPaint(tradeFront,w/2,d/2,h,r,chimney,solids[start+2].hi[1],levels,shadeFront,dorm))
   }
   if(wildRye){
-    buf=[];const high=solids[start+2].hi[1];
+    buf=[];buf.trimSpans=[];const high=solids[start+2].hi[1];
     at(mat(shift(x,0,z),rotY(angle)),()=>{
       ryeHouse(w/2,d/2,h,r,chimney,high);
       solid(2.246,8.898,1.781,2.261,2.083,1.984);
       solids.at(-1).ryeDormer=true
     })
   }
+  const joinery=buf.trimSpans;
   const mesh=finish('Dwelling'),home={x,z,h,hp:100,mesh,ruined:false,blocks:solids.slice(start)};
   home.shadeFront=shadeFront;
+  if(joinery?.length&&mesh.data.length>36*380)mesh.trimSpans=joinery;
   if(wildRye){home.bakery=true;home.shadeFront=true}
   if(tradeFront)home.guild=tradeFront;
   home.disusedPlot=!quayPlotted&&reservedLot(home.blocks.find(b=>b.slope));home.frontage=F.use;
@@ -28379,7 +28442,68 @@ function vaultKey(){
   }
   v.offset=ease01((gameTime-v.since)/.799)
 }
-let resolution=1.0;
+// One sampling window per decision. A single loading hitch must not
+// resize both render targets, and a menu cannot vote for supersampling.
+const pacing={kind:'auto',tier:0,n:0,ms:0,late:0,slack:0,wait:.8,good:0,held:0,prior:0,
+  names:{auto:'自动',fast:'流畅',native:'原画'}};
+let resolution=1;
+function renderScale(){
+  const limit=min(1,1984/max(1,innerWidth),1280/max(1,innerHeight));
+  const pixels=max(1,innerWidth*innerHeight),m=pacing;
+  if(m.kind==='native')return limit;
+  if(m.kind==='fast')return min(limit,.78,sqrt(854016/pixels));
+  return min(limit,sqrt(1710000/pixels))*[1,.89,.79,.71][m.tier]
+}
+function resetWindow(wait){
+  qualityTimer=0;
+  pacing.n=pacing.ms=pacing.late=pacing.slack=0;pacing.wait=wait
+}
+function paceReset(){
+  pacing.tier=pacing.held=pacing.prior=pacing.good=0;
+  resetWindow(.76);resolution=renderScale();
+  if(scene)resize()
+}
+function changePacing(setting){
+  const m=pacing;
+  m.kind=Object.hasOwn(m.names,setting)?setting:m.kind==='auto'?'fast':m.kind==='fast'?'native':'auto';
+  paceReset();
+  showText('qualityCycle','画质 · '+m.names[m.kind]+'　F7');
+  if(mode==='play'&&!$('guide').open)toast('画质　'+m.names[m.kind]+'　·　'+canvas.width+' × '+canvas.height,1.4)
+}
+function paceFrame(raw,dt){
+  const m=pacing;
+  if(m.kind!=='auto')return;
+  if(mode!=='play'||$('guide').open){
+    if(qualityTimer)resetWindow(.42);
+    return
+  }
+  if(m.wait>0){m.wait-=dt;return}
+  if(raw<=.001||raw>.17)return;
+  qualityTimer+=dt;
+  m.n++;m.ms+=min(raw,.066);m.late+=raw>.028;m.slack+=raw<.020;
+  if(qualityTimer<1.47||m.n<15)return;
+  const mean=m.ms/m.n,late=m.late/m.n,headroom=m.slack/m.n;
+  resetWindow(0);
+  if(m.held>0)m.held--;
+  if(m.prior>0){
+    // A 30 Hz presentation cap or a busy CPU may not benefit from fewer
+    // pixels. Hold a stable tier unless the workload gets much worse.
+    if(mean>m.prior*.946&&mean<.041)m.held=Infinity;
+    m.prior=0
+  }
+  let next=m.tier;
+  if(mean>.026&&late>.21||mean>.031){
+    m.good=0;
+    if(next<3&&(!m.held||mean>.043)){
+      next+=mean>.044&&next===0?2:1;
+      m.prior=mean
+    }
+  }else if(mean<.0188&&headroom>.86&&late<.042){
+    if(++m.good>=4&&next){next--;m.good=0;m.held=2}
+  }else m.good=0;
+  if(next===m.tier)return;
+  m.tier=next;resolution=renderScale();m.wait=.86;resize()
+}
 const linking=[];let parallelCompile;
 function compile(v,f){
   const p=gl.createProgram(),stage=[];
@@ -28538,6 +28662,78 @@ function movingSilhouette(m){
 // Keep positions and UVs at full precision. Normal and colour/stock are
 // packed only for the render stream, never for picking or fracture.
 const mapStats={sent:0,spared:0,rows:0,pack:0};
+// Index only identical packed vertices, including normal, material and UV.
+// Scratch slots may evict one another. A collision can only lose reuse.
+const packedSlots=new Uint32Array(4096);
+function indexStream(m,raw,count){
+  const stream=new Uint32Array(raw),slots=packedSlots;
+  const order=count<=65535?new Uint16Array(count):new Uint32Array(count);
+  let kept=0;
+  slots.fill(0);
+  for(let j=0,i=0;j<count;j++,i+=7){
+    const key=(Math.imul(stream[i],0x235425f7)^Math.imul(stream[i+1],0x2097aba5)^Math.imul(stream[i+2],0x81253ac7)^stream[i+3])>>>20;
+    const vertex=slots[key]-1,q=vertex*7;
+    if(vertex>=0&&stream[q]===stream[i]&&stream[q+1]===stream[i+1]&&stream[q+2]===stream[i+2]&&
+       stream[q+3]===stream[i+3]&&stream[q+4]===stream[i+4]&&stream[q+5]===stream[i+5]&&stream[q+6]===stream[i+6]){
+      order[j]=vertex;continue
+    }
+    const k=kept*7;
+    if(i!==k){
+      stream[k]=stream[i];stream[k+1]=stream[i+1];stream[k+2]=stream[i+2];
+      stream[k+3]=stream[i+3];stream[k+4]=stream[i+4];stream[k+5]=stream[i+5];stream[k+6]=stream[i+6]
+    }
+    order[j]=kept;slots[key]=++kept
+  }
+  if(kept===count)return;
+  m.vertexOrder=order;
+  m.packed=new Uint8Array(raw,0,kept*28);
+  if(kept<count*.84&&!m.house)m.packed=m.packed.slice();
+  mapStats.spared+=(count-kept)*28-order.byteLength
+}
+// All distances reuse the same VBO. Only whole small pieces of joinery
+// are omitted. Exact full-resolution buffers remain available for damage.
+function addIndices(m){
+  const spans=m.trimSpans,order=m.vertexOrder,n=order?order.length:m.len;
+  if(!order&&!spans)return;
+  const List=order?order.constructor:n<=65535?Uint16Array:Uint32Array;
+  const step=List.BYTES_PER_ELEMENT;
+  let batch=order;
+  m.len=n;
+  if(spans){
+    const levels=[];
+    let last=n,total=n;
+    for(const width of [.068,.172]){
+      let len=n;
+      for(let i=0;i<spans.length;i+=3)if(spans[i+2]<width)len-=spans[i+1]-spans[i];
+      if(len>0&&len<=last*.814){levels.push({width,len});total+=len;last=len}
+    }
+    if(levels.length){
+      batch=new List(total);
+      if(order)batch.set(order);else for(let i=0;i<n;i++)batch[i]=i;
+      let offset=n;
+      for(const tier of levels){
+        let at=0,out=offset;
+        for(let i=0;i<spans.length;i+=3)if(spans[i+2]<tier.width){
+          const end=spans[i];
+          while(at<end)batch[out++]=batch[at++];
+          at=spans[i+1]
+        }
+        while(at<n)batch[out++]=batch[at++];
+        tier.vao=m.vao;tier.name='Dwelling / joinery';tier.ixType=step===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT;
+        tier.ixStart=offset*step;
+        offset=out
+      }
+      m.trimLevels=levels
+    }
+    m.trimSpans=null
+  }
+  if(!batch)return;
+  m.indexBuffer=gl.createBuffer();m.ixType=step===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT;
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.indexBuffer);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,batch,gl.STATIC_DRAW);
+  mapStats.sent+=batch.byteLength;
+  m.vertexOrder=null
+}
 function packStone(m){
   const a=m.data;
   if(!a||a.length<1080||m.depthOnly||m.packed||m.ephemeral)return;
@@ -28555,7 +28751,8 @@ function packStone(m){
     b[t+16]=a[v+6]*255;b[t+17]=a[v+7]*255;b[t+18]=a[v+8]*255;
     b[t+19]=a[v+11];f[j+5]=a[v+9];f[j+6]=a[v+10]
   }
-  m.packed=new Uint8Array(raw);mapStats.spared+=count*20;mapStats.pack++
+  m.packed=new Uint8Array(raw);mapStats.spared+=count*20;mapStats.pack++;
+  if(count>=288)indexStream(m,raw,count)
 }
 function packDistrict(){
   for(const m of scenery){
@@ -28572,6 +28769,62 @@ function packDistrict(){
     }
   }
 }
+// Store immutable distant rows and small tree groups in spatial order.
+// The shadow pass can still address a single mesh. The main pass draws
+// contiguous visible runs. No extension, per-frame buffer or merged hitbox.
+const stonelines=[],leaflines=[];
+let viewPass=0;
+function bindDistrictRuns(){
+  const rows=[],walls=[];
+  for(const m of scenery){
+    const tree=m.name==='Quarter / linden';
+    const q=tree?m:m.far;
+    if(!q||q.variant||q.vao||q.pose)continue;
+    if(tree&&!q.packed&&q.data)packStone(q);
+    if(!q.packed)continue;
+    q.bandKey=1024*floor(m.center[0]/96)+m.center[2]*.0625;
+    (tree?leaflines:q.name==='Curtain / distant'?walls:rows).push(q)
+  }
+  const cell=(x,y)=>x.bandKey-y.bandKey;
+  stonelines.push(...rows.sort(cell),...walls);
+  leaflines.sort(cell);
+  for(const list of [stonelines,leaflines]){
+    if(!list.length)continue;
+    let bytes=0,indices=0;
+    for(const q of list){
+      bytes+=q.packed.length;
+      indices+=q.vertexOrder?.length||q.packed.length/28
+    }
+    const sheet={packed:new Uint8Array(bytes),vertexOrder:new Uint32Array(indices)};
+    let k=0,c=0;
+    for(const q of list){
+      const off=k/28,ids=q.vertexOrder;
+      sheet.packed.set(q.packed,k);k+=q.packed.length;
+      q.len=ids?.length||q.packed.length/28;q.ixStart=c*4;
+      for(let i=0;i<q.len;i++)sheet.vertexOrder[c++]=off+(ids?ids[i]:i);
+      q.packed=q.vertexOrder=q.data=null
+    }
+    const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+    packedDraw(sheet,vao,gl.createBuffer());
+    list.run={name:list===leaflines?'Grove / visible':'District / visible',vao,ixType:sheet.ixType};
+    for(const q of list){q.vao=vao;q.ixType=sheet.ixType;q.joined=true;q.inPass=0}
+  }
+  gl.bindVertexArray(null)
+}
+function drawDistrictRuns(list){
+  const run=list.run;
+  if(!run)return;
+  let count=0;
+  for(let i=0;i<=list.length;i++){
+    const q=list[i];
+    if(q&&q.inPass===viewPass){
+      if(!count)run.ixStart=q.ixStart;
+      count+=q.len
+    }else if(count){
+      run.len=count;draw(run);count=0
+    }
+  }
+}
 function packedDraw(m,obj,b){
   if(!m.packed)return false;
   const data=m.packed;mapStats.sent+=data.byteLength;
@@ -28579,7 +28832,7 @@ function packedDraw(m,obj,b){
   for(let [i,n,t,scaled,off] of [[0,3,gl.FLOAT,false,0],[1,3,gl.BYTE,true,12],[2,3,gl.UNSIGNED_BYTE,true,16],[3,2,gl.FLOAT,false,20],[4,1,gl.UNSIGNED_BYTE,false,19]]){
     gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,scaled,28,off)
   }
-  m.len=data.length/28;m.vao=obj;m.data=null;m.packed=null;return true
+  m.len=data.length/28;m.vao=obj;addIndices(m);m.data=null;m.packed=null;return true
 }
 function upload(m){
   if(!m.data&&!m.packed&&m.paint&&m.verts)m.data=restorePaint(m);
@@ -28601,16 +28854,18 @@ function upload(m){
     gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,48,off)
   }
   if(m.house&&!m.part&&!m.paint)storePaint(m);
-  m.vao=obj;m.len=m.data.length/12;m.data=null
+  m.vao=obj;m.len=m.data.length/12;addIndices(m);m.data=null
 }
 function draw(m){
   if(m.variant){m=m.variant;if(m.empty)return}
   if(m.tailored){
     if(!m.vao)wearMesh(m);
-    gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.len,gl.UNSIGNED_SHORT,0);return
+    gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.len,gl.UNSIGNED_SHORT,m.ixStart||0);return
   }
   if(!m.vao)upload(m);
-  gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.len)
+  gl.bindVertexArray(m.vao);
+  if(m.ixType)gl.drawElements(gl.TRIANGLES,m.len,m.ixType,m.ixStart||0);
+  else gl.drawArrays(gl.TRIANGLES,0,m.len)
 }
 function targetTexture(index,w,h,d=false,shadow=false){
   gl.activeTexture(gl.TEXTURE0+index);
@@ -28625,7 +28880,7 @@ function targetTexture(index,w,h,d=false,shadow=false){
   gl.framebufferTexture2D(gl.FRAMEBUFFER,d?gl.DEPTH_ATTACHMENT:gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);return tex
 }
 function resize(){
-  let s=min(resolution,1984/innerWidth,1280/innerHeight),w=round(innerWidth*s),h=round(innerHeight*s);
+  let s=min(resolution,1984/max(1,innerWidth),1280/max(1,innerHeight)),w=max(1,round(innerWidth*s)),h=max(1,round(innerHeight*s));
   if(canvas.width===w&&canvas.height===h&&screenBuffer)return;
   canvas.width=w;canvas.height=h;gl.bindFramebuffer(gl.FRAMEBUFFER,scene);
   if(screenBuffer){gl.deleteTexture(screenBuffer);gl.deleteTexture(depthBuffer)}
@@ -29955,6 +30210,7 @@ async function initRenderer(){
 
   groupStreets();
   packDistrict();
+  bindDistrictRuns();
   await openWard(7,'铺设屋顶与街巷');
   gl.activeTexture(gl.TEXTURE0);
   const arr=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,arr);
@@ -29986,11 +30242,29 @@ async function initRenderer(){
   await openWard(8,'点亮城墙与天光');await finishLights();
   // Upload common forms while the loading card is still visible. No
   // hidden render passes. Preserve the anchor and flex copies for collision.
-  for(const i of [0,5]){
+  for(const i of [0,5,1,2]){
     const slots=Object.values(foeMeshes[i]);
-    for(const {m} of crestFrame(i))slots.push(m);
+    if(i===0||i===5)for(const {m} of crestFrame(i))slots.push(m);
     for(const m of slots)if(m.data&&m.data.length&&!m.vao&&!m.tailored)upload(m)
   }
+  // No synthetic fight or NPC updates. Prepare just the meshes of
+  // common patrols while the title card owns the frame.
+  await openWard(8,'整备巡防队与近景投影');
+  const prime=m=>{
+    if(!m||m.vao)return;
+    if(m.tailored)wearMesh(m);
+    else if(m.data?.length)upload(m);
+    if(m.cast?.data&&!m.cast.vao)upload(m.cast)
+  };
+  for(let i=0;i<3;i++)for(const m of Object.values(foeMeshes[i]))if(m.cast)prime(m.cast);
+  for(const i of [0,1,2,4]){
+    const q=scout.facets[i];
+    if(q){prime(q.head);prime(q.coat)}
+  }
+  prime(scout.gear);prime(scout.case);prime(scout.impeller);
+  // The third south-gate opponent borrows only articulated plate sections.
+  // Its separate library was being constructed mid-shadow pass on encounter.
+  for(const {k,m} of crestFrame(5,true))if([0,1,3,6,7,13,16,17].includes(k))prime(m);
   gl.bindVertexArray(null);
   movingFB=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,movingFB);
   targetTexture(4,figureMap,figureMap,true,true);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
@@ -30022,7 +30296,7 @@ async function initRenderer(){
       if(m.detached||m.name==='Canal / water'||m.lift||m.ferry||m.mount||m.house?.hp===0)continue;
       if(abs(m.center[0])>496+m.r||abs(m.center[2]-324)>414+m.r)continue;
       if(m.split){for(let q of m.row)if(q.house.hp>0)draw(q)}
-      else draw(m.variant||m.lod?m:m.far||m)
+      else draw(m.variant||m.lod?m:m.far||m.trimLevels?.at(-1)||m)
     }
     gl.disable(gl.POLYGON_OFFSET_FILL)
   }
@@ -30037,7 +30311,7 @@ async function initRenderer(){
     if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('近景阴影不可用，可尝试 #eco 低显存模式')
   }
   function lightMiss(m,v){
-    if(!m.halfBox||m.pose||m.split||m.variant||m.sections||!m.center)return false;
+    if(!m.halfBox||m.pose||m.split||m.variant||m.sections&&m.sections[0]?.kind!=='wood'||!m.center)return false;
     const p=m.center,b=m.halfBox;
     for(let i=0;i<3;i++){
       const x=v[i],y=v[i+4],z=v[i+8];
@@ -30056,7 +30330,7 @@ async function initRenderer(){
   gl.bindFramebuffer(gl.FRAMEBUFFER,vault.now===1?shadowFB:twilightFB);gl.useProgram(depthProgram.p);gl.uniformMatrix4fv(depthProgram.vp,false,lightVP);
   gl.viewport(0,0,shadowSize,shadowSize);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.25,2);
-  for(let m of scenery)if(!m.detached&&m.name!=='Canal / water'&&!m.ferry&&!m.lift&&!m.mount&&m.house?.hp!==0&&(!tour||/^(Wall|Fields|Mountains|Plaza|Canal|Woodland)/.test(m.name))&&hypot(...sub(m.center,focus))-m.r<146&&!lightMiss(m,lightVP)){
+  for(let m of scenery)if(!m.detached&&m.name!=='Canal / water'&&!m.ferry&&!m.lift&&!m.mount&&m.house?.hp!==0&&(!tour||/^(Wall|Fields|Mountains|Plaza|Canal|Woodland)/.test(m.name))&&(m.center[0]-focus[0])**2+(m.center[1]-focus[1])**2+(m.center[2]-focus[2])**2<(146+m.r)**2&&!lightMiss(m,lightVP)){
     if(m.split){for(let b of m.row)if(b.house.hp>0)draw(b)}else draw(m)
   }
   for(let m of mechanisms){if(m.detached||mounted&&m.track===mounted.track)continue;gl.uniformMatrix4fv(depthProgram.vp,false,m.pose?mm(lightVP,m.pose):lightVP);draw(m)}
@@ -30097,7 +30371,7 @@ async function initRenderer(){
     gl.useProgram(effect.p);gl.uniform1i(effect.tex,0);gl.uniform1i(effect.weather,5);
     gl.uniform1i(effect.colorTex,2);gl.uniform1i(effect.zTex,3);gl.uniform3fv(effect.sun,sunlight)
   }
-  scene=gl.createFramebuffer();resize();addEventListener('resize',resize)
+  scene=gl.createFramebuffer();paceReset();addEventListener('resize',paceReset)
 }
 function instance(mesh,m,mode=0){
   if(m.skin)gl.uniformMatrix4fv(surface['bones[0]'],false,m.skin);
@@ -30124,6 +30398,22 @@ function anchorSoles(g,eye,count){
   }
   return count
 }
+// Project the padded bounds to a plane INSIDE the five south bays.
+// Never reject a box that could be seen through either arch. Broken walls
+// bypass this shortcut entirely. Shadows and collisions are independent.
+function behindCurtain(m,eye,shut){
+  const lo=m.lo,hi=m.hi;
+  if(!lo||!hi||hi[2]>-14||m.pose||m.split||m.variant||m.ferry)return false;
+  const z=eye[2],t=(z+1.41)/(z-lo[2]+.6),u=(z+1.41)/(z-hi[2]-.6);
+  const y=eye[1],b=lo[1]-.68-y,h=hi[1]+.68-y;
+  const bottom=y+b*(b<0?u:t);
+  if(bottom<.073||y+h*(h>0?u:t)>49.9)return false;
+  const x=eye[0],l=lo[0]-.68-x,r=hi[0]+.68-x;
+  const left=x+l*(l<0?u:t),right=x+r*(r>0?u:t);
+  if(left< -105.52||right>105.52)return false;
+  if(!shut&&bottom<20.22&&left<8.06&&right> -8.06)return false;
+  return bottom>6.81||right< -36.03||left> -25.97
+}
 function render(eye,f,fov,time,flash){
   const anchor=mode==='play'?eye:[0,16,37];
   if(abs(anchor[0]-shadowFocus[0])>45||abs(anchor[2]-shadowFocus[2])>45||mode!=='play'&&shadowFocus[2]!==37){
@@ -30131,6 +30421,14 @@ function render(eye,f,fov,time,flash){
   }
   vaultKey();
   if(shadowChanged){bakeShadow(mode==='tour'&&exhibit==='wall');shadowChanged=false}
+  let w=canvas.width,h=canvas.height,ratio=w/h,zoom=tan(fov/2),r=unit(cross(f,Y)),u=cross(r,f);
+  const horizontal=zoom*ratio,vr=sqrt(1+horizontal*horizontal),vu=sqrt(1+zoom*zoom);
+  const visit=(x,y,z,R)=>{
+    x-=eye[0];y-=eye[1];z-=eye[2];
+    const q=f[0]*x+f[1]*y+f[2]*z;
+    return q>=-R&&abs(x*r[0]+y*r[1]+z*r[2])<=q*horizontal+R*vr&&abs(x*u[0]+y*u[1]+z*u[2])<=q*zoom+R*vu
+  };
+  streetFrame.inView=visit;
   preparePeople(eye,f);
   const preview=mode==='tour'&&!['wall','city'].includes(exhibit);
   const moving=preview||mode==='play'&&hud&&!!(incursion||battle||streetFrame.casts.length||mounted||follow.active||boat.aboard||occupiedHomes.size||brokenWood.length||debris.length||masonry.loose.length||ruins.some(h=>!h.ruined));
@@ -30162,7 +30460,9 @@ function render(eye,f,fov,time,flash){
       if(m.cloth)gl.uniform4fv(depthProgram.cloth,m.cloth);
       if(m.portrait)gl.uniform4fv(depthProgram.act,m.portrait);
       if(m.visage)gl.uniform1f(depthProgram.aperture,m.visage[0]);
-      gl.uniformMatrix4fv(depthProgram.vp,false,mm(castVP,m));draw(mesh.cast&&mesh.anchors&&hypot(m[12]-eye[0],m[13]-eye[1],m[14]-eye[2])<23?mesh:mesh.cast||mesh);
+      gl.uniformMatrix4fv(depthProgram.vp,false,mm(castVP,m));
+      const full=preview&&mesh.tailored||mesh.cast&&mesh.anchors&&hypot(m[12]-eye[0],m[13]-eye[1],m[14]-eye[2])<23;
+      draw(full?mesh:mesh.cast||mesh);
       if(m.cloth)gl.uniform4f(depthProgram.cloth,0,0,0,0);
       if(m.portrait)gl.uniform4f(depthProgram.act,0,0,0,0);
       if(m.visage)gl.uniform1f(depthProgram.aperture,0)
@@ -30200,7 +30500,6 @@ function render(eye,f,fov,time,flash){
     if(battle&&!preview)for(const g of foes)nFeet=anchorSoles(g,eye,nFeet);
     if(preview&&beastPortrait)nFeet=anchorSoles(exemplar,eye,0)
   }
-  let w=canvas.width,h=canvas.height,ratio=w/h,zoom=tan(fov/2),r=unit(cross(f,Y)),u=cross(r,f);
   gl.bindFramebuffer(gl.FRAMEBUFFER,scene);gl.viewport(0,0,w,h);
   gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   let overview=mode==='atlas',vp=overview?mapVP():mm(perspective(fov,ratio),view(eye,f));
@@ -30253,12 +30552,6 @@ function render(eye,f,fov,time,flash){
     gl.uniform4f(surface.wake,boat.x,boat.z,boat.aboard?boat.v:0,waves)
   }
   selectMaterial(solidSurface);
-  const horizontal=zoom*ratio,vr=sqrt(1+horizontal*horizontal),vu=sqrt(1+zoom*zoom);
-  const visit=(x,y,z,R)=>{
-    x-=eye[0];y-=eye[1];z-=eye[2];
-    const q=f[0]*x+f[1]*y+f[2]*z;
-    return q>=-R&&abs(x*r[0]+y*r[1]+z*r[2])<=q*horizontal+R*vr&&abs(x*u[0]+y*u[1]+z*u[2])<=q*zoom+R*vu
-  };
   // A long quay, street row or strip of roofs can have a bounding sphere
   // far wider than the actual geometry. Reject outside the frustum using
   // the closest corner of the box on each of its four side planes.
@@ -30273,6 +30566,9 @@ function render(eye,f,fov,time,flash){
   };
   const fade=!preview&&moving&&battle&&foes.some(g=>g.fall>2.94&&g.fall<4.85);
   if(!preview&&moving&&battle&&!fade){drawGiants(instance,visit);gl.uniformMatrix4fv(surface.model,false,identity)}
+  viewPass++;
+  const curtain=mode==='play'&&eye[2]>2.1&&eye[1]>.26&&eye[1]<49.51&&breaches.size===0;
+  const shut=curtain&&liftGate.height===0&&!liftGate.block.detached&&!liftGate.mesh.variant&&!plantWorks.blocks?.length;
   treesInView.length=0;
   for(let m of opaqueScene(eye)){
     if(m.detached)continue;
@@ -30280,7 +30576,8 @@ function render(eye,f,fov,time,flash){
     if(overview){if(!m.house?.ruined)draw(m);continue}
     const center=m.pose?pt(m.pose,m.center):m.center;
     if(!visit(center[0],center[1],center[2],m.r))continue;
-    if(m.halfBox&&!m.pose&&!m.variant&&!m.split&&!m.sections&&offScreen(center,m.halfBox))continue;
+    if(m.halfBox&&!m.pose&&!m.variant&&!m.split&&(!m.sections||m.sections[0]?.kind==='wood')&&offScreen(center,m.halfBox))continue;
+    if(curtain&&center[2]<-14&&behindCurtain(m,eye,shut))continue;
     if(eye[1]<171&&(m.inland||m.row||m.cull)){
       const limit=m.cull||1160;
       const dx=center[0]-eye[0],dz=center[2]-eye[2];
@@ -30295,7 +30592,25 @@ function render(eye,f,fov,time,flash){
     if(m.sections?.[0]?.kind==='wood'){treesInView.push(m);continue}
     if(m.far&&!m.split&&!m.variant){
       const dx=center[0]-eye[0],dz=center[2]-eye[2];
-      if(m.lod?dx*dx+dz*dz>(m.lod+m.r)**2:abs(dx)+abs(dz)>354){draw(m.far);continue}
+      if(m.lod?dx*dx+dz*dz>(m.lod+m.r)**2:abs(dx)+abs(dz)>354){
+        if(m.far.joined)m.far.inPass=viewPass;else draw(m.far);
+        continue
+      }
+    }
+    if(m.trimLevels&&!m.variant&&!m.pose&&m.house?.hp===100&&!m.house.entry?.room){
+      const x=center[0]-eye[0],y=center[1]-eye[1],z=center[2]-eye[2];
+      const distance=sqrt(x*x+y*y+z*z)-m.r;
+      // On the fast setting keep doorways and nearby facades intact.
+      // Only loosen the projected size threshold beyond the next street.
+      const economy=pacing.kind==='fast'||pacing.kind==='auto'&&pacing.tier>1;
+      const pixel=distance*2*zoom/h*(economy?1+ease01((distance-18)/18)*.66:1);
+      let tier=null;
+      for(const level of m.trimLevels){
+        const cutoff=level.width*(level===m.lastTrim ? .88 : 1);
+        if(pixel>cutoff)tier=level
+      }
+      m.lastTrim=tier;
+      if(tier){draw(tier);continue}
     }
     if(m.house?.hp<100)applyDamage(m.house);
     if(m.pose)instance(m,m.pose);else streetBlock(m);
@@ -30303,12 +30618,15 @@ function render(eye,f,fov,time,flash){
     if(m.house?.hp<100)gl.uniform1f(surface.damage,0);
   }
   if(!overview){
+    drawDistrictRuns(stonelines);
     if(!preview&&mode==='play')bellNeedles(eye,visit);
     if(treesInView.length||fade||brokenWood.length){
       selectMaterial(cutSurface);
       for(const m of treesInView){
-        draw(m);edgeLeaves(m,eye,visit)
+        if(m.joined&&!m.variant)m.inPass=viewPass;else draw(m);
+        edgeLeaves(m,eye,visit)
       }
+      drawDistrictRuns(leaflines);
       if(fade)drawGiants(instance,visit);
       if(brokenWood.length)drawFractures(instance,eye);
       surface=solidSurface;gl.useProgram(surface.p)
@@ -30741,7 +31059,9 @@ function getEye(){
     return add(add(pivot(mounted),mul(d,-2.634)),mul(up,1.593-.24*clamp((-player.pitch-1.21)/.301)))
   }
   const bob=shake*.018*sin(step*2)*speed*(1-ads*.85);
-  return add(player.pos,[0,1.71-(incursion?0:flight.stepLift||0)+bob+shake*shock*.24*sin(gameTime*49)+abs(flight.lean)*.24,flight.lean*.97])
+  const p=add(player.pos,[0,1.71-(incursion?0:flight.stepLift||0)+bob+shake*shock*.24*sin(gameTime*49)+abs(flight.lean)*.24,flight.lean*.97]);
+  if(!incursion&&flight.covered&&flight.ceiling>player.pos[1]+1.36)p[1]=min(p[1],flight.ceiling-.115);
+  return p
 }
 const forward=()=>direction(player.yaw,player.pitch+kick*.42*shake);
 let swingOpen=0,effects=[],holes=[],sound,noiseBuffer,volume,windGain,windLow,windClock=-1;
@@ -31594,7 +31914,7 @@ function shoot(){
 // physical pose. Reuse it before AI/IK integration, never for the new
 // end pose, a changed rig, ragdoll, grab, or collision revision.
 let beforeIntegration=-1;
-function simulate(dt){
+function simulate(dt,lastStep=true){
   if(dead())return;
   beforeIntegration=battle&&!incursion?gameTime:-1;
   gameTime+=dt;
@@ -31631,7 +31951,19 @@ function simulate(dt){
     if(hook?.enemy&&!rideJoint(hook,dt))freeHook(i)
   }
   if(battle){
-    for(const g of foes)if(g.hp)saveFrame(g,dt);
+    for(const g of foes)if(g.hp){
+      // Only the blade velocity history previously forced an otherwise
+      // unused full pose on each substep. Always sample at presentation
+      // and on contacts. A real ray, a strike or a cable still asks for
+      // the live skeleton immediately, including between two frames.
+      const dx=g.x-player.pos[0],dz=g.z-player.pos[2],reach=13+g.s*9;
+      if(lastStep||dx*dx+dz*dz<reach*reach||g.wind||g.carry||g.rag||g.spec||g.heavy||
+         g.stance||g.flinch>.001||g.wounds?.length||swingOpen||firing||
+         g===flight.hooks[0]?.enemy||g===flight.hooks[1]?.enemy||g===edgeCue?.carrier){
+        const elapsed=gameTime-g.edgeTime;
+        saveFrame(g,elapsed>dt+.000001?elapsed:dt);g.edgeTime=gameTime
+      }
+    }
     if(edgeCue?.carrier&&(wait||cutHold)&&edgeCue.stitch){
       const u=stitchFrame(edgeCue.carrier,poseGiant(edgeCue.carrier),edgeCue.stitch);
       if(u)edgeCue.stamp=edgeCue.p=pt(u,O)
@@ -32838,21 +33170,9 @@ function lineBend(h,a){
   return list
 }
 
-// The broad phase for a 30 m panel includes the projecting string courses.
-// Resolve the actual vertical bands for a climbing human, otherwise the feet
-// hover almost a metre off the large flat walls between the bands.
-function wallContactBox(b,p){
-  const y=p[1],x=abs(p[0]-b.bay.x);
-  let z=y<2.72?.5:y<4.54&&y>2.34?.385:y>47.32?.94:y>45.23?.62:y>41.78&&y<44.197?.29:0;
-  let inner=z;
-  if(x<2.86&&([1.03,10.13,44.37,48.21].some(k=>y<k+.45&&y+1.73>k-.45)))inner=max(inner,1.58);
-  if(x<2.1)inner=max(inner,.872);
-  if(x<2.69&&y<10)inner=max(inner,1.446);
-  if(abs(x-10)<1.25&&y<47.5)inner=max(inner,.55);
-  if(abs(x-10)<1.55&&y<8)inner=max(inner,.891);
-  if(y<4.04||y+1.72>45.59&&y<46.95)inner=max(inner,.873);
-  return {...b,lo:[b.lo[0],b.lo[1],-12-z],hi:[b.hi[0],b.hi[1],inner]}
-}
+// Collision and rendering use the same stone courses. A single changing
+// depth used to swallow a pilot on a sideways or vertical crossing.
+const dressedBays=new WeakMap();
 
 // W on an approaching upper-body anchor keeps a tangential pass open.
 // Estimate a tangent to the shoulder, then add a capped sideways impulse
@@ -32964,7 +33284,15 @@ function nearby(p,r=.33,margin=0,planning=false){
     if(planning&&s&&(s.stage&&!(planning===2&&s.stage===4)||r===.33&&s.key.startsWith('front/')&&b.hi[1]>=49.9&&!incursion))return null;
     if(!s?.stage){
       if(margin&&!s&&!alongStep(b,p[0],p[2],margin))continue;
-      a.push(r===.33&&s&&s.key.startsWith('front/')&&b.hi[1]>=49.9&&!incursion?wallContactBox(b,p):b);
+      const faces=s&&r===.33&&!incursion&&dressedBays.get(s);
+      if(faces){
+        // Both proxies belong to this bay. Expand it just once. Damaged
+        // bays use the live breach geometry in the branch below.
+        if(b.hi[1]>=49.9){
+          const reach=max(r+.002,margin);
+          for(const face of faces)if(alongStep(face,p[0],p[2],reach))a.push(face)
+        }
+      }else a.push(b);
       continue
     }
     const x=s.x+s.offset,lo=x-s.radius,hi=x+s.radius;
@@ -33068,6 +33396,21 @@ function slide(p,i,delta,climb,r=.33,height=1.72,stepUp=.36,touch=null,exiting=n
         flight.cushion=max(flight.cushion||0,clamp(h-p[1]))
       }
       p[1]=h;continue
+    }
+    // A sloping eave can descend onto the crown while the pilot is
+    // moving OUT of its horizontal bounds. A flat side test misses that
+    // crossing. Find the contact on the underside, retaining the tangent.
+    if(p===player.pos&&r===.33&&(b.lip||b.linen||b.southHood||b.stair||b.axis!=null||b.smallBay||b.ryeDormer)){
+      const q=p.slice();q[i]=before;
+      const head=p[1]+height;
+      if(onFootprint(q,b,radius)&&head<=underside(b,q)+.0001&&head>underside(b,p)+.0001){
+        let a=before,z=p[i];
+        for(let n=0;n<10;n++){
+          q[i]=(a+z)*.5;
+          if(head<=underside(b,q))a=q[i];else z=q[i]
+        }
+        p[i]=a;continue
+      }
     }
     if((b.axis!=null||b.name==='Dwelling / ceiling')&&b.house?.frame?.cuts?.length&&height<3){
       const o=p.slice();o[i]=before;
@@ -33319,14 +33662,66 @@ function fallReadout(){
   tag.dataset.state=label;
   tag.textContent=label?({armed:'正在接近落点 · 缓冲待命',auto:'垂直缓冲 · 消耗瓦斯',brake:'反推制动中',line:'下坠过快 · 收索或解钩刹车',lesson:'试着减速 · 训练免伤',step:'当心重摔',empty:'供气不足 · 尽快挂高点',drop:'下坠过快 · 按住 C 制动'})[label]:''
 }
-function vertical(p,dt){
+// Only needed for an existing overlap (e.g. a door reappeared around
+// the player). Try the nearest free face, never the far side of a slab.
+// Normal contact and the moving rubble solver do not take this path.
+function clearEnclosure(p,v,first){
+  const radius=.33,half=1.72,skin=.002;
+  const open=(q,b)=>q[1]>=roofAt(b,q)-.001||q[1]+half<=underside(b,q)+.001;
+  let best=Infinity,axis=-1,edge=0;
+  for(const i of [2,0]){
+    const q=p.slice();
+    let b=first;
+    const s=p[i]*2>=first.lo[i]+first.hi[i]?1:-1;
+    // A closed, uncut building may have been rebuilt around the pilot.
+    // Walk out through its nearest exterior only in that impossible state.
+    // Never override the partitions of a live interior or a damaged house.
+    const h=first.house,solidHome=h&&h.blocks[0]===first&&h.hp===100&&!h.entry?.room&&!h.frame;
+    const reach=first.bay&&i===2?8.1:solidHome?min(9,(first.hi[i]-first.lo[i])*.5+.916):h?1.08:1.65;
+    for(let n=0;n<8;n++){
+      const k=2-i,d=q[k]-clamp(q[k],b.lo[k],b.hi[k]);
+      const to=(s>0?b.hi[i]:b.lo[i])+s*(sqrt(max(0,radius*radius-d*d))+skin);
+      const shift=(to-p[i])*s;
+      if(shift<=0||shift>reach||shift>=best)break;
+      q[i]=to;
+      let next=null;
+      for(const a of nearby(q,radius,radius+.01)){
+        if(!onFootprint(q,a,radius)||open(q,a))continue;
+        next=a;break
+      }
+      if(!next){
+        const check=q.slice();handleRings(check,p,radius,half,[0,0,0]);
+        if(abs(check[0]-q[0])+abs(check[2]-q[2])<.001){
+          edge=to;axis=i;best=shift
+        }
+        break
+      }
+      if(next===b||!(first.bay&&first.bay===next.bay||solidHome&&next.shutLeaf&&next.house===h))break;
+      b=next
+    }
+  }
+  if(axis<0)return false;
+  if((edge-p[axis])*v[axis]<0)v[axis]=0;
+  p[axis]=edge;
+  return true
+}
+function vertical(p,dt,retried=false){
   const v=flight.v,old=p[1];let low=groundLevel(p),high=Infinity;
   p[1]+=v[1]*dt;
   function plane(y,base){
     if(old>=y-.001)low=max(low,y);
     if(old+1.72<=base+.001)high=min(high,base-1.72)
   }
-  for(let b of nearby(p))if(onFootprint(p,b))plane(roofAt(b,p),b.fragment?b.column.bottom:underside(b,p));
+  for(const b of nearby(p,.33,.342))if(onFootprint(p,b)){
+    const top=roofAt(b,p),base=b.fragment?b.column.bottom:underside(b,p);
+    if(!retried&&old+.001<top&&old+1.719>base&&
+       (b.bay||b===liftGate.block||b.shutLeaf||b.house&&!b.stair&&!b.lip&&b.axis==null&&!b.fragment&&top-base>1.86)){
+      p[1]=old;
+      if(clearEnclosure(p,v,b))return vertical(p,dt,true);
+      p[1]=old+v[1]*dt
+    }
+    plane(top,base)
+  }
   for(let ring of rings){
     if(abs(radial(p)-ring.r)>8)continue;
     let a=ringShape(p,ring);
@@ -33369,6 +33764,7 @@ function vertical(p,dt){
   }
   if(p[1]>high){p[1]=high;v[1]=min(0,v[1])}
   flight.covered=high-p[1]<.362;
+  flight.ceiling=high+1.72;
   let deck=p[1]>=49.99&&abs(p[0])<110&&p[2]<1&&p[2]>-13;
   if(deck!==Boolean(zone)){zone=Number(deck);shadowChanged=true;updateHud()}
 }
@@ -33384,6 +33780,7 @@ function freeHook(i){
 }
 function dropLines(){freeHook(0);freeHook(1)}
 function clearMotion(){
+  flight.ceiling=Infinity;
   if(pennon.w)hushMantle();
   flight.lastTouch=null;
   flight.rubbleHold=0;flight.clamberUntil=0;flight.hitRock=flight.covered=false;
@@ -33392,6 +33789,29 @@ function clearMotion(){
   follow.last=follow.mark=null;
   flight.drawClose=flight.stepLift=flight.cushion=flight.liftPose=flight.reachL=flight.reachR=flight.flyingTime=0;flight.launch=null;flight.bank=flight.burst=flight.cool=flight.plume=0;flight.heading=null;flight.lean=flight.widen=0;
   dropLines();rewinding.fill(null);flight.v=[0,0,0];flight.ground=true;manifold.time=0;flight.holdWeight=0;flight.mantled=false;flight.warning=0
+}
+// The approach from outside crosses the artillery track. Start steering
+// alongside the actual carriage while still outside the parapet. A punched
+// out deck cannot be used as a landing. Never move an anchor or a cannon.
+function routeOverTrack(h){
+  const aim=h.dest,start=h.docking;
+  if(!aim||!start||start[2]>-11.45||start[2]<-19||aim[2]<-5||aim[2]>-.81||abs(aim[0])>99)return;
+  for(const b of nearby([aim[0],50,-7.65],.33,1.27)){
+    if(!b.movable||b.detached||b.hi[1]<51.44||b.lo[1]<49.84||b.hi[2]<-10.8||b.lo[2]>-4.9)continue;
+    if(aim[0]<b.lo[0]-.61||aim[0]>b.hi[0]+.61)continue;
+    let best=Infinity,side=NaN;
+    for(const x of [b.lo[0]-.925,b.hi[0]+.925]){
+      if(abs(x)>98.18||missingDeck(x))continue;
+      const q=[x,50.08,-7.65];
+      if(nearby(q,.33,.63).some(box=>box.hi[1]>50.09&&box.lo[1]<53.7&&onFootprint(q,box,.57)))continue;
+      const cost=abs(x-aim[0])+.23*abs(x-player.pos[0]);
+      if(cost<best){best=cost;side=x}
+    }
+    if(best<Infinity){
+      start[0]=side;start.landing=[side,aim[1],aim[2]]
+    }
+    return
+  }
 }
 function landingPoint(p){
   const x=p[0],z=p[2];
@@ -33712,6 +34132,12 @@ function fireHook(i){
       enemy:hit.enemy,node:hit.node,local:hit.local,triangle:hit.triangle,bite:hit.bite,fold:hit.fold,localNormal:hit.localNormal,
       support:hit.mesh,stall:hit.mesh?.stall,section:hit.section,material:hit.mesh?.name,normal:hit.normal,latched:false,brake:true,pinned:false,rpm:0,home:hit.mesh?.house,lift:hit.mesh?.lift,dest,rise:dest?.[1]||0,len:cableLength,born:gameTime,engage:gameTime+clamp(cableLength/344,.053,.277),nextTest:gameTime+.19};
     flight.hooks[i].skin=hit.layer;
+    // Follow the shot's slope up a recessed upper face. On the canal
+    // gate the projecting course below the anchor is 75.5 cm deep.
+    if(dest&&dest[1]>=51.7&&abs(p[0])<106&&p[2]>-15&&p[2]<5&&p[1]-player.pos[1]>8){
+      const from=hipPort(i),rise=max(1,p[1]-from[1]);
+      flight.hooks[i].incline=min(.56,abs(p[2]-from[2])/rise)
+    }
     if(draft.lesson){
       const h=flight.hooks[i],pad=schoolPad(draft.lesson);
       if(pad){
@@ -33943,7 +34369,14 @@ function movePlayer(dt,key){
   const training=piloting&&hooks.every(h=>h.docking||lineSlack(h)<.376);
   const cornice=helm.easy&&lead?.home?.bakery&&lead.dest&&lead.docking&&
     hooks.every(h=>h.home===lead.home&&h.dest&&h.latched&&!h.pinned&&!h.blocked&&lineSlack(h)<1.149);
-  const aiding=ascent||n&&!hooks.some(looseZone)&&powered&&!jet&&!payout&&!fast&&winding&&pair&&(training||cornice||hooks.every(h=>readyCable(h)&&!shallowCrossing(h,p,v)))&&abs(stick)<.13&&!key('KeyS');
+  // Once tension has started the assisted vault, braking gives a few
+  // centimetres of slack. Do not restart the winch on alternate substeps.
+  // The player must still hold W; steering, braking or a lost anchor wins.
+  const parapet=helm.easy&&course.index<0&&lead?.dest?.[1]>=51.7&&lead.p[1]>=39.75&&
+    hooks.every(h=>h.dest?.[1]>=51.7&&h.latched&&!h.blocked&&!h.pinned&&!h.enemy&&
+      h.p[1]>=39.75&&hypot(...sub(h.p,lead.p))<4)&&!flight.burst;
+  const coasting=parapet&&lead.docking&&hooks.every(h=>h.docking===lead.docking);
+  const aiding=ascent||n&&!hooks.some(looseZone)&&powered&&!jet&&!payout&&!fast&&winding&&pair&&(training||cornice||coasting||hooks.every(h=>readyCable(h)&&!shallowCrossing(h,p,v)))&&abs(stick)<.13&&!key('KeyS');
   const arcRun=takeArc(hooks,p,v,!fast&&!jet&&!sideways&&!key('KeyS')&&!flight.burst&&
     (powered&&winding||hooks.every(h=>h.park&&h.rest)));
   const passing=!arcRun&&winding&&hooks.every(h=>h.lane||readyCable(h))&&powered&&pair&&!jet&&!payout&&shoulderPass(hooks[0],p,v,dt,key);
@@ -33977,14 +34410,24 @@ function movePlayer(dt,key){
     if(h.dest&&(n===1||hypot(...sub(hooks[0].p,h.p))<4)){
       const flat=hypot(h.p[0]-p[0],h.p[2]-p[2]);
       if(flat<31&&p[1]>h.dest[1]&&v[1]<0)descent=h.dest[1];
-      if(flat<(h.ascent?16:training?11.4:9)||h.docking){
+      const trimRise=parapet&&h.incline&&h.p[1]-p[1]>8&&p[1]>3&&v[1]>8&&
+        abs(p[2]-h.p[2])>flat*.83&&v[2]*h.approach[2]<0;
+      const checkLip=trimRise&&flat<min(20,(h.p[1]-p[1])*h.incline+2+v[2]*v[2]/187);
+      if(checkLip||flat<(h.ascent?16:training?11.4:parapet?9+min(5,(v[0]*v[0]+v[2]*v[2])/229):9)||h.docking){
         if(!h.docking){
           // Keep clear of the projecting gate balconies until above the rim.
           let dir=unit([p[0]-h.dest[0],0,p[2]-h.dest[2]]);
           h.docking=add(h.p,mul(dir,2.1));
           if(abs(h.p[0])<16&&h.p[2]>-14&&h.p[2]<5)h.docking[2]=p[2]>-5?5:-15
         }
-        if(training)for(const cable of hooks)cable.docking=h.docking;
+        if(parapet&&abs(h.p[0])<106&&h.p[2]>-15&&h.p[2]<5){
+          const exterior=h.approach[2]<0;
+          h.docking[2]=exterior?min(-14.24,h.docking[2]):max(2.42,h.docking[2])
+        }
+        if((parapet||ascent)&&!h.docking.plotted){
+          routeOverTrack(h);h.docking.plotted=true
+        }
+        if(training||parapet)for(const cable of hooks)cable.docking=h.docking;
         if(helm.easy&&h.home?.bakery&&n===2&&hooks[0].home===h.home&&
          hooks[0].dest&&!hooks[0].blocked&&hypot(...sub(hooks[0].p,h.p))<3.811){
           hooks[0].docking=h.docking
@@ -34202,7 +34645,7 @@ function movePlayer(dt,key){
   m.vault=mix(m.vault,crest,1-exp(-dt*(crest?12.9:7.3)));
   if(assist){
     if(ascent)v[1]+=dt*(hooks.every(h=>h.brake)?22:7);
-    let h=assist,d=h.dest,clear=p[1]>=d[1]-.4;
+    let h=assist,d=h.docking?.landing||h.dest,clear=p[1]>=d[1]-.4;
     if((training||helm.easy&&h.home?.bakery)&&h.docking){
       // Hysteresis only in open air above the projecting ridge. Keep the
       // approach aligned with the rim through the last bit of settling.
@@ -34218,9 +34661,19 @@ function movePlayer(dt,key){
     // The reel feeds rope back out under load as the jets carry us
     // past the original anchor. The latch never teleports to the rim.
     for(const cable of hooks)cable.len=hypot(...sub(cable.p,hipPort(cable.port)));
-    const approach=clear?d:h.docking;
+    // Hold outside the rail only until the 33 cm capsule has room.
+    const aligned=!h.docking?.landing||abs(p[0]-d[0])<.391||p[2]>-10.8;
+    const approach=clear&&aligned?d:h.docking;
     for(let j of [0,2]){
       let desired=clamp((approach[j]-p[j])*4.1,-13,13);
+      if(j===2&&parapet&&h.incline&&!clear){
+        const side=h.approach[2]<0?-1:1,dy=h.p[1]-p[1]-1;
+        // Keep the cable above the edge as the climber rises. Dampen
+        // approach speed only, never move the pin or the capsule.
+        const spare=(p[2]-h.p[2])*side-max(0,dy)*h.incline;
+        const inbound=max(0,v[1])*h.incline+spare*4.5;
+        desired=side*max(desired*side,-max(0,inbound))
+      }
       v[j]+=clamp((desired-v[j])*(1-exp(-dt*14)),-120*dt,120*dt)
     }
     const desired=pre?0:clamp((d[1]-p[1])*4.5,-12,h.ascent?18.7:26);
@@ -34315,6 +34768,8 @@ function movePlayer(dt,key){
   flight.liftPose=mix(flight.liftPose||0,air?1:0,1-exp(-dt*(air?10:16)));
   let nearCut=0;
   if(air&&battle)for(const g of foes)if(g.hp){
+    const dx=p[0]-g.x,dz=p[2]-g.z;
+    if(!g.heavy&&!g.spec&&dx*dx+dz*dz>(13+g.s*12)**2)continue;
     const d=hypot(...sub(p,poseGiant(g).body[0].p));
     nearCut=max(nearCut,ease01((12.7-d)/8.86))
   }
@@ -41465,9 +41920,12 @@ function pedestrian(index,origin,variant,angle,trip,eye,forwardDir,shadows,guest
   if(d>(incursion?.heavy?176:mounted?220:96)||dot(to,forwardDir)>1.9)return;
   const near=d<13,face=atan2(to[0],-to[2]),villager=c.physician||index>=300?townsfolk[variant]:null;
   if(d<.482)return;
+  const visible=!streetFrame.inView||streetFrame.inView(p[0],p[1]+.94,p[2],2.64);
+  const casts=d<(incursion?.heavy?129:incursion?41:21.83);
+  if(!visible&&!casts)return;
   const instance=(mesh,model)=>{
-    streetFrame.body.push(mesh,model);
-    if(d<(incursion?.heavy?129:incursion?41:21.83))streetFrame.casts.push(mesh,model)
+    if(visible)streetFrame.body.push(mesh,model);
+    if(casts)streetFrame.casts.push(mesh,model)
   };
   if(c.king){kingInSession(c,eye,forwardDir,instance);return}
   const greet=index===0?gameTime-errand.spoke:index===1?gameTime-errand.arrived:index===16?gameTime-course.talk:index===reply.index?gameTime-reply.at:99;
@@ -42828,6 +43286,29 @@ function costumeMesh(tag){
   mesh.tailored={data,ix};mesh.tally=size;unitWardrobe[tag]=null;
   return mesh
 }
+// The game shadow in the town spans at least 64 mm per texel. Cluster only its index
+// stream, keeping the artist's original joint bindings; the colour pass
+// and the close-up fitting room always use the full original mesh.
+function garmentShade(m,data,ix){
+  if(!m.name.startsWith('Uniform / ')||ix.length<4200)return ix;
+  const cells=new Map(),remap=new Uint16Array(data.length/15),fine=m.warped?39:64;
+  for(let j=0,i=0;i<data.length;i+=15,j++){
+    const cell=round(data[i]*fine)+512*(round(data[i+1]*fine)+512*round(data[i+2]*fine));
+    // Separate bones at the same position must not sew an arm to the coat.
+    const skin=m.warped?data[i+12]+64*(data[i+13]+64*round(data[i+14]*12)):0;
+    const key=cell+134217728*skin;
+    const id=cells.get(key);
+    if(id===undefined){cells.set(key,j);remap[j]=j}else remap[j]=id
+  }
+  if(cells.size>remap.length*.85)return ix;
+  const out=new Uint16Array(ix.length*2);out.set(ix);
+  let k=ix.length;
+  for(let i=0;i<ix.length;i+=3){
+    const a=remap[ix[i]],b=remap[ix[i+1]],c=remap[ix[i+2]];
+    if(a!==b&&b!==c&&a!==c){out[k++]=a;out[k++]=b;out[k++]=c}
+  }
+  return k>ix.length&&k<ix.length*1.78?out.subarray(0,k):ix
+}
 function wearMesh(m){
   const {data,ix}=m.tailored;
   const ob=gl.createVertexArray();gl.bindVertexArray(ob);
@@ -42838,8 +43319,10 @@ function wearMesh(m){
     gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,60,off)
   }
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
-  m.vao=ob;m.tailored=true
+  const batch=garmentShade(m,data,ix);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,batch,gl.STATIC_DRAW);
+  m.vao=ob;m.tailored=true;
+  if(batch!==ix)m.cast={name:'Shadow / '+m.name,tailored:true,vao:ob,len:batch.length-ix.length,ixStart:ix.byteLength}
 }
 async function loom(){
   const images=await Promise.all(costumeArt.map(async x=>{
@@ -44267,7 +44750,7 @@ $('tour').onclick=()=>inspect('wall');
 
 </script><script>
 'use strict';
-let orbit,drag=null,lastTime=0,sceneReady=false,avgFrame=.016,qualityTimer=0,shadowChanged=false;
+let orbit,drag=null,lastTime=0,sceneReady=false,qualityTimer=0,shadowChanged=false;
 function targetPose(t,shadow=false){
   const m=mat(shift(...t.p),rotY(t.angle),scale(t.s)),a=t.hit?(shadow?1:clamp((gameTime-t.time)*2.35)):0;
   return [m,mat(m,shift(0,-2.06,0),rotX(a*a*1.532),shift(0,2.06,0))]
@@ -44576,6 +45059,11 @@ window.addEventListener('pagehide',()=>{
 addEventListener('keydown',e=>{
   if($('guide').open||!sceneReady||e.ctrlKey||e.altKey||e.metaKey)return;
   let c=e.code;
+  if(mode==='play'&&!$('rollSheet').open&&!$('folio').open&&!e.isComposing&&(c==='F7'||c==='F8')){
+    e.preventDefault();
+    if(!e.repeat){if(c==='F7')changePacing();else switchCadence()}
+    return
+  }
   if(e.repeat||e.isComposing)return;
   if(tide?.sight&&!['KeyM','KeyU','Tab'].includes(c))leaveGantry();
   if($('rollSheet').open){
@@ -44587,7 +45075,6 @@ addEventListener('keydown',e=>{
   if(mode==='menu'&&(['BracketLeft','BracketRight','Backslash'].includes(c))){
     e.preventDefault();setHour(c==='Backslash'?null:townsday.phase+(c==='BracketRight'?1:-1));return
   }
-  if(mode==='play'&&c==='F8'){e.preventDefault();switchCadence();return}
   if(c==='KeyK'&&(mode==='play'||mode==='menu')){e.preventDefault();openFolio();return}
   if(c==='KeyV'&&(mode==='menu'||mode==='play')){changeCamera();return}
   if(c==='KeyM')toggleSound();
@@ -44783,8 +45270,9 @@ function measureCadence(t){
   let high=0;
   for(let i=0;i<m.n;i++)high=max(high,b[i]);
   $('cadenceReadout').classList.toggle('late',high>50);
-  showText('cadenceReadout',(1000*m.n/m.sum).toFixed(1)+' 帧/秒　·　最长 '+high.toFixed(1)+' ms　·　F8')
+  showText('cadenceReadout',(1000*m.n/m.sum).toFixed(1)+' 帧/秒　·　最长 '+high.toFixed(1)+' ms　·　'+pacing.names[pacing.kind]+' '+canvas.width+'×'+canvas.height+'　F8')
 }
+$('qualityCycle').onclick=()=>changePacing();
 $('cadenceSwitch').onclick=switchCadence;
 $('cadenceClear').onclick=clearCadence;
 function cityTicks(dt){
@@ -44804,22 +45292,15 @@ function frame(t){
     else haltCadence()
   }
   ambient+=dt;
-  if(raw<.2)avgFrame=mix(avgFrame,raw,.06);
-  if((qualityTimer+=dt)>3){
-    qualityTimer=0;
-    let previous=resolution;
-    if(avgFrame>.032&&resolution>.73)resolution-=.15;
-    if(avgFrame<.019&&resolution<1.12&&innerWidth*innerHeight<1800000)resolution+=.15;
-    if(previous!==resolution)resize()
-  }
-  const ratio=innerWidth/innerHeight;
+  paceFrame(raw,dt);
+  const ratio=max(1,innerWidth)/max(1,innerHeight);
   if(mode==='play'){
     settleLook(dt);
     if(quarry.worker)scoutParcels(player.pos);
     const realDt=dt;dt=focusStep(dt);
     if(cutHold>0){const slow=min(realDt,cutHold);cutHold-=slow;dt*=1-.89*slow/max(.000001,realDt)}
     let n=cityTicks(dt);
-    for(let i=0;i<n;i++)simulate(dt/n);
+    for(let i=0;i<n;i++)simulate(dt/n,i===n-1);
     tourCourt();
     showFindHUD();const prompt=incursion?'':promptText();
     const talk=course.index<0&&(!battle||!!vigil)&&!incursion&&!mounted&&flight.ground&&/听药师|交信|交谈|问路|委托|询问|重送|盖印|交付|重试屋顶|交接巡防|小猫|纸条|纸船|扶起|铜印|包扎/.test(prompt);
@@ -44932,7 +45413,7 @@ function chartPanel(){
 function queueChart(){
   if(chartReady===plotRevision||chartQueued||mode==='atlas'||performance.now()<resizeHold)return;
   chartQueued=true;
-  if(typeof requestIdleCallback==='function')requestIdleCallback(prepareChart,{timeout:94});
+  if(typeof requestIdleCallback==='function')requestIdleCallback(prepareChart,{timeout:mode==='play'?450:90});
   else requestAnimationFrame(()=>prepareChart())
 }
 function prepareChart(deadline){
@@ -44945,7 +45426,8 @@ function prepareChart(deadline){
   if(layer<0){chartTask=null;chartReady=plotRevision;return}
   if(chartTask?.tag!==tag||chartTask.layer!==layer)
     chartTask={tag,layer,steps:paintChart(layer,true)};
-  const limit=performance.now()+(deadline?clamp(deadline.timeRemaining()-.7,.52,2.62):1.94);
+  const floor=mode==='play'?.23:.52,ceiling=mode==='play'?1.18:2.62;
+  const limit=performance.now()+(deadline?clamp(deadline.timeRemaining()-.9,floor,ceiling):ceiling*.69);
   do{
     if(chartTask.steps.next().done){chartTask=null;break}
   }while(performance.now()<limit)
